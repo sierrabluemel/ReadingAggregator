@@ -142,7 +142,7 @@ def get_super_daq_readings(superDaq, instruments) -> tuple:
     while x < 2:
         try:
             superDaqReadings = superDaq.query_ascii_values('FETC?') # Get Super Daq data
-            superDaqReadings = {'S000114': superDaqReadings[0], 'S000115': superDaqReadings[1], 'S000116': superDaqReadings[2]} # Convert Super Daq readings into dict
+            superDaqReadings = {'S000114': superDaqReadings[0], 'S000115': superDaqReadings[1], 'S000128': superDaqReadings[2]} # Convert Super Daq readings into dict
             break
         except ValueError: # Error caused by timeout
             pass
@@ -452,8 +452,9 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
         write_to_error_log(f'Error getting rotronic data: {error}')
     module_start = datetime.now()
     try:
-        monnitSensorData = requests.get(f'{url}SensorListFull', headers=headers, timeout=10).json()['Result'] # Get Monnit sensor Data
+        monnitSensorData = requests.get(f'{url}SensorListFull', headers=headers, timeout=10) # Get Monnit sensor Data
         print(f'Request time: {datetime.now() - module_start}')
+        monnitSensorData = monnitSensorData.json()['Result']
     except Exception as error:
         write_to_error_log(error)
         monnitSensorData = []
