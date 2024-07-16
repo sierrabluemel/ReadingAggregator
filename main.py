@@ -1,4 +1,3 @@
-from psycopg2.extras import execute_values
 from scipy.stats import linregress
 from datetime import timedelta
 from datetime import datetime
@@ -10,14 +9,11 @@ import requests
 import pyvisa
 import json
 import pytz
-import sys
-
 
 
 '''
 This script utilizes pyvisa and datetime to automate the collecting
-and the uploading of lab data, as well as automating the power cycling
-of equipment       
+and the uploading of lab data
 '''
 
 # -------------------Global Variables-----------------------
@@ -400,7 +396,6 @@ def get_monnit_data(sensorData: dict) -> tuple:
     labHumidity = None
     labTemp = None
     labReadings = None
-    print(sensorData)
     for sensor in sensorData: # Cycle through response
         if type(sensor) != str:
             if sensor['SensorID'] == 257937:
@@ -459,6 +454,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     try:
         monnitSensorData = requests.get(f'{url}SensorListFull', headers=headers, timeout=10).json()['Result'] # Get Monnit sensor Data
     except Exception as error:
+        print(error)
         monnitSensorData = []
         labHumidity = None
         labTemp = None
