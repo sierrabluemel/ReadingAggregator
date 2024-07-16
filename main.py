@@ -453,8 +453,9 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     module_start = datetime.now()
     try:
         monnitSensorData = requests.get(f'{url}SensorListFull', headers=headers, timeout=10).json()['Result'] # Get Monnit sensor Data
+        print(f'Request time: {datetime.now() - module_start}')
     except Exception as error:
-        print(error)
+        write_to_error_log(error)
         monnitSensorData = []
         labHumidity = None
         labTemp = None
