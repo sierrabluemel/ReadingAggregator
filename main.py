@@ -491,6 +491,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     'superDaqStability': superDaqStability,
     'rotronicReadings': humidity_readings,
     'monnitSensorReadings': monnitSensorReadings,
+    "monnitSensorData": monnitSensorData
     }
 
     # Print to console what has been recorded and any errors
