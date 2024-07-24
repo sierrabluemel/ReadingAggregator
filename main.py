@@ -28,8 +28,6 @@ rotronic_serial_numbers= {
     '0020657785': 'S000113',
     '0020657711': 'S000119',
 }
-labHumidity = None
-labTemp = None
 monnitSensorReadings = {}
 currentSensorReadings = []
 params = config()
@@ -406,7 +404,7 @@ def get_bath_temps(baths, status) -> dict:
     return bathTemps
 
 # Gather data and add it to the database
-def gather_data(instruments, rotronics: list, superDaq) -> None:
+def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None, labTemp: float|None) -> None:
     superDaqReadings = dict()
     humidity_readings = {
         'Humidity': None,
@@ -496,7 +494,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     
     # Add the data to the database
     module_start = datetime.now()
-    add_rolling_data(readings['time'], readings['labHumidity'][0], readings['labTemperature'][0], readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['currentSensorReadings'], readings['superDaqStability'])
+    add_rolling_data(readings['time'], labHumidity, labTemp, readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['currentSensorReadings'], readings['superDaqStability'])
     cleanup_rolling_data()
     print(f'Database manipulation time: {datetime.now() - module_start}')
 
@@ -531,6 +529,8 @@ def main():
     now = datetime.today().date()
     loopStart = datetime.now()
     time_update = True
+    labHumidity = None
+    labTemp = None
     
     print('Starting main loop')
     while True:
@@ -543,7 +543,7 @@ def main():
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
             try:
-                gather_data(instruments, rotronics, superDaq)
+                gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
                 print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
                 time_update = True
             except Exception as exception:
