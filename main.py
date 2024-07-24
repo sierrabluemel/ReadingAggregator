@@ -115,7 +115,7 @@ def parse_readings(reading: str) -> list:
 # Add values to database
 def add_rolling_data(timestamp: datetime, lab_humidity: float, lab_temperature: float, rotronic_data: dict, prt_readings_celsius: dict, devices_under_test_readings: dict, monnitSensorReadings: dict, super_daq_stability: dict) -> None:
     query = 'INSERT INTO rolling_data (timestamp, lab_humidity, lab_temperature, rotronic_data, prt_readings_celsius, devices_under_test, monnit_sensor_data, super_daq_data) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)'
-    cur.execute(query, (timestamp, lab_humidity, lab_temperature, json.dumps(rotronic_data), json.dumps(prt_readings_celsius), json.dumps(devices_under_test_readings), monnitSensorReadings, json.dumps(super_daq_stability)))
+    cur.execute(query, (timestamp, lab_humidity, lab_temperature, json.dumps(rotronic_data), json.dumps(prt_readings_celsius), json.dumps(devices_under_test_readings), json.dumps(monnitSensorReadings), json.dumps(super_daq_stability)))
     conn.commit()
 
 # Remove old data from the rolling database
