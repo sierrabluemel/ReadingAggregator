@@ -17,13 +17,8 @@ and the uploading of lab data
 '''
 
 # -------------------Global Variables-----------------------
-with open('/home/colton/Documents/coding/SensorCalibrations/ReadingAggregator/credentials.json', 'r') as file: # iMonnit API credentials
-    jsonFile = json.loads(file.read())
-    headers = jsonFile['headers']
-    params = jsonFile['params']
 scanTime = 3 # minimum seconds between scans (Limited by Fluke Super DAQ scan speed of approx 1 second per channel active)
 rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
-url = 'https://www.imonnit.com/json/' #iMonnit base url
 rotronic_serial_numbers= {
     '0020657785': 'S000113',
     '0020657711': 'S000119',
