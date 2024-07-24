@@ -28,7 +28,7 @@ rotronic_serial_numbers= {
     '0020657785': 'S000113',
     '0020657711': 'S000119',
 }
-labReadings = None
+labHumidity, labTemp = None
 monnitSensorReadings = {}
 currentSensorReadings = []
 params = config()
