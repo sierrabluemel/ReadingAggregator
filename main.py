@@ -113,9 +113,9 @@ def parse_readings(reading: str) -> list:
 
 
 # Add values to database
-def add_rolling_data(timestamp: datetime, lab_humidity: float, lab_temperature: float, rotronic_data: dict, prt_readings_celsius: dict, devices_under_test_readings: dict, super_daq_stability: dict) -> None:
-    query = 'INSERT INTO rolling_data (timestamp, lab_humidity, lab_temperature, rotronic_data, prt_readings_celsius, devices_under_test, super_daq_data) VALUES (%s, %s, %s, %s, %s, %s, %s)'
-    cur.execute(query, (timestamp, lab_humidity, lab_temperature, json.dumps(rotronic_data), json.dumps(prt_readings_celsius), json.dumps(devices_under_test_readings), json.dumps(super_daq_stability)))
+def add_rolling_data(timestamp: datetime, lab_humidity: float, lab_temperature: float, rotronic_data: dict, prt_readings_celsius: dict, devices_under_test_readings: dict, monnitSensorReadings: dict, super_daq_stability: dict) -> None:
+    query = 'INSERT INTO rolling_data (timestamp, lab_humidity, lab_temperature, rotronic_data, prt_readings_celsius, devices_under_test, monnit_sensor_data, super_daq_data) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)'
+    cur.execute(query, (timestamp, lab_humidity, lab_temperature, json.dumps(rotronic_data), json.dumps(prt_readings_celsius), json.dumps(devices_under_test_readings), monnitSensorReadings, json.dumps(super_daq_stability)))
     conn.commit()
 
 # Remove old data from the rolling database
@@ -474,6 +474,9 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     
     for reading in newMonnitData:
         addReading(reading, currentSensorReadings)
+        if reading['sensorID'] == 257937:
+            labHumidity, labTemp = reading['dataValue'].split('|')
+            print(f'----------------------------Lab humidity: {labHumidity} | Lab Temperature: {labTemp}----------------------------')
     
     print(currentSensorReadings)
 
@@ -506,6 +509,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     'superDaqStability': superDaqStability,
     'rotronicReadings': humidity_readings,
     'monnitSensorReadings': monnitSensorReadings,
+    'currentSensorReadings': currentSensorReadings,
     }
 
     # Print to console what has been recorded and any errors
@@ -533,7 +537,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     
     # Add the data to the database
     module_start = datetime.now()
-    add_rolling_data(readings['time'], parse_readings(readings['labHumidity'])[0], parse_readings(readings['labTemperature'])[0], readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['superDaqStability'])
+    add_rolling_data(readings['time'], parse_readings(readings['labHumidity'])[0], parse_readings(readings['labTemperature'])[0], readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['currentSensorReadings'], readings['superDaqStability'])
     cleanup_rolling_data()
     print(f'Database manipulation time: {datetime.now() - module_start}')
 
