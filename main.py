@@ -94,22 +94,12 @@ def setup_super_daq():
 
 
 # Parse readings to get float output
-def parse_readings(reading: str) -> list:
-    if reading == None:
-        return [None, 'unknown']
-    parsedReading = [reading, 'unknown']
-    if '%' in reading: # Assumes reading is humidity
-        parsedReading[0] = float(reading.split('%')[0].strip())
-        parsedReading[1] = 'humidity'
-    elif '°' in reading: # Assumes reading is temperature
-        parsedReading[1] = 'temperature'
-        if 'C' in reading or 'c' in reading:
-            parsedReading[0] = float(reading.split('°')[0].strip())
-        elif 'F' in reading or 'f' in reading:
-            parsedReading[0] = round((float(reading.split('°')[0].strip())-32)*5/9, 2) # Converts to celsius
+def parseReading(reading: str) -> list:
+    reading = reading.split('|')
+    humidity = float(reading[0])
+    temperature = float(reading[1])
 
-    # Return reading in the form of [float, type(humidity or temperature)]
-    return parsedReading
+    return humidity, temperature
 
 
 # Add values to database
@@ -399,34 +389,6 @@ def get_rotronic_stability_data(df: pd.DataFrame, reading: str='Humidity', refer
     }
     return stability_data
 
-# Send HTTP request to iMonnit API and parse results to add to database
-def get_monnit_data(sensorData: dict) -> tuple:
-    labHumidity = None
-    labTemp = None
-    labReadings = None
-    for sensor in sensorData: # Cycle through response
-        if type(sensor) != str:
-            if sensor['SensorID'] == 257937:
-                labReadings = sensor['CurrentReading'] # Get lab reading
-            elif sensor['Status'] != 0:
-                monnitSensorReadings[sensor['SensorID']] = -999999 # If the sensor is not on, make the value something unrealistic
-            else:
-                reading = parse_readings(sensor['CurrentReading'])
-                if reading[1] == 'humidity': # If it is a humidity reading, we add temperature and humidity as separate items
-                    reading[1] = parse_readings(sensor['CurrentReading'].split(' @ ')[1])[0]
-                    monnitSensorReadings[f"{sensor['SensorID']}temp"] = float(reading[1])
-                    monnitSensorReadings[f"{sensor['SensorID']}humidity"] = float(reading[0])
-                elif reading[1] == 'temperature': # If the reading is temperature, only one is added
-                    monnitSensorReadings[f"{sensor['SensorID']}temp"] = float(reading[0])
-            
-    try:
-        if labReadings:
-            labHumidity = labReadings.split(' @ ')[0]
-            labTemp = labReadings.split(' @ ')[1]
-    except (IndexError, AttributeError):
-        pass
-    return monnitSensorReadings, labHumidity, labTemp
-
 # Get internal temperature readings from the baths
 def get_bath_temps(baths, status) -> dict:
     bathTemps = {}
@@ -459,28 +421,24 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     except pyvisa.errors.VisaIOError:
         write_to_error_log(f'Error getting rotronic data: {error}')
     module_start = datetime.now()
-    try:
-        monnitSensorData = requests.get(f'{url}SensorListFull', headers=headers, timeout=10) # Get Monnit sensor Data
-        print(f'Request time: {datetime.now() - module_start}')
-        monnitSensorData = monnitSensorData.json()['Result']
-    except Exception as error:
-        write_to_error_log(error)
-        monnitSensorData = []
-        labHumidity = None
-        labTemp = None
-        pass
 
     newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data').json()
     
     for reading in newMonnitData:
         addReading(reading, currentSensorReadings)
-        if reading['sensorID'] == 257937:
-            labHumidity, labTemp = reading['dataValue'].split('|')
-            print(f'----------------------------Lab humidity: {labHumidity} | Lab Temperature: {labTemp}----------------------------')
-    
+        if reading['sensorID'] == '257937':
+            labHumidity, labTemp = parseReading(reading['dataValue'])
+
+    for reading in currentSensorReadings:
+        if reading['dataType'] == 'Percentage|TemperatureData|TemperatureData|MoistureWeight|TemperatureData|TemperatureData':
+            humidity, temperature = parseReading(reading['dataValue'])
+            monnitSensorReadings[f'{reading["sensorID"]}humidity'] = humidity
+            monnitSensorReadings[f'{reading["sensorID"]}temp'] = temperature
+        else:
+            monnitSensorReadings[f'{reading["sensorID"]}temp'] = float(reading['dataValue'])
+
     print(currentSensorReadings)
 
-    monnitSensorReadings, labHumidity, labTemp = get_monnit_data(monnitSensorData)
     print(f'iMonnit data time: {datetime.now() - module_start}')
 
     # Add stability data to humidity dicts
@@ -537,7 +495,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     
     # Add the data to the database
     module_start = datetime.now()
-    add_rolling_data(readings['time'], parse_readings(readings['labHumidity'])[0], parse_readings(readings['labTemperature'])[0], readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['currentSensorReadings'], readings['superDaqStability'])
+    add_rolling_data(readings['time'], readings['labHumidity'][0], readings['labTemperature'][0], readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['currentSensorReadings'], readings['superDaqStability'])
     cleanup_rolling_data()
     print(f'Database manipulation time: {datetime.now() - module_start}')
 
