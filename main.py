@@ -498,6 +498,8 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     cleanup_rolling_data()
     print(f'Database manipulation time: {datetime.now() - module_start}')
 
+    return labHumidity, labTemp
+
 
 # ----------------Instrument setup---------------------------
 
@@ -543,7 +545,7 @@ def main():
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
             try:
-                gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
+                labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
                 print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
                 time_update = True
             except Exception as exception:
