@@ -470,7 +470,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
         labTemp = None
         pass
 
-    newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data')
+    newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data').json()
     
     for reading in newMonnitData:
         addReading(reading, currentSensorReadings)
@@ -506,7 +506,6 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     'superDaqStability': superDaqStability,
     'rotronicReadings': humidity_readings,
     'monnitSensorReadings': monnitSensorReadings,
-    'monnitSensorData': monnitSensorData
     }
 
     # Print to console what has been recorded and any errors
@@ -529,7 +528,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
 
     print(f"\n\nTime: {readings['time']}",
         f"Lab Readings: {readings['labHumidity']} @ {readings['labTemperature']}",
-        f'Sensors on network: {len(readings["monnitSensorData"])}',
+        f'Sensors on network: {len(readings["monnitSensorReadings"])}',
         sep='\n')
     
     # Add the data to the database
@@ -580,12 +579,12 @@ def main():
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
-            # try:
-            gather_data(instruments, rotronics, superDaq)
-            print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
-            time_update = True
-            # except Exception as exception:
-            #     write_to_error_log(f'General expection occured: {exception}')
+            try:
+                gather_data(instruments, rotronics, superDaq)
+                print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
+                time_update = True
+            except Exception as exception:
+                write_to_error_log(f'General expection occured: {exception}')
         else:
             continue
 
