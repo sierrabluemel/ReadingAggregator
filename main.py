@@ -184,7 +184,7 @@ def get_rotronic_humidity(rotronics: list) -> dict:
 
 def addReading(newReading: dict, currentReadings: list):
     for currentReading in currentReadings:
-        if currentReading['sensorId'] == newReading['sensorId']:
+        if currentReading['sensorID'] == newReading['sensorID']:
             currentReadings.remove(currentReading)
     
     currentReadings.append(newReading)
@@ -580,12 +580,12 @@ def main():
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
-            try:
-                gather_data(instruments, rotronics, superDaq)
-                print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
-                time_update = True
-            except Exception as exception:
-                write_to_error_log(f'General expection occured: {exception}')
+            # try:
+            gather_data(instruments, rotronics, superDaq)
+            print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
+            time_update = True
+            # except Exception as exception:
+            #     write_to_error_log(f'General expection occured: {exception}')
         else:
             continue
 
