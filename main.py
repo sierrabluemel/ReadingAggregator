@@ -29,7 +29,8 @@ rotronic_serial_numbers= {
     '0020657711': 'S000119',
 }
 labReadings = None
-monnitSensorReadings = []
+monnitSensorReadings = {}
+currentSensorReadings = []
 params = config()
 conn = psycopg2.connect(**params)
 cur = conn.cursor()
@@ -472,9 +473,9 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data')
     
     for reading in newMonnitData:
-        addReading(reading, monnitSensorReadings)
+        addReading(reading, currentSensorReadings)
     
-    print(monnitSensorReadings)
+    print(currentSensorReadings)
 
     monnitSensorReadings, labHumidity, labTemp = get_monnit_data(monnitSensorData)
     print(f'iMonnit data time: {datetime.now() - module_start}')
@@ -504,7 +505,8 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     'superDaqReadings': superDaqReadings,
     'superDaqStability': superDaqStability,
     'rotronicReadings': humidity_readings,
-    'monnitSensorReadings': monnitSensorReadings
+    'monnitSensorReadings': monnitSensorReadings,
+    'monnitSensorData': monnitSensorData
     }
 
     # Print to console what has been recorded and any errors
