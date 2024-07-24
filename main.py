@@ -29,7 +29,7 @@ rotronic_serial_numbers= {
     '0020657711': 'S000119',
 }
 labReadings = None
-monnitSensorReadings = {}
+monnitSensorReadings = []
 params = config()
 conn = psycopg2.connect(**params)
 cur = conn.cursor()
@@ -180,6 +180,13 @@ def get_rotronic_humidity(rotronics: list) -> dict:
             except pyvisa.errors.VisaIOError as error:
                 write_to_error_log(f'Rotronic not connected: {error}') # If error handling does not work, log it to the csv file
     return humidity_readings
+
+def addReading(newReading: dict, currentReadings: list):
+    for currentReading in currentReadings:
+        if currentReading['sensorId'] == newReading['sensorId']:
+            currentReadings.remove(currentReading)
+    
+    currentReadings.append(newReading)
 
 def get_daq_stability_data(df: pd.DataFrame) -> dict:
     stability_data = {}
@@ -461,8 +468,15 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
         labHumidity = None
         labTemp = None
         pass
-    if monnitSensorData:
-        monnitSensorReadings, labHumidity, labTemp = get_monnit_data(monnitSensorData)
+
+    newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data')
+    
+    for reading in newMonnitData:
+        addReading(reading, monnitSensorReadings)
+    
+    print(monnitSensorReadings)
+
+    monnitSensorReadings, labHumidity, labTemp = get_monnit_data(monnitSensorData)
     print(f'iMonnit data time: {datetime.now() - module_start}')
 
     # Add stability data to humidity dicts
@@ -490,8 +504,7 @@ def gather_data(instruments, rotronics: list, superDaq) -> None:
     'superDaqReadings': superDaqReadings,
     'superDaqStability': superDaqStability,
     'rotronicReadings': humidity_readings,
-    'monnitSensorReadings': monnitSensorReadings,
-    "monnitSensorData": monnitSensorData
+    'monnitSensorReadings': monnitSensorReadings
     }
 
     # Print to console what has been recorded and any errors
