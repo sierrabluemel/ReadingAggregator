@@ -127,7 +127,7 @@ def get_super_daq_readings(superDaq, instruments) -> tuple:
     while x < 2:
         try:
             superDaqReadings = superDaq.query_ascii_values('FETC?') # Get Super Daq data
-            superDaqReadings = {'S000114': superDaqReadings[0], 'S000115': superDaqReadings[1], 'S000128': superDaqReadings[2]} # Convert Super Daq readings into dict
+            superDaqReadings = {'S000114': superDaqReadings[0], 'S000116': superDaqReadings[1], 'S000128': superDaqReadings[2]} # Convert Super Daq readings into dict
             break
         except ValueError: # Error caused by timeout
             pass
