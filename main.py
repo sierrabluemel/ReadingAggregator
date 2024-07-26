@@ -1,6 +1,5 @@
+from datetime import datetime, timezone, timedelta
 from scipy.stats import linregress
-from datetime import timedelta
-from datetime import datetime
 from config import config
 import pandas as pd
 import statistics
@@ -8,7 +7,6 @@ import psycopg2
 import requests
 import pyvisa
 import json
-import pytz
 
 
 '''
@@ -104,7 +102,7 @@ def add_rolling_data(timestamp: datetime, lab_humidity: float, lab_temperature: 
 
 # Remove old data from the rolling database
 def cleanup_rolling_data(hours: int=24) -> None:
-    cutoff_time = datetime.now() - timedelta(hours=hours)
+    cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hours)
     cur.execute('DELETE FROM rolling_data WHERE timestamp IS NULL')
     cur.execute("DELETE FROM rolling_data WHERE timestamp < %s", (cutoff_time,))
     conn.commit()
@@ -265,9 +263,8 @@ def get_daq_stability_data(df: pd.DataFrame) -> dict:
 
 def get_reference_stability_range(range_seconds: int=30, start_time: datetime=None, row: str='rotronic_data') -> pd.DataFrame:
     if start_time == None:
-        start_time = datetime.now() - timedelta(seconds=60)
+        start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
 
-    start_time = start_time + timedelta(hours=7)
     cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, start_time + timedelta(seconds=range_seconds),))
     results = cur.fetchall()
     conn.commit()
@@ -406,15 +403,13 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
         'Temperature': None,
     }
     monnitSensorReadings = dict()
-    baseTime = datetime.now()
-    timezone = pytz.timezone('US/Mountain')
-    now = timezone.fromutc(baseTime)
+    now = datetime.now(timezone.utc)
     superDaqReadings, superDaq, instruments = get_super_daq_readings(superDaq, instruments)
     try:
         humidity_readings = get_rotronic_humidity(rotronics)
     except pyvisa.errors.VisaIOError:
         write_to_error_log(f'Error getting rotronic data: {error}')
-    module_start = datetime.now()
+    module_start = datetime.now(timezone.utc)
 
     newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data').json()
     
@@ -433,10 +428,10 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
 
     print(currentSensorReadings)
 
-    print(f'iMonnit data time: {datetime.now() - module_start}')
+    print(f'iMonnit data time: {datetime.now(timezone.utc) - module_start}')
 
     # Add stability data to humidity dicts
-    module_start = datetime.now()
+    module_start = datetime.now(timezone.utc)
     for reference in humidity_readings:
         rotronic_df = get_reference_stability_range()
         humidity_stability_data = get_rotronic_stability_data(rotronic_df, 'Humidity', reference)
@@ -446,15 +441,15 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
             'temperature': temperature_stability_data,
         }
         humidity_readings[reference]['stability_data'] = stability_data
-    print(f'Rotronic data time: {datetime.now() - module_start}')
+    print(f'Rotronic data time: {datetime.now(timezone.utc) - module_start}')
 
-    module_start = datetime.now()
+    module_start = datetime.now(timezone.utc)
     daq_df = get_reference_stability_range(row='prt_readings_celsius')
     superDaqStability = get_daq_stability_data(daq_df)
-    print(f'SuperDAQ data time: {datetime.now() - module_start}')
+    print(f'SuperDAQ data time: {datetime.now(timezone.utc) - module_start}')
 
     readings = {
-    'time': now + timedelta(hours=7),
+    'time': now,
     'labHumidity': labHumidity,
     'labTemperature': labTemp,
     'superDaqReadings': superDaqReadings,
@@ -488,10 +483,10 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
         sep='\n')
     
     # Add the data to the database
-    module_start = datetime.now()
+    module_start = datetime.now(timezone.utc)
     add_rolling_data(readings['time'], labHumidity, labTemp, readings['rotronicReadings'], readings['superDaqReadings'], readings['monnitSensorReadings'], readings['currentSensorReadings'], readings['superDaqStability'])
     cleanup_rolling_data()
-    print(f'Database manipulation time: {datetime.now() - module_start}')
+    print(f'Database manipulation time: {datetime.now(timezone.utc) - module_start}')
 
     return labHumidity, labTemp
 
@@ -524,7 +519,7 @@ except pyvisa.errors.VisaIOError as error:
 
 def main():
     now = datetime.today().date()
-    loopStart = datetime.now()
+    loopStart = datetime.now(timezone.utc)
     time_update = True
     labHumidity = None
     labTemp = None
@@ -532,16 +527,16 @@ def main():
     print('Starting main loop')
     while True:
         if time_update == True:
-            data_time = datetime.now()
+            data_time = datetime.now(timezone.utc)
             time_update = False
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
 
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
             try:
                 labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
-                print(f'--------------Gather data time: {datetime.now() - data_time}--------------')
+                print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
                 time_update = True
             except Exception as exception:
                 write_to_error_log(f'General expection occured: {exception}')
