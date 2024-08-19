@@ -17,12 +17,13 @@ and the uploading of lab data
 # -------------------Global Variables-----------------------
 scanTime = 3 # minimum seconds between scans (Limited by Fluke Super DAQ scan speed of approx 1 second per channel active)
 rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
-rotronic_serial_numbers= {
+rotronic_serial_numbers = {
     '0020657785': 'S000113',
     '0020657711': 'S000119',
 }
 monnitSensorReadings = {}
 currentSensorReadings = []
+
 params = config()
 conn = psycopg2.connect(**params)
 cur = conn.cursor()
@@ -32,6 +33,7 @@ cur = conn.cursor()
 
 # Find the pyvisa identifiers for each connected instrument
 def identify_instruments() -> dict:
+    equipment = getEquipment()
     resources = {
         'SuperDaq': None,
         'Rotronic': {},
@@ -58,7 +60,7 @@ def identify_instruments() -> dict:
                         inst.write('{F00RDD}') # Send request to Rotronic for data
                         humidity_return_data = inst.read_bytes(105) # Receive Rotronic data
                         humidity_data = str(humidity_return_data).replace(' ', '').split(';') # Parse Rotronic data
-                        resources['Rotronic'][rotronic_serial_numbers[humidity_data[16]]] = instrument
+                        resources['Rotronic'][equipment['rotronic']['asset_tag']] = instrument
                     except pyvisa.errors.VisaIOError:
                         pass
         except pyvisa.errors.VisaIOError:
@@ -93,6 +95,33 @@ def parseReading(reading: str) -> list:
 
     return humidity, temperature
 
+def getEquipment() -> dict:
+    equipmentList = requests.get('https://api.sensorcalibrations.com/api/get-equipment')
+    equipment = dict()
+    for row in equipmentList:
+        if row['asset_tag'] == 'S000101':
+            equipment['bath1'] = row
+        elif row['asset_tag'] == 'S000102':
+            equipment['bath2'] = row
+        elif row['asset_tag'] == 'S000103':
+            equipment['bath3'] = row
+        elif row['asset_tag'] == 'S000105':
+            equipment['chamber'] = row
+
+    for row in equipmentList:
+        if row['asset_tag'] == equipment['bath1']['reference_tag']:
+            equipment['reference1'] = row
+        elif row['asset_tag'] == equipment['bath2']['reference_tag']:
+            equipment['reference2'] = row
+        elif row['asset_tag'] == equipment['bath3']['reference_tag']:
+            equipment['reference3'] = row
+        elif row['asset_tag'] == equipment['chamber']['reference_tag']:
+            equipment['rotronic'] = row
+        elif row['reference_tag'] == 'active':
+            equipment['superDaq'] = row
+    
+    return equipment
+
 
 # Add values to database
 def add_rolling_data(timestamp: datetime, lab_humidity: float, lab_temperature: float, rotronic_data: dict, prt_readings_celsius: dict, devices_under_test_readings: dict, monnitSensorReadings: dict, super_daq_stability: dict) -> None:
@@ -119,13 +148,13 @@ def seconds_elapsed(seconds: int, now: datetime, start: datetime) -> bool:
         return True
 
 # Get readings from SuperDAQ or return None
-def get_super_daq_readings(superDaq, instruments) -> tuple:
+def get_super_daq_readings(superDaq, instruments, equipment) -> tuple:
     superDaqReadings = None
     x = 0
-    while x < 2:
+    while x <= 2:
         try:
             superDaqReadings = superDaq.query_ascii_values('FETC?') # Get Super Daq data
-            superDaqReadings = {'S000114': superDaqReadings[0], 'S000116': superDaqReadings[1], 'S000128': superDaqReadings[2]} # Convert Super Daq readings into dict
+            superDaqReadings = {equipment['reference1']: superDaqReadings[0], equipment['reference2']: superDaqReadings[1], equipment['reference3']: superDaqReadings[2]} # Convert Super Daq readings into dict
             break
         except ValueError: # Error caused by timeout
             pass
@@ -147,14 +176,14 @@ def get_super_daq_readings(superDaq, instruments) -> tuple:
     return superDaqReadings, superDaq, instruments
 
 # Get readings from Rotronic or return None
-def get_rotronic_humidity(rotronics: list) -> dict:
+def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
     humidity_readings = {}
     for rotronic in rotronics:
         try:
             rotronic.write('{F00RDD}') # Send request to Rotronic for data
             humidity_return_data = rotronic.read_bytes(105) # Receive Rotronic data
             humidityData = str(humidity_return_data).replace(' ', '').split(';') # Parse Rotronic data
-            humidity_readings[rotronic_serial_numbers[humidityData[16]]] = {'Humidity': float(humidityData[1]), 'Temperature': float(humidityData[5])} # Format Rotronic data
+            humidity_readings[equipment['rotronic']['asset_tag']] = {'Humidity': float(humidityData[1]), 'Temperature': float(humidityData[5])} # Format Rotronic data
         except (pyvisa.errors.VisaIOError, AttributeError):
             try: # If an error occurs, try to set up the device again
                 instruments = identify_instruments()
@@ -262,9 +291,6 @@ def get_daq_stability_data(df: pd.DataFrame) -> dict:
     return stability_data
 
 def get_reference_stability_range(range_seconds: int=30, start_time: datetime=None, row: str='rotronic_data') -> pd.DataFrame:
-    if start_time == None:
-        start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
-
     cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, start_time + timedelta(seconds=range_seconds),))
     results = cur.fetchall()
     conn.commit()
@@ -272,7 +298,7 @@ def get_reference_stability_range(range_seconds: int=30, start_time: datetime=No
     df = pd.DataFrame(results, columns=column_names)
     return df
 
-def get_rotronic_stability_data(df: pd.DataFrame, reading: str='Humidity', reference: str='S000113') -> dict:
+def get_rotronic_stability_data(reference: str, df: pd.DataFrame, reading: str='Humidity') -> dict:
     readings = []
     data = df['rotronic_data'].to_list()
     for row in data:
@@ -397,14 +423,12 @@ def get_bath_temps(baths, status) -> dict:
 
 # Gather data and add it to the database
 def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None, labTemp: float|None) -> None:
+    equipment = getEquipment()
     superDaqReadings = dict()
-    humidity_readings = {
-        'Humidity': None,
-        'Temperature': None,
-    }
     monnitSensorReadings = dict()
     now = datetime.now(timezone.utc)
-    superDaqReadings, superDaq, instruments = get_super_daq_readings(superDaq, instruments)
+    superDaqReadings, superDaq, instruments = get_super_daq_readings(superDaq, instruments, equipment)
+
     try:
         humidity_readings = get_rotronic_humidity(rotronics)
     except pyvisa.errors.VisaIOError:
@@ -434,8 +458,8 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     module_start = datetime.now(timezone.utc)
     for reference in humidity_readings:
         rotronic_df = get_reference_stability_range()
-        humidity_stability_data = get_rotronic_stability_data(rotronic_df, 'Humidity', reference)
-        temperature_stability_data = get_rotronic_stability_data(rotronic_df, 'Temperature', reference)
+        humidity_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'Humidity')
+        temperature_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'Temperature')
         stability_data = {
             'humidity': humidity_stability_data,
             'temperature': temperature_stability_data,
