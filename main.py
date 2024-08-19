@@ -426,7 +426,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     superDaqReadings, superDaq, instruments = get_super_daq_readings(superDaq, instruments, equipment)
 
     try:
-        humidity_readings = get_rotronic_humidity(rotronics)
+        humidity_readings = get_rotronic_humidity(rotronics, equipment)
     except pyvisa.errors.VisaIOError:
         write_to_error_log(f'Error getting rotronic data: {error}')
     module_start = datetime.now(timezone.utc)
