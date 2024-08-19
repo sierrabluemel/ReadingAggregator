@@ -150,7 +150,7 @@ def get_super_daq_readings(superDaq, instruments, equipment) -> tuple:
     while x <= 2:
         try:
             superDaqReadings = superDaq.query_ascii_values('FETC?') # Get Super Daq data
-            superDaqReadings = {equipment['reference1']: superDaqReadings[0], equipment['reference2']: superDaqReadings[1], equipment['reference3']: superDaqReadings[2]} # Convert Super Daq readings into dict
+            superDaqReadings = {equipment['reference1']['asset_tag']: superDaqReadings[0], equipment['reference2']['asset_tag']: superDaqReadings[1], equipment['reference3']['asset_tag']: superDaqReadings[2]} # Convert Super Daq readings into dict
             break
         except ValueError: # Error caused by timeout
             pass
@@ -287,6 +287,9 @@ def get_daq_stability_data(df: pd.DataFrame) -> dict:
     return stability_data
 
 def get_reference_stability_range(range_seconds: int=30, start_time: datetime=None, row: str='rotronic_data') -> pd.DataFrame:
+    if start_time == None:
+        start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
+
     cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, start_time + timedelta(seconds=range_seconds),))
     results = cur.fetchall()
     conn.commit()
@@ -554,12 +557,12 @@ def main():
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
-            try:
-                labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
-                print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
-                time_update = True
-            except Exception as exception:
-                write_to_error_log(f'General expection occured: {exception}')
+            # try:
+            labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
+            print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
+            time_update = True
+            # except Exception as exception:
+            #     write_to_error_log(f'General expection occured: {exception}')
         else:
             continue
 
