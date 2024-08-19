@@ -17,10 +17,6 @@ and the uploading of lab data
 # -------------------Global Variables-----------------------
 scanTime = 3 # minimum seconds between scans (Limited by Fluke Super DAQ scan speed of approx 1 second per channel active)
 rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
-rotronic_serial_numbers = {
-    '0020657785': 'S000113',
-    '0020657711': 'S000119',
-}
 monnitSensorReadings = {}
 currentSensorReadings = []
 
@@ -96,7 +92,7 @@ def parseReading(reading: str) -> list:
     return humidity, temperature
 
 def getEquipment() -> dict:
-    equipmentList = requests.get('https://api.sensorcalibrations.com/api/get-equipment')
+    equipmentList = requests.get('https://api.sensorcalibrations.com/api/get-equipment').json()
     equipment = dict()
     for row in equipmentList:
         if row['asset_tag'] == 'S000101':
