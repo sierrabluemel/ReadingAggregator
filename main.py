@@ -96,7 +96,13 @@ def getEquipment() -> dict:
     while equipmentList == None:
         response = requests.get('https://api.sensorcalibrations.com/api/get-equipment')
         if response.ok:
-            equipmentList = response.json()
+            try:
+                response = response.json()
+                equipmentList = response
+            except Exception as error:
+                write_to_error_log(f'Error converting equipment list to json: {error}')
+                continue
+
     equipment = dict()
     for row in equipmentList:
         if row['asset_tag'] == 'S000101':
@@ -438,7 +444,10 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
         write_to_error_log(f'Error getting rotronic data: {error}')
     module_start = datetime.now(timezone.utc)
 
-    newMonnitData = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data').json()
+    newMonnitData = []
+    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data')
+    if response.ok:
+        newMonnitData = response.json()
     
     for reading in newMonnitData:
         addReading(reading, currentSensorReadings)
