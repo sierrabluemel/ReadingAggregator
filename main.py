@@ -92,7 +92,11 @@ def parseReading(reading: str) -> list:
     return humidity, temperature
 
 def getEquipment() -> dict:
-    equipmentList = requests.get('https://api.sensorcalibrations.com/api/get-equipment').json()
+    equipmentList = None
+    while equipmentList == None:
+        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment')
+        if response.ok:
+            equipmentList = response.json()
     equipment = dict()
     for row in equipmentList:
         if row['asset_tag'] == 'S000101':
