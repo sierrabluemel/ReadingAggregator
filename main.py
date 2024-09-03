@@ -123,7 +123,7 @@ def getEquipment() -> dict:
             equipment['reference3'] = row
         elif row['asset_tag'] == equipment['chamber']['reference_tag']:
             equipment['rotronic'] = row
-        elif row['reference_tag'] == 'active':
+        elif row['reference_tag'] == row['asset_tag']:
             equipment['superDaq'] = row
     
     return equipment
