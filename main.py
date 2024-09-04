@@ -202,6 +202,10 @@ def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
 def addReading(newReading: dict, currentReadings: list):
     for currentReading in currentReadings:
         if currentReading['sensorID'] == newReading['sensorID']:
+            newReadingTime = datetime.strptime(newReading['messageDate'], '%Y-%m-%d %H:%M:%S')
+            currentReadingTime = datetime.strptime(currentReading['messageDate'], '%Y-%m-%d %H:%M:%S')
+            heartbeat = (newReadingTime - currentReadingTime).total_seconds()
+            newReading['heartbeat'] = heartbeat
             currentReadings.remove(currentReading)
     
     currentReadings.append(newReading)
