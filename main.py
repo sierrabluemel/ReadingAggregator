@@ -464,7 +464,10 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
             monnitSensorReadings[f'{reading["sensorID"]}humidity'] = humidity
             monnitSensorReadings[f'{reading["sensorID"]}temp'] = temperature
         else:
-            monnitSensorReadings[f'{reading["sensorID"]}temp'] = float(reading['dataValue'].split('|')[0])
+            values = reading['dataValue'].split('|')
+            if values[0] == 'True' or values[0] == 'False':
+                continue
+            monnitSensorReadings[f'{reading["sensorID"]}temp'] = float(values[0])
 
     print(currentSensorReadings)
 
@@ -574,12 +577,12 @@ def main():
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
-        try:
-            labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
-            print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
-            time_update = True
-        except Exception as exception:
-            write_to_error_log(f'General expection occured: {exception}')
+            try:
+                labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
+                print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
+                time_update = True
+            except Exception as exception:
+                write_to_error_log(f'General expection occured: {exception}')
         else:
             continue
 
