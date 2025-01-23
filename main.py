@@ -7,7 +7,7 @@ import psycopg2
 import requests
 import pyvisa
 import json
-
+import time
 
 '''
 This script utilizes pyvisa and datetime to automate the collecting
@@ -20,6 +20,7 @@ rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
 monnitSensorReadings = {}
 currentSensorReadings = []
 
+time.sleep(5)
 params = config()
 conn = psycopg2.connect(**params)
 cur = conn.cursor()
@@ -94,7 +95,7 @@ def parseReading(reading: str) -> list:
 def getEquipment() -> dict:
     equipmentList = None
     while equipmentList == None:
-        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment')
+        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=2)
         if response.ok:
             try:
                 response = response.json()
@@ -449,7 +450,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     module_start = datetime.now(timezone.utc)
 
     newMonnitData = []
-    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data')
+    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data', timeout=2)
     if response.ok:
         newMonnitData = response.json()
     
@@ -464,12 +465,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
             monnitSensorReadings[f'{reading["sensorID"]}humidity'] = humidity
             monnitSensorReadings[f'{reading["sensorID"]}temp'] = temperature
         else:
-            values = reading['dataValue'].split('|')
-            if values[0] == 'True' or values[0] == 'False':
-                continue
-            monnitSensorReadings[f'{reading["sensorID"]}temp'] = float(values[0])
-
-    print(currentSensorReadings)
+            monnitSensorReadings[f'{reading["sensorID"]}temp'] = float(reading['dataValue'].split('|')[0])
 
     print(f'iMonnit data time: {datetime.now(timezone.utc) - module_start}')
 
@@ -522,7 +518,6 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
 
     print(f"\n\nTime: {readings['time']}",
         f"Lab Readings: {readings['labHumidity']} @ {readings['labTemperature']}",
-        f'Sensors on network: {len(readings["monnitSensorReadings"])}',
         sep='\n')
     
     # Add the data to the database
@@ -577,12 +572,12 @@ def main():
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
-            try:
-                labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
-                print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
-                time_update = True
-            except Exception as exception:
-                write_to_error_log(f'General expection occured: {exception}')
+        try:
+            labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
+            print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
+            time_update = True
+        except Exception as exception:
+            write_to_error_log(f'General expection occured: {exception}')
         else:
             continue
 
