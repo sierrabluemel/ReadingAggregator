@@ -1,0 +1,76 @@
+from device import Device
+import requests
+import pyvisa
+
+class InstrumentManager:
+    devices = dict()
+    resource_manager = pyvisa.ResourceManager()
+    instrument_list = resource_manager.list_resources()
+    
+    def __init__(self) -> None:
+        self.equipment = self.get_equipment()
+        self.devices = self.get_devices()
+
+    def get_equipment(self) -> dict:
+        equipment_list = None
+        while equipment_list == None:
+            response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=2)
+            if response.ok:
+                response = response.json()
+                equipment_list = response
+        
+        equipment = dict()
+        for row in equipment_list:
+            if row['asset_tag'] == 'S000101':
+                equipment['bath1'] = row
+            elif row['asset_tag'] == 'S000102':
+                equipment['bath2'] = row
+            elif row['asset_tag'] == 'S000103':
+                equipment['bath3'] = row
+            elif row['asset_tag'] == 'S000105':
+                equipment['chamber'] = row
+
+        for row in equipment_list:
+            if row['asset_tag'] == equipment['bath1']['reference_tag']:
+                equipment['reference1'] = row
+            elif row['asset_tag'] == equipment['bath2']['reference_tag']:
+                equipment['reference2'] = row
+            elif row['asset_tag'] == equipment['bath3']['reference_tag']:
+                equipment['reference3'] = row
+            elif row['asset_tag'] == equipment['chamber']['reference_tag']:
+                equipment['rotronic'] = row
+            elif row['reference_tag'] == row['asset_tag']:
+                equipment['superDaq'] = row
+        
+        return equipment
+    
+    def get_devices(self):
+        for instrument in self.instrument_list:
+            try:
+                inst: pyvisa.resources.SerialInstrument = self.resource_manager.open_resource(instrument)
+                inst.timeout = 500
+                inst.baud_rate = 19200
+                inst.read_termination = '\r'
+                inst.write_termination = '\r'
+
+                try:
+                    id = inst.query('*IDN?')
+                    if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
+                        super_daq = Device('super_daq', self.resource_manager, instrument)
+                        self.devices['super_daq'] = super_daq
+                        continue
+                except pyvisa.errors.VisaIOError:
+                    pass
+
+                try:
+                    inst.write('{F00RDD}')
+                    rotronic = Device('rotronic', self.resource_manager, instrument)
+                    self.devices['rotronic'] = rotronic
+                except pyvisa.errors.VisaIOError:
+                    pass
+                
+                inst.close()
+            except pyvisa.errors.VisaIOError:
+                continue
+
+        return self.devices

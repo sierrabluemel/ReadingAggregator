@@ -1,0 +1,67 @@
+import pyvisa
+
+class Device():
+    def __init__(self, type: str, resource_manager: pyvisa.ResourceManager, pyvisa_instrument: pyvisa.resources.serial.SerialInstrument, baud_rate: int = 19200, termination: str = '\r', timeout: int = 500) -> None:
+        self.type = type
+        self.resource_manager = resource_manager
+        self.pyvisa_instrument = pyvisa_instrument
+        self.baud_rate = baud_rate
+        self.read_termination = termination
+        self.write_termination = termination
+        self.timeout = timeout
+
+        self.setup_device()
+
+    def __repr__(self):
+        return f"'{self.type}' Device at {self.pyvisa_instrument}"
+
+    def setup_device(self) -> None:
+        if self.type == 'super_daq':
+            super_daq_setup_commands = [
+                '*RCL DEFAULT',
+                'ROUT:SCAN (@103:105)',
+                'TRIG:COUN 0',
+                'RATE MED',
+                'INIT',
+            ]
+            inst = self.setup_instrument()
+            for command in super_daq_setup_commands:
+                inst.write(command)
+            inst.close()
+    
+    def setup_instrument(self) -> pyvisa.resources.serial.SerialInstrument:
+        inst: pyvisa.resources.serial.SerialInstrument = self.resource_manager.open_resource(self.pyvisa_instrument)
+        inst.timeout = self.timeout
+        inst.baud_rate = self.baud_rate
+        inst.read_termination = self.read_termination
+        inst.write_termination = self.write_termination
+
+        return inst
+
+    def get_reading(self, equipment: dict = None) -> dict:
+        inst = self.setup_instrument()
+
+        if self.type == 'rotronic':
+            inst.write('{F00RDD}')
+            data = inst.read_bytes(105)
+            split_data = str(data).replace(' ', '').split(';')
+            humidity, temperature = float(split_data[1]), float(split_data[5])
+            parsed_readings = { 
+                'humidity': humidity,
+                 'temperature': temperature 
+            }
+        
+        elif self.type == 'super_daq':
+            if not equipment:
+                raise ValueError('No equipment list supplied')
+            
+            readings = inst.query_ascii_values('FETC?')
+            parsed_readings = {
+                equipment['reference1']['asset_tag']: readings[0],
+                equipment['reference2']['asset_tag']: readings[1],
+                equipment['reference3']['asset_tag']: readings[2],
+            }
+
+        inst.close()
+
+        return parsed_readings
