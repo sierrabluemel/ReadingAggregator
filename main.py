@@ -20,7 +20,7 @@ rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
 monnitSensorReadings = {}
 currentSensorReadings = []
 
-time.sleep(5)
+time.sleep(10)
 params = config()
 conn = psycopg2.connect(**params)
 cur = conn.cursor()
@@ -30,7 +30,7 @@ cur = conn.cursor()
 
 # Find the pyvisa identifiers for each connected instrument
 def identify_instruments() -> dict:
-    equipment = getEquipment()
+    equipment, equipmentList = getEquipment()
     resources = {
         'SuperDaq': None,
         'Rotronic': {},
@@ -57,6 +57,9 @@ def identify_instruments() -> dict:
                         inst.write('{F00RDD}') # Send request to Rotronic for data
                         humidity_return_data = inst.read_bytes(105) # Receive Rotronic data
                         humidity_data = str(humidity_return_data).replace(' ', '').split(';') # Parse Rotronic data
+                        serial_number = int(humidity_data[16])
+                        for equipment in equipmentList:
+                            print(equipment)
                         resources['Rotronic'][equipment['rotronic']['asset_tag']] = instrument
                     except pyvisa.errors.VisaIOError:
                         pass
@@ -92,10 +95,10 @@ def parseReading(reading: str) -> list:
 
     return humidity, temperature
 
-def getEquipment() -> dict:
+def getEquipment() -> tuple[dict, dict]:
     equipmentList = None
     while equipmentList == None:
-        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=2)
+        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=1)
         if response.ok:
             try:
                 response = response.json()
@@ -127,7 +130,7 @@ def getEquipment() -> dict:
         elif row['reference_tag'] == row['asset_tag']:
             equipment['superDaq'] = row
     
-    return equipment
+    return equipment, equipmentList
 
 
 # Add values to database
@@ -437,7 +440,7 @@ def get_bath_temps(baths, status) -> dict:
 
 # Gather data and add it to the database
 def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None, labTemp: float|None) -> None:
-    equipment = getEquipment()
+    equipment = getEquipment()[0]
     superDaqReadings = dict()
     monnitSensorReadings = dict()
     now = datetime.now(timezone.utc)
@@ -450,7 +453,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     module_start = datetime.now(timezone.utc)
 
     newMonnitData = []
-    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data', timeout=2)
+    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data', timeout=1)
     if response.ok:
         newMonnitData = response.json()
     
