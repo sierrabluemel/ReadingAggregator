@@ -26,7 +26,7 @@ class DatabaseController:
             start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
 
         end_time = start_time + timedelta(seconds=seconds)
-        query = """SELECT timestamp, rotronic_data, prt_readings_celsius FROM rolling_data
+        query = """SELECT timestamp, rotronic_data FROM rolling_data
                     WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC"""
         
         self.cursor.execute(query, (start_time, end_time))

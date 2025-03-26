@@ -98,7 +98,7 @@ def parseReading(reading: str) -> list:
 def getEquipment() -> tuple[dict, dict]:
     equipmentList = None
     while equipmentList == None:
-        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=1)
+        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=2)
         if response.ok:
             try:
                 response = response.json()
@@ -194,7 +194,7 @@ def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
             humidity_return_data = rotronic.read_bytes(105) # Receive Rotronic data
             humidityData = str(humidity_return_data).replace(' ', '').split(';') # Parse Rotronic data
             humidity_readings[equipment['rotronic']['asset_tag']] = {'Humidity': float(humidityData[1]), 'Temperature': float(humidityData[5])} # Format Rotronic data
-        except (pyvisa.errors.VisaIOError, AttributeError):
+        except Exception:
             try: # If an error occurs, try to set up the device again
                 instruments = identify_instruments()
                 rotronic = rm.open_resource(instruments['Rotronic'])
@@ -304,11 +304,11 @@ def get_daq_stability_data(df: pd.DataFrame) -> dict:
             }
     return stability_data
 
-def get_reference_stability_range(range_seconds: int=30, start_time: datetime=None, row: str='rotronic_data') -> pd.DataFrame:
+def get_reference_stability_range(range_seconds: int=90, start_time: datetime=None, row: str='rotronic_data') -> pd.DataFrame:
     if start_time == None:
-        start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
+        start_time = datetime.now(timezone.utc) - timedelta(seconds=range_seconds)
 
-    cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, start_time + timedelta(seconds=range_seconds),))
+    cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, datetime.now(timezone.utc)))
     results = cur.fetchall()
     conn.commit()
     column_names = [desc[0] for desc in cur.description]
@@ -453,7 +453,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     module_start = datetime.now(timezone.utc)
 
     newMonnitData = []
-    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data', timeout=1)
+    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data', timeout=2)
     if response.ok:
         newMonnitData = response.json()
     
