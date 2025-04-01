@@ -58,8 +58,6 @@ def identify_instruments() -> dict:
                         humidity_return_data = inst.read_bytes(105) # Receive Rotronic data
                         humidity_data = str(humidity_return_data).replace(' ', '').split(';') # Parse Rotronic data
                         serial_number = int(humidity_data[16])
-                        for equipment in equipmentList:
-                            print(equipment)
                         resources['Rotronic'][equipment['rotronic']['asset_tag']] = instrument
                     except pyvisa.errors.VisaIOError:
                         pass
@@ -308,7 +306,13 @@ def get_reference_stability_range(range_seconds: int=90, start_time: datetime=No
     if start_time == None:
         start_time = datetime.now(timezone.utc) - timedelta(seconds=range_seconds)
 
-    cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, datetime.now(timezone.utc)))
+    end_time = datetime.now(timezone.utc)
+
+    if row == 'rotronic_data':
+        end_time = datetime.now(timezone.utc) - timedelta(seconds=range_seconds)
+        start_time = end_time - timedelta(seconds=range_seconds)
+
+    cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, end_time))
     results = cur.fetchall()
     conn.commit()
     column_names = [desc[0] for desc in cur.description]
@@ -475,7 +479,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
     # Add stability data to humidity dicts
     module_start = datetime.now(timezone.utc)
     for reference in humidity_readings:
-        rotronic_df = get_reference_stability_range()
+        rotronic_df = get_reference_stability_range(30)
         humidity_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'Humidity')
         temperature_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'Temperature')
         stability_data = {
