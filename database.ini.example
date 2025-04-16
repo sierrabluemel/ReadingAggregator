@@ -1,0 +1,5 @@
+[postgresql]
+host=host-ip
+database=database_name
+user=postgresql-user
+password=password
