@@ -70,6 +70,7 @@ def identify_instruments():
 
 # Creates instrument and starts scan
 def setup_super_daq():
+    global instruments
     superDaq = rm.open_resource(instruments['SuperDaq'])
     superDaq.baud_rate = 19200
     superDaq.read_termination = '\r'
@@ -187,6 +188,7 @@ def get_super_daq_readings(superDaq, equipment) -> tuple:
 
 # Get readings from Rotronic or return None
 def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
+    global instruments
     humidity_readings = {}
     for rotronic in rotronics:
         try:
