@@ -19,6 +19,7 @@ scanTime = 3 # minimum seconds between scans (Limited by Fluke Super DAQ scan sp
 rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
 monnitSensorReadings = {}
 currentSensorReadings = []
+instruments = {}
 
 time.sleep(10)
 params = config()
@@ -29,7 +30,8 @@ cur = conn.cursor()
 # -------------------Global Functions-----------------------
 
 # Find the pyvisa identifiers for each connected instrument
-def identify_instruments() -> dict:
+def identify_instruments():
+    global instruments
     equipment, equipmentList = getEquipment()
     resources = {
         'SuperDaq': None,
@@ -64,7 +66,7 @@ def identify_instruments() -> dict:
         except pyvisa.errors.VisaIOError:
             continue
     print('Resources: ', resources)  
-    return resources
+    instruments = resources
 
 # Creates instrument and starts scan
 def setup_super_daq():
@@ -156,7 +158,7 @@ def seconds_elapsed(seconds: int, now: datetime, start: datetime) -> bool:
         return True
 
 # Get readings from SuperDAQ or return None
-def get_super_daq_readings(superDaq, instruments, equipment) -> tuple:
+def get_super_daq_readings(superDaq, equipment) -> tuple:
     superDaqReadings = None
     x = 0
     while x <= 2:
@@ -170,7 +172,7 @@ def get_super_daq_readings(superDaq, instruments, equipment) -> tuple:
             superDaqReadings = None
         except AttributeError:
             x += 1
-            instruments = identify_instruments()
+            identify_instruments()
             try:
                 superDaq = setup_super_daq()
             except pyvisa.errors.VisaIOError:
@@ -181,7 +183,7 @@ def get_super_daq_readings(superDaq, instruments, equipment) -> tuple:
             write_to_error_log(error)
             break
     x = 0
-    return superDaqReadings, superDaq, instruments
+    return superDaqReadings, superDaq
 
 # Get readings from Rotronic or return None
 def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
@@ -443,12 +445,12 @@ def get_bath_temps(baths, status) -> dict:
     return bathTemps
 
 # Gather data and add it to the database
-def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None, labTemp: float|None) -> None:
+def gather_data(rotronics: list, superDaq, labHumidity: float|None, labTemp: float|None) -> None:
     equipment = getEquipment()[0]
     superDaqReadings = dict()
     monnitSensorReadings = dict()
     now = datetime.now(timezone.utc)
-    superDaqReadings, superDaq, instruments = get_super_daq_readings(superDaq, instruments, equipment)
+    superDaqReadings, superDaq = get_super_daq_readings(superDaq, equipment)
 
     try:
         humidity_readings = get_rotronic_humidity(rotronics, equipment)
@@ -539,7 +541,7 @@ def gather_data(instruments, rotronics: list, superDaq, labHumidity: float|None,
 # ----------------Instrument setup---------------------------
 
 print('Identifying references')
-instruments = identify_instruments() # Get references
+identify_instruments() # Get references
 # Humidity setup
 rotronics = []
 for rotronic in instruments['Rotronic']:
@@ -580,7 +582,7 @@ def main():
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
         try:
-            labHumidity, labTemp = gather_data(instruments, rotronics, superDaq, labHumidity, labTemp)
+            labHumidity, labTemp = gather_data(rotronics, superDaq, labHumidity, labTemp)
             print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
             time_update = True
         except Exception as exception:
