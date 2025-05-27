@@ -317,7 +317,12 @@ def get_daq_stability_data(df: pd.DataFrame) -> dict:
                         'average': average,
                         'standard_deviation': standard_deviation,
                         'assumed_set_point': assumed_set_point,
-                    }
+                    }, # Deprecated
+                    'stable': stable,
+                    'slope': slope,
+                    'average': average,
+                    'standard_deviation': standard_deviation,
+                    'assumed_set_point': assumed_set_point,
                 }
             }
     return stability_data
