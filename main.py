@@ -1,7 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from pprint import pprint
-from typing import Any
 from scipy.stats import linregress
+import serial
 from config import config
 import pandas as pd
 import statistics
@@ -22,6 +22,7 @@ rm = pyvisa.ResourceManager() # Resource manager to communicate with USB devices
 monnitSensorReadings = {}
 current_sensor_readings = []
 instruments = {}
+rotronics = []
 
 time.sleep(10)
 params = config()
@@ -30,7 +31,6 @@ cur = conn.cursor()
 
 
 # -------------------Global Functions-----------------------
-
 # Find the pyvisa identifiers for each connected instrument
 def identify_instruments():
     global instruments
@@ -74,6 +74,9 @@ def identify_instruments():
 # Creates instrument and starts scan
 def setup_super_daq():
     global instruments
+    if instruments['SuperDaq'] == None:
+        identify_instruments()
+        return
     superDaq = rm.open_resource(instruments['SuperDaq'])
     superDaq.baud_rate = 19200
     superDaq.read_termination = '\r'
@@ -90,6 +93,16 @@ def setup_super_daq():
         superDaq.write(command)
     return superDaq
 
+def setup_rotronics():
+    global rotronics
+    for rotronic in instruments['Rotronic']:
+        inst = instruments['Rotronic'][rotronic]
+        try:
+            rotronic = rm.open_resource(inst)
+            rotronic.baud_rate = 19200
+            rotronics.append(rotronic)
+        except pyvisa.errors.VisaIOError as error:
+            write_to_error_log(f'Started without Rotronic: {error}')
 
 # Parse readings to get float output
 def parseReading(reading: str) -> list:
@@ -102,7 +115,7 @@ def parseReading(reading: str) -> list:
 def getEquipment() -> tuple[dict, dict]:
     equipmentList = None
     while equipmentList == None:
-        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment', timeout=2)
+        response = requests.get('https://api.sensorcalibrations.com/api/get-equipment')
         if response.ok:
             try:
                 response = response.json()
@@ -178,8 +191,9 @@ def get_super_daq_readings(superDaq, equipment) -> tuple:
             pass
         except IndexError:
             superDaqReadings = None
-        except AttributeError:
+        except AttributeError as error:
             x += 1
+            write_to_error_log(f'Error getting SuperDAQ readings: {error}')
             identify_instruments()
             try:
                 superDaq = setup_super_daq()
@@ -194,8 +208,9 @@ def get_super_daq_readings(superDaq, equipment) -> tuple:
     return superDaqReadings, superDaq
 
 # Get readings from Rotronic or return None
-def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
+def get_rotronic_humidity(equipment: dict) -> dict:
     global instruments
+    global rotronics
     rotronic_readings = {}
     for rotronic in rotronics:
         try:
@@ -208,30 +223,34 @@ def get_rotronic_humidity(rotronics: list, equipment: dict) -> dict:
                     'temperature': float(humidityData[5]), 
                     'Temperature': float(humidityData[5])
                 } # Format Rotronic data
-        except Exception:
+        except serial.serialutil.SerialException as error:
+            write_to_error_log(f'Error with I/O of rotronic: {error}')
+            identify_instruments()
+            setup_rotronics()
+        except Exception as error:
             try: # If an error occurs, try to set up the device again
-                instruments = identify_instruments()
-                rotronic = rm.open_resource(instruments['Rotronic'])
-                rotronic.baud_rate = 19200
+                write_to_error_log(f'Error getting rotronic readings: {error}')
+                identify_instruments()
+                setup_rotronics()
             except pyvisa.errors.VisaIOError as error:
                 write_to_error_log(f'Rotronic not connected: {error}') # If error handling does not work, log it to the csv file
     return rotronic_readings
 
-def addReading(newReading: dict, currentReadings: list):
+def addReading(readingToAdd: dict, currentReadings: list):
     for currentReading in currentReadings:
-        if currentReading['sensorID'] == newReading['sensorID']:
-            newReadingTime = datetime.strptime(newReading['messageDate'], '%Y-%m-%d %H:%M:%S')
+        if currentReading['sensorID'] == readingToAdd['sensorID']:
+            readingToAddTime = datetime.strptime(readingToAdd['messageDate'], '%Y-%m-%d %H:%M:%S')
             currentReadingTime = datetime.strptime(currentReading['messageDate'], '%Y-%m-%d %H:%M:%S')
-            heartbeat = (newReadingTime - currentReadingTime).total_seconds()
-            newReading['heartbeat'] = heartbeat
+            heartbeat = (readingToAddTime - currentReadingTime).total_seconds()
+            readingToAdd['heartbeat'] = heartbeat
             currentReadings.remove(currentReading)
     
-    currentReadings.append(newReading)
+    currentReadings.append(readingToAdd)
 
 def get_daq_stability_data(df: pd.DataFrame) -> dict:
     stability_data = {}
     data = df['prt_readings_celsius'].to_list()
-    if df.empty:
+    if data == None or df.empty:
         for i in range(3):
             stability_data[f'S00011{i+4}'] = {
             'temperature': None,
@@ -332,10 +351,6 @@ def get_reference_stability_range(range_seconds: int=90, start_time: datetime=No
         start_time = datetime.now(timezone.utc) - timedelta(seconds=range_seconds)
 
     end_time = datetime.now(timezone.utc)
-
-    if row == 'rotronic_data':
-        end_time = datetime.now(timezone.utc) - timedelta(seconds=range_seconds)
-        start_time = end_time - timedelta(seconds=range_seconds)
 
     cur.execute(f'SELECT timestamp, {row} FROM rolling_data WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC', (start_time, end_time))
     results = cur.fetchall()
@@ -468,20 +483,20 @@ def get_bath_temps(baths, status) -> dict:
     return bathTemps
 
 # Gather data and add it to the database
-def gather_data(rotronics: list, superDaq, lab_humidity: float|None, lab_temperature: float|None) -> None:
+def gather_data(superDaq, lab_humidity: float|None, lab_temperature: float|None) -> None:
     equipment = getEquipment()
     monnit_sensor_readings = dict()
     now = datetime.now(timezone.utc)
     super_daq_readings, superDaq = get_super_daq_readings(superDaq, equipment)
 
     try:
-        rotronic_readings = get_rotronic_humidity(rotronics, equipment)
-    except pyvisa.errors.VisaIOError:
+        rotronic_readings = get_rotronic_humidity(equipment)
+    except pyvisa.errors.VisaIOError as error:
         write_to_error_log(f'Error getting rotronic data: {error}')
     module_start = datetime.now(timezone.utc)
 
     newMonnitData = []
-    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data', timeout=2)
+    response  = requests.get('https://api.sensorcalibrations.com/api/get-sensor-data')
     if response.ok:
         newMonnitData = response.json()
     
@@ -493,10 +508,19 @@ def gather_data(rotronics: list, superDaq, lab_humidity: float|None, lab_tempera
     for reading in current_sensor_readings:
         if reading['dataType'] == 'Percentage|TemperatureData|TemperatureData|MoistureWeight|TemperatureData|TemperatureData':
             humidity, temperature = parseReading(reading['dataValue'])
+            monnit_sensor_readings[f"{reading['sensorID']}"] = {
+                'temperature': temperature,
+                'humidity': humidity
+            }
             monnit_sensor_readings[f'{reading["sensorID"]}humidity'] = humidity
-            monnit_sensor_readings[f'{reading["sensorID"]}temp'] = temperature
+
         else:
-            monnit_sensor_readings[f'{reading["sensorID"]}temp'] = float(reading['dataValue'].split('|')[0])
+            temperature = float(reading['dataValue'].split('|')[0])
+            monnit_sensor_readings[f"{reading['sensorID']}"] = {
+                'temperature': temperature
+            }
+
+        monnit_sensor_readings[f'{reading["sensorID"]}temp'] = temperature
 
     print(f'iMonnit data time: {datetime.now(timezone.utc) - module_start}')
 
@@ -504,8 +528,8 @@ def gather_data(rotronics: list, superDaq, lab_humidity: float|None, lab_tempera
     module_start = datetime.now(timezone.utc)
     for reference in rotronic_readings:
         rotronic_df = get_reference_stability_range(30)
-        humidity_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'Humidity')
-        temperature_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'Temperature')
+        humidity_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'humidity')
+        temperature_stability_data = get_rotronic_stability_data(reference, rotronic_df, 'temperature')
         stability_data = {
             'humidity': humidity_stability_data,
             'Humidity': humidity_stability_data,
@@ -539,33 +563,23 @@ def gather_data(rotronics: list, superDaq, lab_humidity: float|None, lab_tempera
     return lab_humidity, lab_temperature
 
 
-# ----------------Instrument setup---------------------------
-
-print('Identifying references')
-identify_instruments() # Get references
-# Humidity setup
-rotronics = []
-for rotronic in instruments['Rotronic']:
-    inst = instruments['Rotronic'][rotronic]
-    try:
-        rotronic = rm.open_resource(inst)
-        rotronic.baud_rate = 19200
-        rotronics.append(rotronic)
-    except pyvisa.errors.VisaIOError as error:
-        write_to_error_log(f'Started without Rotronic: {error}')
-
-# SuperDaq setup
-try:
-    superDaq = setup_super_daq()
-except pyvisa.errors.VisaIOError as error:
-    write_to_error_log(f'Started without SuperDaq: {error}')
-    superDaq = None
-
 
 # --------------Data gathering loop--------------
 
 
 def main():
+    # ----------------Instrument setup---------------------------
+    global rotronics
+    print('Identifying references')
+    identify_instruments() # Get references
+    setup_rotronics()
+
+    # SuperDaq setup
+    try:
+        superDaq = setup_super_daq()
+    except pyvisa.errors.VisaIOError as error:
+        write_to_error_log(f'Started without SuperDaq: {error}')
+
     now = datetime.today().date()
     loopStart = datetime.now(timezone.utc)
     time_update = True
@@ -582,7 +596,7 @@ def main():
         if seconds_elapsed(3, now, loopStart):
             print('Gathering data...')
             loopStart += timedelta(seconds=3)
-            lab_humidity, lab_temperature = gather_data(rotronics, superDaq, lab_humidity, lab_temperature)
+            lab_humidity, lab_temperature = gather_data(superDaq, lab_humidity, lab_temperature)
             print(f'--------------Gather data time: {datetime.now(timezone.utc) - data_time}--------------')
             time_update = True
         else:
