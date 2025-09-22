@@ -506,7 +506,7 @@ def gather_data(superDaq, lab_humidity: float|None, lab_temperature: float|None)
             lab_humidity, lab_temperature = parseReading(reading['dataValue'])
 
     for reading in current_sensor_readings:
-        if reading['dataType'] == 'Percentage|TemperatureData|TemperatureData|MoistureWeight|TemperatureData|TemperatureData':
+        if str(reading['dataType']).startswith('Percentage|TemperatureData|TemperatureData|MoistureWeight|TemperatureData|TemperatureData'):
             humidity, temperature = parseReading(reading['dataValue'])
             monnit_sensor_readings[f"{reading['sensorID']}"] = {
                 'temperature': temperature,
