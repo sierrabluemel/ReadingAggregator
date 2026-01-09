@@ -4,7 +4,7 @@ import pyvisa
 
 class InstrumentManager:
     devices = dict()
-    resource_manager = pyvisa.ResourceManager()
+    resource_manager: pyvisa.ResourceManager = pyvisa.ResourceManager()
     instrument_list = resource_manager.list_resources()
     
     def __init__(self) -> None:

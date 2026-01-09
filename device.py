@@ -16,6 +16,8 @@ class Device():
         return f"'{self.type}' Device at {self.pyvisa_instrument}"
 
     def setup_device(self) -> None:
+        inst = self.setup_instrument()
+
         if self.type == 'super_daq':
             super_daq_setup_commands = [
                 '*RCL DEFAULT',
@@ -24,10 +26,10 @@ class Device():
                 'RATE MED',
                 'INIT',
             ]
-            inst = self.setup_instrument()
             for command in super_daq_setup_commands:
                 inst.write(command)
-            inst.close()
+        
+        inst.close()
     
     def setup_instrument(self) -> pyvisa.resources.serial.SerialInstrument:
         inst: pyvisa.resources.serial.SerialInstrument = self.resource_manager.open_resource(self.pyvisa_instrument)
@@ -42,6 +44,7 @@ class Device():
         inst = self.setup_instrument()
 
         if self.type == 'rotronic':
+            print(inst)
             inst.write('{F00RDD}')
             data = inst.read_bytes(105)
             split_data = str(data).replace(' ', '').split(';')
