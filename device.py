@@ -60,7 +60,7 @@ class Device():
             
             id = self.inst.query('*IDN?')
             print(id)
-            readings = self.inst.query('FETC?')
+            readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
                 equipment['reference2']['asset_tag']: readings[1],
