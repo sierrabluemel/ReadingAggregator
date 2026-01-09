@@ -42,9 +42,10 @@ class Device():
 
     def get_reading(self, equipment: dict = None) -> dict:
         inst = self.setup_instrument()
+        
+        print(inst)
 
         if self.type == 'rotronic':
-            print(inst)
             inst.write('{F00RDD}')
             data = inst.read_bytes(105)
             split_data = str(data).replace(' ', '').split(';')
