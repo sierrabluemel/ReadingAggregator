@@ -60,6 +60,7 @@ class Device():
             
             id = self.inst.query('*IDN?')
             print(id)
+            print(self.inst.timeout)
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
