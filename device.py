@@ -38,18 +38,17 @@ class Device():
         inst.read_termination = self.read_termination
         inst.write_termination = self.write_termination
 
-        print(inst.baud_rate)
-
+        self.inst = inst
         return inst
 
     def get_reading(self, equipment: dict = None) -> dict:
-        inst = self.setup_instrument()
+        self.setup_instrument()
         
-        print(inst)
+        print(self.inst)
 
         if self.type == 'rotronic':
-            inst.write('{F00RDD}')
-            data = inst.read_bytes(105)
+            self.inst.write('{F00RDD}')
+            data = self.inst.read_bytes(105)
             split_data = str(data).replace(' ', '').split(';')
             humidity, temperature = float(split_data[1]), float(split_data[5])
             parsed_readings = { 
@@ -61,7 +60,7 @@ class Device():
             if not equipment:
                 raise ValueError('No equipment list supplied')
             
-            readings = inst.query_ascii_values('FETC?')
+            readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
                 equipment['reference2']['asset_tag']: readings[1],
