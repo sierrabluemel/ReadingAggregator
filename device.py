@@ -38,7 +38,7 @@ class Device():
         inst.read_termination = self.read_termination
         inst.write_termination = self.write_termination
 
-        print(inst.read_termination)
+        print(inst.baud_rate)
 
         return inst
 
