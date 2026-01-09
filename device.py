@@ -57,8 +57,22 @@ class Device():
             split_data = str(data).replace(' ', '').split(';')
             humidity, temperature = float(split_data[1]), float(split_data[5])
             parsed_readings = [{
-                    'humidity': {'current': humidity},
-                    'temperature': {'current': temperature},
+                    'humidity': {
+                        'current': humidity,
+                        'stable': False,
+                        'slope': None,
+                        'average': None,
+                        'standard_deviation': None,
+                        'assumed_set_point': None,
+                    },
+                    'temperature': {
+                        'current': temperature,
+                        'stable': False,
+                        'slope': None,
+                        'average': None,
+                        'standard_deviation': None,
+                        'assumed_set_point': None,
+                    },
                 }]
         
         elif self.type == 'super_daq':
@@ -66,11 +80,18 @@ class Device():
                 raise ValueError('No equipment list supplied')
             
             readings = self.inst.query_ascii_values('FETC?')
-            parsed_readings = [
-                {'temperature': {'current': readings[0]}},
-                {'temperature': {'current': readings[1]}},
-                {'temperature': {'current': readings[2]}},
-            ]
+            parsed_readings = []
+            for reading in readings:
+                parsed_readings.append({
+                    'temperature': {
+                        'current': reading,
+                        'stable': False,
+                        'slope': None,
+                        'average': None,
+                        'standard_deviation': None,
+                        'assumed_set_point': None,
+                    }
+                })
 
         self.inst.close()
 
