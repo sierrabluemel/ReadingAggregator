@@ -33,16 +33,17 @@ class Device():
     
     def setup_instrument(self) -> pyvisa.resources.serial.SerialInstrument:
         inst: pyvisa.resources.serial.SerialInstrument = self.resource_manager.open_resource(self.pyvisa_instrument)
-        inst.timeout = self.timeout
-        inst.baud_rate = self.baud_rate
-
         self.inst = inst
-        return inst
+        
+        self.inst.timeout = self.timeout
+        self.inst.baud_rate = self.baud_rate
+        self.inst.read_termination = self.read_termination
+        self.inst.write_termination = self.write_termination
+
+        return self.inst
 
     def get_reading(self, equipment: dict = None) -> dict:
         self.setup_instrument()
-        self.inst.read_termination = self.read_termination
-        self.inst.write_termination = self.write_termination
 
         if self.type == 'rotronic':
             self.inst.write('{F00RDD}')
