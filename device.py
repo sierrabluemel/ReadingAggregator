@@ -40,6 +40,9 @@ class Device():
         return inst
 
     def get_reading(self, equipment: dict = None) -> dict:
+        self.setup_instrument()
+        self.inst.read_termination = self.read_termination
+        self.inst.write_termination = self.write_termination
 
         if self.type == 'rotronic':
             self.inst.write('{F00RDD}')
@@ -54,10 +57,6 @@ class Device():
         elif self.type == 'super_daq':
             if not equipment:
                 raise ValueError('No equipment list supplied')
-
-            self.setup_instrument()
-            self.inst.read_termination = self.read_termination
-            self.inst.write_termination = self.write_termination
             
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
