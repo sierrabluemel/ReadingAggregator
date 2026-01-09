@@ -31,7 +31,5 @@ def main():
 
     database_controller = DatabaseController()
 
-    print(manager.equipment)
-
 if __name__ == '__main__':
     main()

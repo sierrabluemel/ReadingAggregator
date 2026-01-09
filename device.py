@@ -19,6 +19,8 @@ class Device():
         inst = self.setup_instrument()
 
         if self.type == 'super_daq':
+            operation_status = inst.query_ascii_values('STAT:OPER?')
+            print('SuperDAQ operation status: ', operation_status)
             super_daq_setup_commands = [
                 '*RCL DEFAULT',
                 'ROUT:SCAN (@103:105)',

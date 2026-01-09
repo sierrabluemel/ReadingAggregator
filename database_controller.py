@@ -17,7 +17,6 @@ class DatabaseController:
 
     def cleanup_data(self, hour_range: int=24) -> None:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
-        self.cursor.execute('DELETE FROM rolling_data WHERE timestamp IS NULL')
         self.cursor.execute("DELETE FROM rolling_data WHERE timestamp < %s", (cutoff_time,))
         self.connection.commit()
 
