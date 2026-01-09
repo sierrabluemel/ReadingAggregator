@@ -48,7 +48,7 @@ class Device():
 
         return self.inst
 
-    def get_reading(self, equipment: dict = None) -> dict:
+    def get_reading(self, equipment: dict) -> list:
         self.setup_instrument()
 
         if self.type == 'rotronic':
@@ -56,23 +56,21 @@ class Device():
             data = self.inst.read_bytes(105)
             split_data = str(data).replace(' ', '').split(';')
             humidity, temperature = float(split_data[1]), float(split_data[5])
-            parsed_readings = { 
-                equipment['rotronic']['asset_tag']: {
+            parsed_readings = [{
                     'humidity': {'current': humidity},
                     'temperature': {'current': temperature},
-                }
-            }
+                }]
         
         elif self.type == 'super_daq':
             if not equipment:
                 raise ValueError('No equipment list supplied')
             
             readings = self.inst.query_ascii_values('FETC?')
-            parsed_readings = {
-                equipment['reference1']['asset_tag']: {'temperature': {'current': readings[0]}},
-                equipment['reference2']['asset_tag']: {'temperature': {'current': readings[1]}},
-                equipment['reference3']['asset_tag']: {'temperature': {'current': readings[2]}},
-            }
+            parsed_readings = [
+                {'temperature': {'current': readings[0]}},
+                {'temperature': {'current': readings[1]}},
+                {'temperature': {'current': readings[2]}},
+            ]
 
         self.inst.close()
 

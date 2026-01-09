@@ -25,6 +25,7 @@ def main():
     rotronic = manager.devices['rotronic']
 
     reference_readings = super_daq.get_reading(manager.equipment)
+    print(reference_readings)
     rotronic_reading = rotronic.get_reading(manager.equipment)
 
     reference_readings[manager.equipment['rotronic']['asset_tag']] = rotronic_reading
