@@ -29,7 +29,7 @@ class Device():
             operation_status = inst.query_ascii_values('STAT:OPER?')[0]
             
             if operation_status == 16:
-                channel_scan_state = inst.query_ascii_values('ROUT:MON:STAT?')
+                channel_scan_state = inst.query_ascii_values('ROUT:SCAN?')
                 print('SuperDAQ channel state: ', channel_scan_state)
             for command in super_daq_setup_commands:
                 inst.write(command)
