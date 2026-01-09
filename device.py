@@ -57,8 +57,10 @@ class Device():
             split_data = str(data).replace(' ', '').split(';')
             humidity, temperature = float(split_data[1]), float(split_data[5])
             parsed_readings = { 
-                'humidity': humidity,
-                 'temperature': temperature 
+                equipment['rotronic']['asset_tag']: {
+                    'humidity': {'current': humidity},
+                    'temperature': {'current': temperature},
+                }
             }
         
         elif self.type == 'super_daq':
@@ -67,9 +69,9 @@ class Device():
             
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
-                equipment['reference1']['asset_tag']: {'temperature': readings[0]},
-                equipment['reference2']['asset_tag']: {'temperature': readings[1]},
-                equipment['reference3']['asset_tag']: {'temperature': readings[2]},
+                equipment['reference1']['asset_tag']: {'temperature': {'current': readings[0]}},
+                equipment['reference2']['asset_tag']: {'temperature': {'current': readings[1]}},
+                equipment['reference3']['asset_tag']: {'temperature': {'current': readings[2]}},
             }
 
         self.inst.close()
