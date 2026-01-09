@@ -15,7 +15,7 @@ class Device():
     def __repr__(self):
         return f"'{self.type}' Device at {self.pyvisa_instrument}"
 
-    def setup_device(self) -> None:
+    def setup_device(self):
         inst = self.setup_instrument()
 
         if self.type == 'super_daq':
@@ -26,12 +26,12 @@ class Device():
                 'INIT',
             ]
             operation_status = inst.query_ascii_values('STAT:OPER?')[0]
+            active_channels = inst.query_ascii_values('ROUT:SCAN?')
             
-            if operation_status == 16:
-                active_channels = inst.query_ascii_values('ROUT:SCAN?')
-                print('SuperDAQ active channels: ', active_channels)
-                if active_channels == [103, 104, 105]:
-                    print('Active channels are [103, 104, 105]')
+            if operation_status == 16 and active_channels == [103, 104, 105]:
+                inst.close()
+                return
+
             for command in super_daq_setup_commands:
                 inst.write(command)
         
