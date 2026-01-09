@@ -6,6 +6,7 @@ class InstrumentManager:
     devices = dict()
     resource_manager: pyvisa.ResourceManager = pyvisa.ResourceManager()
     instrument_list = resource_manager.list_resources()
+    print(instrument_list)
     
     def __init__(self) -> None:
         self.equipment = self.get_equipment()
