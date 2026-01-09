@@ -41,6 +41,8 @@ class Device():
 
     def get_reading(self, equipment: dict = None) -> dict:
         self.setup_instrument()
+        self.inst.read_termination = self.read_termination
+        self.inst.write_termination = self.write_termination
 
         if self.type == 'rotronic':
             self.inst.write('{F00RDD}')
@@ -53,8 +55,6 @@ class Device():
             }
         
         elif self.type == 'super_daq':
-            self.inst.read_termination = self.read_termination
-            self.inst.write_termination = self.write_termination
             if not equipment:
                 raise ValueError('No equipment list supplied')
             
