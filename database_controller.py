@@ -11,21 +11,27 @@ class DatabaseController:
         self.connection = conn
         self.cursor = cur
 
-    def add_data(self, timestamp: datetime, lab_humidity: float, lab_temperature: float, rotronic_data: dict, super_daq_readings: dict, super_daq_stability: dict, sensor_readings: dict) -> None:
+    def add_data(self, lab_readings: dict, reference_data: dict, sensor_readings: dict) -> None:
+        timestamp = datetime.now(timezone.utc)
         query = """INSERT INTO rolling_data
-                    (timestamp, lab_humidity, lab_temperature, rotronic_data, )"""
+                    (timestamp, lab_humidity, lab_temperature, monnit_sensor_data, reference_data)
+                    VALUES (%s, %s, %s, %s, %s)"""
+        self.cursor.execute(query, (timestamp, lab_readings['humidity'], lab_readings['temperature'], reference_data, sensor_readings))
+        
+        self.cleanup_data()
+
 
     def cleanup_data(self, hour_range: int=24) -> None:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
         self.cursor.execute("DELETE FROM rolling_data WHERE timestamp < %s", (cutoff_time,))
         self.connection.commit()
 
-    def get_reference_reading_range(self, seconds: int=30, start_time: datetime=None) -> pd.DataFrame:
+    def get_reference_reading_range(self, seconds: int=90, start_time: datetime=None) -> pd.DataFrame:
         if start_time == None:
             start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
 
         end_time = start_time + timedelta(seconds=seconds)
-        query = """SELECT timestamp, rotronic_data FROM rolling_data
+        query = """SELECT timestamp, reference_data FROM rolling_data
                     WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC"""
         
         self.cursor.execute(query, (start_time, end_time))

@@ -25,11 +25,12 @@ def main():
     if 'super_daq' in manager.devices:
         super_daq = manager.devices['super_daq']
     if super_daq:
-        print(super_daq.get_reading(manager.equipment))
+        debug_print(super_daq.get_reading(manager.equipment))
     if rotronic:
-        print(rotronic.get_reading())
+        debug_print(rotronic.get_reading())
 
-    database_controller = DatabaseController()
+    db = DatabaseController()
+
 
 if __name__ == '__main__':
     main()
