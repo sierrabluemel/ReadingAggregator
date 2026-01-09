@@ -33,11 +33,12 @@ class Device():
     
     def setup_instrument(self) -> pyvisa.resources.serial.SerialInstrument:
         inst: pyvisa.resources.serial.SerialInstrument = self.resource_manager.open_resource(self.pyvisa_instrument)
-        print('Instrument setup: ', inst)
         inst.timeout = self.timeout
         inst.baud_rate = self.baud_rate
         inst.read_termination = self.read_termination
         inst.write_termination = self.write_termination
+
+        print(inst.read_termination)
 
         return inst
 
