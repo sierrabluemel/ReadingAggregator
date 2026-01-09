@@ -67,9 +67,9 @@ class Device():
             
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
-                equipment['reference1']['asset_tag']: readings[0],
-                equipment['reference2']['asset_tag']: readings[1],
-                equipment['reference3']['asset_tag']: readings[2],
+                equipment['reference1']['asset_tag']: {'temperature': readings[0]},
+                equipment['reference2']['asset_tag']: {'temperature': readings[1]},
+                equipment['reference3']['asset_tag']: {'temperature': readings[2]},
             }
 
         self.inst.close()
