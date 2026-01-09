@@ -66,9 +66,11 @@ class InstrumentManager:
                 try:
                     inst.write('{F00RDD}')
                     data = inst.read_bytes(105)
-                    print(data)
-                    rotronic = Device('rotronic', self.resource_manager, instrument)
-                    self.devices['rotronic'] = rotronic
+                    split_data = str(data).replace(' ', '').split(';')
+                    model = split_data[17]
+                    if model == 'HC2A':
+                        rotronic = Device('rotronic', self.resource_manager, instrument)
+                        self.devices['rotronic'] = rotronic
                 except pyvisa.errors.VisaIOError:
                     pass
                 
