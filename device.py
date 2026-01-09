@@ -20,7 +20,6 @@ class Device():
 
         if self.type == 'super_daq':
             super_daq_setup_commands = [
-                '*RCL DEFAULT',
                 'ROUT:SCAN (@103:105)',
                 'TRIG:COUN 0',
                 'RATE MED',
@@ -29,8 +28,10 @@ class Device():
             operation_status = inst.query_ascii_values('STAT:OPER?')[0]
             
             if operation_status == 16:
-                channel_scan_state = inst.query_ascii_values('ROUT:SCAN?')
-                print('SuperDAQ channel state: ', channel_scan_state)
+                active_channels = inst.query_ascii_values('ROUT:SCAN?')
+                print('SuperDAQ active channels: ', active_channels)
+                if active_channels == [1, 2, 3]:
+                    print('Active channels are [1, 2, 3]')
             for command in super_daq_setup_commands:
                 inst.write(command)
         
