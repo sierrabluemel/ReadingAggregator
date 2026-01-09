@@ -61,7 +61,8 @@ class InstrumentManager:
                         super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
                         self.devices['super_daq'] = super_daq
                         continue
-                except pyvisa.errors.VisaIOError:
+                except pyvisa.errors.VisaIOError as error:
+                    print(error)
                     pass
 
                 try:
