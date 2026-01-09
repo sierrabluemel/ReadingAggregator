@@ -60,6 +60,8 @@ class Device():
             if not equipment:
                 raise ValueError('No equipment list supplied')
             
+            id = self.inst.query('*IDN?')
+            print(id)
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
@@ -67,6 +69,6 @@ class Device():
                 equipment['reference3']['asset_tag']: readings[2],
             }
 
-        inst.close()
+        self.inst.close()
 
         return parsed_readings
