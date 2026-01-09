@@ -64,9 +64,7 @@ class InstrumentManager:
 
                 try:
                     inst.write('{F00RDD}')
-                    data = inst.read_bytes(105)
-                    humidity_data = str(data).replace(' ', '').split(';')
-                    print('Humidity data: ', humidity_data)
+                    inst.read_bytes(105)
                     rotronic = Device('rotronic', self.resource_manager, instrument)
                     self.devices['rotronic'] = rotronic
                 except pyvisa.errors.VisaIOError:
