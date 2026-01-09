@@ -48,7 +48,7 @@ class Device():
 
         return self.inst
 
-    def get_reading(self, equipment: dict) -> list:
+    def get_reading(self) -> list:
         self.setup_instrument()
 
         if self.type == 'rotronic':
@@ -56,8 +56,11 @@ class Device():
             data = self.inst.read_bytes(105)
             split_data = str(data).replace(' ', '').split(';')
             humidity, temperature = float(split_data[1]), float(split_data[5])
-            parsed_readings = [{
-                    'humidity': {
+            parsed_readings = [
+                {
+                'readings': [
+                    {
+                        'type': 'humidity',
                         'current': humidity,
                         'stable': False,
                         'slope': None,
@@ -65,25 +68,26 @@ class Device():
                         'standard_deviation': None,
                         'assumed_set_point': None,
                     },
-                    'temperature': {
+                    {
+                        'type': 'temperature',
                         'current': temperature,
                         'stable': False,
                         'slope': None,
                         'average': None,
                         'standard_deviation': None,
                         'assumed_set_point': None,
-                    },
-                }]
+                    }
+                ]
+            }]
         
-        elif self.type == 'super_daq':
-            if not equipment:
-                raise ValueError('No equipment list supplied')
-            
+        elif self.type == 'super_daq':            
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = []
             for reading in readings:
                 parsed_readings.append({
-                    'temperature': {
+                    'readings': [
+                    {
+                        'type': 'temperature',
                         'current': reading,
                         'stable': False,
                         'slope': None,
@@ -91,7 +95,8 @@ class Device():
                         'standard_deviation': None,
                         'assumed_set_point': None,
                     }
-                })
+                ]
+            })
 
         self.inst.close()
 

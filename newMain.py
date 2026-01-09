@@ -24,15 +24,15 @@ def main():
     super_daq = manager.devices['super_daq']
     rotronic = manager.devices['rotronic']
 
-    super_daq_readings = super_daq.get_reading(manager.equipment)
-    rotronic_reading = rotronic.get_reading(manager.equipment)
+    super_daq_readings = super_daq.get_reading()
 
-    reference_readings = {
-        manager.equipment['reference1']['asset_tag']: super_daq_readings[0],
-        manager.equipment['reference2']['asset_tag']: super_daq_readings[1],
-        manager.equipment['reference3']['asset_tag']: super_daq_readings[2],
-        manager.equipment['rotronic']['asset_tag']: rotronic_reading[0],
-    }
+    for reading in super_daq_readings:
+        reading['asset_tag'] = manager.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
+
+    rotronic_reading = rotronic.get_reading()[0]
+    rotronic_reading['asset_tag'] = manager.equipment['rotronic']['asset_tag']
+
+    reference_readings = super_daq_readings.append(rotronic_reading)
 
     debug_print('Current readings: ' + str(reference_readings))
 
