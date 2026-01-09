@@ -49,7 +49,6 @@ class InstrumentManager:
         for instrument in self.instrument_list:
             try:
                 inst: pyvisa.resources.SerialInstrument = self.resource_manager.open_resource(instrument)
-                print(inst.resource_manufacturer_name)
                 inst.timeout = 500
                 inst.baud_rate = 19200
                 inst.read_termination = '\r'
@@ -57,6 +56,7 @@ class InstrumentManager:
 
                 try:
                     id = inst.query('*IDN?')
+                    print(id)
                     if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
                         super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
                         self.devices['super_daq'] = super_daq
