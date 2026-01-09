@@ -34,9 +34,11 @@ def main():
         manager.equipment['rotronic']['asset_tag']: rotronic_reading[0],
     }
 
+    debug_print('Current readings: ', reference_readings)
+
     db = DatabaseController()
 
-    print(db.get_reference_reading_range())
+    debug_print(db.get_reference_reading_range())
 
 
 if __name__ == '__main__':
