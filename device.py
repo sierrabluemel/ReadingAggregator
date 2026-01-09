@@ -30,8 +30,8 @@ class Device():
             if operation_status == 16:
                 active_channels = inst.query_ascii_values('ROUT:SCAN?')
                 print('SuperDAQ active channels: ', active_channels)
-                if active_channels == [101, 102, 103]:
-                    print('Active channels are [101, 102, 103]')
+                if active_channels == [103, 104, 105]:
+                    print('Active channels are [103, 104, 105]')
             for command in super_daq_setup_commands:
                 inst.write(command)
         
