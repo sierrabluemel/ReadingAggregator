@@ -32,8 +32,8 @@ def main():
     rotronic_reading = rotronic.get_reading()[0]
     rotronic_reading['asset_tag'] = manager.equipment['rotronic']['asset_tag']
 
-    reference_readings = super_daq_readings.append(rotronic_reading)
-    print(super_daq_readings)
+    reference_readings = super_daq_readings
+    reference_readings.append(rotronic_reading)
 
     print('Current readings: ', reference_readings)
 
