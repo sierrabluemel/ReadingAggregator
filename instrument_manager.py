@@ -49,7 +49,7 @@ class InstrumentManager:
         for instrument in self.instrument_list:
             try:
                 inst: pyvisa.resources.SerialInstrument = self.resource_manager.open_resource(instrument)
-                print(inst.get_visa_attribute(3221160169))
+                print(inst)
                 inst.timeout = 500
                 inst.baud_rate = 19200
                 inst.read_termination = '\r'
