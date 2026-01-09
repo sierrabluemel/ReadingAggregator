@@ -1,7 +1,7 @@
 import pyvisa
 
 class Device():
-    def __init__(self, type: str, resource_manager: pyvisa.ResourceManager, pyvisa_instrument: pyvisa.resources.serial.SerialInstrument, baud_rate: int = 19200, termination: str = '\r', timeout: int = 2000) -> None:
+    def __init__(self, type: str, resource_manager: pyvisa.ResourceManager, pyvisa_instrument: pyvisa.resources.serial.SerialInstrument, baud_rate: int = 19200, termination: str = '\r', timeout: int = 5000) -> None:
         self.type = type
         self.resource_manager = resource_manager
         self.pyvisa_instrument = pyvisa_instrument
