@@ -7,13 +7,6 @@ import pandas as pd
 import statistics
 import json
 
-
-'''
-This script utilizes pyvisa and datetime to automate the collecting
-and the uploading of lab data
-'''
-
-# Change the behavior to include more printing and less error handling
 debug = True
 
 def debug_print(print_string: str):

@@ -250,9 +250,9 @@ def addReading(readingToAdd: dict, currentReadings: list):
 def get_daq_stability_data(df: pd.DataFrame) -> dict:
     stability_data = {}
     data = df['prt_readings_celsius'].to_list()
-    if data == None or df.empty:
+    if len(data) == 0 or data[0] == None:
         for i in range(3):
-            stability_data[f'S00011{i+4}'] = {
+            stability_data['S00000'] = {
             'temperature': None,
             'Temperature': None,
             'stability_data': {
@@ -272,10 +272,11 @@ def get_daq_stability_data(df: pd.DataFrame) -> dict:
             assumed_set_point = None
             readings = []
             for row in data:
-                try:
-                    readings.append(row[reference])
-                except KeyError:
-                    continue
+                if row != None:
+                    try:
+                        readings.append(row[reference])
+                    except KeyError:
+                        continue
             timestamps = [readings.index(entry) * 3 for entry in readings]
             try:
                 if len(set(readings)) == 1:
