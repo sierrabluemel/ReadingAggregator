@@ -56,18 +56,17 @@ class InstrumentManager:
 
                 try:
                     id = inst.query('*IDN?')
-                    print(id)
                     if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
                         super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
                         self.devices['super_daq'] = super_daq
                         continue
                 except pyvisa.errors.VisaIOError as error:
-                    print(error)
                     pass
 
                 try:
                     inst.write('{F00RDD}')
-                    inst.read_bytes(105)
+                    data = inst.read_bytes(105)
+                    print(data)
                     rotronic = Device('rotronic', self.resource_manager, instrument)
                     self.devices['rotronic'] = rotronic
                 except pyvisa.errors.VisaIOError:
