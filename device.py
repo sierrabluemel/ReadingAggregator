@@ -43,8 +43,6 @@ class Device():
 
     def get_reading(self, equipment: dict = None) -> dict:
         self.setup_instrument()
-        
-        print(self.inst)
 
         if self.type == 'rotronic':
             self.inst.write('{F00RDD}')
@@ -62,7 +60,7 @@ class Device():
             
             id = self.inst.query('*IDN?')
             print(id)
-            readings = self.inst.query_ascii_values('FETC?')
+            readings = self.inst.query('FETC?')
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
                 equipment['reference2']['asset_tag']: readings[1],
