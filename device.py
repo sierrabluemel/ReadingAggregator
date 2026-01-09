@@ -35,8 +35,6 @@ class Device():
         inst: pyvisa.resources.serial.SerialInstrument = self.resource_manager.open_resource(self.pyvisa_instrument)
         inst.timeout = self.timeout
         inst.baud_rate = self.baud_rate
-        inst.read_termination = self.read_termination
-        inst.write_termination = self.write_termination
 
         self.inst = inst
         return inst
@@ -45,7 +43,7 @@ class Device():
         self.setup_instrument()
 
         if self.type == 'rotronic':
-            self.inst.write('{F00RDD}')
+            self.inst.write('{F00RDD}' + self.write_termination)
             data = self.inst.read_bytes(105)
             split_data = str(data).replace(' ', '').split(';')
             humidity, temperature = float(split_data[1]), float(split_data[5])
@@ -58,10 +56,7 @@ class Device():
             if not equipment:
                 raise ValueError('No equipment list supplied')
             
-            id = self.inst.query('*IDN?')
-            print(id)
-            print(self.inst.timeout)
-            readings = self.inst.query_ascii_values('FETC?\r')
+            readings = self.inst.query_ascii_values('FETC?' + self.write_termination)
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
                 equipment['reference2']['asset_tag']: readings[1],
