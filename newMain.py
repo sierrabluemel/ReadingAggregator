@@ -25,6 +25,7 @@ def main():
     if 'super_daq' in manager.devices:
         super_daq = manager.devices['super_daq']
     if super_daq:
+        print(super_daq)
         print(super_daq.get_reading(manager.equipment))
     if rotronic:
         print(rotronic.get_reading())
