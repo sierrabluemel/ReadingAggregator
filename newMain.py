@@ -23,13 +23,20 @@ def main():
 
     if 'rotronic' in manager.devices:
         rotronic = manager.devices['rotronic']
-        debug_print(rotronic.get_reading())
+        rotronic_reading = rotronic.get_reading()
+
+        debug_print(rotronic_reading)
 
     if 'super_daq' in manager.devices:
         super_daq = manager.devices['super_daq']
-        debug_print(super_daq.get_reading(manager.equipment))
+        super_daq_readings = super_daq.get_reading(manager.equipment)
 
-    db = DatabaseController()
+        debug_print(super_daq_readings)
+
+    reference_readings = super_daq_readings
+    reference_readings[manager.equipment['rotronic']['asset_tag']] = rotronic_reading
+
+    print(reference_readings)
 
 
 if __name__ == '__main__':
