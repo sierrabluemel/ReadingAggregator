@@ -62,7 +62,7 @@ class Device():
             print(id)
             print(self.inst.timeout)
             self.inst.read_termination = '\n'
-            readings = self.inst.query_ascii_values('*FETC?')
+            readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = {
                 equipment['reference1']['asset_tag']: readings[0],
                 equipment['reference2']['asset_tag']: readings[1],
