@@ -20,7 +20,7 @@ def main() -> None:
     
     reference_readings = manager.get_reference_readings()
 
-    debug_print('Current readings: ', reference_readings)
+    debug_print(f'Current readings: {reference_readings}')
 
     db = DatabaseController()
     reading_range = db.get_reference_reading_range()
