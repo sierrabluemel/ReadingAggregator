@@ -25,7 +25,8 @@ def main() -> None:
     db = DatabaseController()
     reading_range = db.get_reference_reading_range()
 
-    print(not reading_range.empty)
+    if not reading_range.empty:
+        print(reading_range)
 
 
 if __name__ == '__main__':
