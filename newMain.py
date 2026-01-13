@@ -20,13 +20,12 @@ def main() -> None:
     
     reference_readings = manager.get_reference_readings()
 
-    print('Current readings: ', reference_readings)
+    debug_print('Current readings: ', reference_readings)
 
     db = DatabaseController()
+    reading_range = db.get_reference_reading_range()
 
-    debug_print(db.get_reference_reading_range())
-
-    df = db.get_reference_reading_range()
+    print(not reading_range)
 
 
 if __name__ == '__main__':
