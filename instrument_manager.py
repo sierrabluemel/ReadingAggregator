@@ -11,6 +11,7 @@ class InstrumentManager:
     def __init__(self) -> None:
         self.equipment = self.get_equipment()
         self.devices = self.get_devices()
+        self.last_readings = []
 
     def get_equipment(self) -> dict:
         equipment_list = None
@@ -79,3 +80,28 @@ class InstrumentManager:
                 continue
 
         return self.devices
+    
+    
+
+    def get_reference_readings(self) -> list:
+        rotronic: Device = None
+        super_daq: Device = None
+
+        super_daq = self.devices['super_daq']
+        rotronic = self.devices['rotronic']
+
+        super_daq_readings = super_daq.get_reading()
+
+        for reading in super_daq_readings:
+            reading['asset_tag'] = self.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
+
+        rotronic_reading = rotronic.get_reading()[0]
+        rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
+
+        reference_readings = super_daq_readings
+        reference_readings.append(rotronic_reading)
+
+        self.last_readings = reference_readings
+
+        return reference_readings
+
