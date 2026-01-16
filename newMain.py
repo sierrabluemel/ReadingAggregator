@@ -23,10 +23,17 @@ def main() -> None:
     debug_print(f'Current readings: {reference_readings}')
 
     db = DatabaseController()
-    reading_range = db.get_reference_reading_range()
+    stability_reading_range = db.get_reference_reading_range()
 
-    if not reading_range.empty:
-        print(reading_range)
+    if not stability_reading_range.empty:
+        print(stability_reading_range)
+
+    REPLACE_1 = {
+        'humidity': 30.36,
+        'temperature': 10.23
+    }
+
+    db.add_data(REPLACE_1, reference_readings, {})
 
 
 if __name__ == '__main__':
