@@ -4,6 +4,7 @@ from scipy.stats import linregress
 import requests
 import pyvisa
 import statistics
+import pandas as pd
 
 class InstrumentManager:
     devices = dict()
@@ -86,7 +87,7 @@ class InstrumentManager:
     
     
 
-    def get_reference_readings(self, stability_range) -> list:
+    def get_reference_readings(self, stability_range: pd.DataFrame) -> list:
         rotronic: Device = None
         super_daq: Device = None
 
@@ -99,18 +100,19 @@ class InstrumentManager:
             asset_tag = self.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
             reading['asset_tag'] = asset_tag
 
-            temperatures = []
-            timestamps = []
-            for data in stability_range['reference_data']:
-                for r in data['readings']:
-                    if r['asset_tag'] == asset_tag:
-                        temperatures.append(r['current'])
-                        timestamps.append(data['timestamp'])
-            tempAverage = average(temperatures)
-            reading['slope'] = linregress(timestamps, temperatures).slope
-            reading['average'] = tempAverage
-            reading['standard_deviation'] = statistics.stdev(temperatures)
-            reading['assumed_set_point'] = round(tempAverage)
+            if not stability_range.empty:
+                temperatures = []
+                timestamps = []
+                for data in stability_range['reference_data']:
+                    for r in data['readings']:
+                        if r['asset_tag'] == asset_tag:
+                            temperatures.append(r['current'])
+                            timestamps.append(data['timestamp'])
+                tempAverage = average(temperatures)
+                reading['slope'] = linregress(timestamps, temperatures).slope
+                reading['average'] = tempAverage
+                reading['standard_deviation'] = statistics.stdev(temperatures)
+                reading['assumed_set_point'] = round(tempAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
         rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
