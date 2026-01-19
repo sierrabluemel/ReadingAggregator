@@ -15,7 +15,7 @@ class DatabaseController:
     def add_data(self, lab_readings: dict, reference_data: dict, sensor_readings: dict) -> None:
         timestamp = datetime.now(timezone.utc)
         query = """INSERT INTO rolling_data
-                    (timestamp, lab_humidity, lab_temperature, monnit_sensor_data, reference_data)
+                    (timestamp, lab_humidity, lab_temperature, reference_data, monnit_sensor_data)
                     VALUES (%s, %s, %s, %s, %s)"""
         self.cursor.execute(query, (timestamp, lab_readings['humidity'], lab_readings['temperature'], json.dumps(reference_data), json.dumps(sensor_readings)))
         
