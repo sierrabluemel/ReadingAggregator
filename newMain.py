@@ -41,6 +41,10 @@ def main() -> None:
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: {stability_reading_range}')
 
+        print(len(stability_reading_range))
+        if len(stability_reading_range) > 3:
+            print('test')
+
         db.add_data(REPLACE_1, reference_readings, REPLACE_2)
 
         
