@@ -2,6 +2,7 @@ from datetime import datetime, timezone, timedelta
 import pandas as pd
 from config import config
 import psycopg2
+import json
 
 class DatabaseController:
     def __init__(self) -> psycopg2:
@@ -16,7 +17,7 @@ class DatabaseController:
         query = """INSERT INTO rolling_data
                     (timestamp, lab_humidity, lab_temperature, monnit_sensor_data, reference_data)
                     VALUES (%s, %s, %s, %s, %s)"""
-        self.cursor.execute(query, (timestamp, lab_readings['humidity'], lab_readings['temperature'], reference_data, sensor_readings))
+        self.cursor.execute(query, (timestamp, lab_readings['humidity'], lab_readings['temperature'], json.dumps(reference_data), json.dumps(sensor_readings)))
         
         self.cleanup_data()
 
