@@ -103,7 +103,7 @@ class InstrumentManager:
             if len(stability_range) > 1:
                 temperatures = []
                 timestamps = stability_range['timestamp']
-                time_deltas = [(i-j).microseconds/1000 for i, j in zip(timestamps[:-1], timestamps[1:])]
+                time_deltas = [(i-j).microseconds/1000 for i, j in zip(timestamps[:-1], timestamps[1:])] # gets milliseconds between readings
                 print(time_deltas)
                 time_deltas.insert(0, 0)
 
@@ -116,10 +116,10 @@ class InstrumentManager:
                 tempAverage = average(temperatures)
                 print('--------------')
                 print(time_deltas, temperatures)
-                reading['slope'] = linregress(time_deltas, temperatures).slope
-                reading['average'] = tempAverage
-                reading['standard_deviation'] = statistics.stdev(temperatures)
-                reading['assumed_set_point'] = round(tempAverage)
+                reading['readings'][0]['slope'] = linregress(time_deltas, temperatures).slope
+                reading['readings'][0]['average'] = tempAverage
+                reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
+                reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
         rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
