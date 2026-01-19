@@ -1,6 +1,9 @@
+from numpy import average
 from device import Device
+from scipy.stats import linregress
 import requests
 import pyvisa
+import statistics
 
 class InstrumentManager:
     devices = dict()
@@ -93,16 +96,27 @@ class InstrumentManager:
         super_daq_readings = super_daq.get_reading()
 
         for reading in super_daq_readings:
-            reading['asset_tag'] = self.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
+            asset_tag = self.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
+            reading['asset_tag'] = asset_tag
+
+            temperatures = []
+            timestamps = []
+            for data in stability_range['reference_data']:
+                for r in data['readings']:
+                    if r['asset_tag'] == asset_tag:
+                        temperatures.append(r['current'])
+                        timestamps.append(data['timestamp'])
+            tempAverage = average(temperatures)
+            reading['slope'] = linregress(timestamps, temperatures).slope
+            reading['average'] = tempAverage
+            reading['standard_deviation'] = statistics.stdev(temperatures)
+            reading['assumed_set_point'] = round(tempAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
         rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
 
         reference_readings = super_daq_readings
         reference_readings.append(rotronic_reading)
-
-        for reading in reference_readings:
-            print('reading: ', reading)
 
         self.last_readings = reference_readings
 
