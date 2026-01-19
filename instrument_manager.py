@@ -103,7 +103,7 @@ class InstrumentManager:
             if len(stability_range) > 1:
                 temperatures = []
                 timestamps = stability_range['timestamp']
-                time_deltas = [(i-j).seconds for i, j in zip(timestamps[:-1], timestamps[1:])]
+                time_deltas = [(i-j).microseconds for i, j in zip(timestamps[:-1], timestamps[1:])]
                 print(time_deltas)
                 time_deltas.insert(0, 0)
 
