@@ -104,6 +104,8 @@ class InstrumentManager:
                 temperatures = []
                 timestamps = []
                 for data in stability_range['reference_data']:
+                    print('--------------')
+                    print(data)
                     for row in data:
                         if row['asset_tag'] == asset_tag:
                             for r in row['readings']:
