@@ -105,12 +105,11 @@ class InstrumentManager:
                 timestamps = []
                 for data in stability_range['reference_data']:
                     for row in data:
-                        print('-----------------------')
-                        print(row)
-                        for r in row['readings']:
-                            if r['asset_tag'] == asset_tag:
+                        if row['asset_tag'] == asset_tag:
+                            for r in row['readings']:
                                 temperatures.append(r['current'])
                                 timestamps.append(data['timestamp'])
+
                 tempAverage = average(temperatures)
                 reading['slope'] = linregress(timestamps, temperatures).slope
                 reading['average'] = tempAverage
