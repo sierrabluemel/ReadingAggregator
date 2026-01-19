@@ -105,9 +105,9 @@ class InstrumentManager:
                 timestamps = []
                 for data in stability_range['reference_data']:
                     for row in data:
+                        print('-----------------------')
+                        print(row)
                         for r in row['readings']:
-                            print('-----------------------')
-                            print(r)
                             if r['asset_tag'] == asset_tag:
                                 temperatures.append(r['current'])
                                 timestamps.append(data['timestamp'])
