@@ -83,7 +83,7 @@ class InstrumentManager:
     
     
 
-    def get_reference_readings(self) -> list:
+    def get_reference_readings(self, stability_range) -> list:
         rotronic: Device = None
         super_daq: Device = None
 
@@ -100,6 +100,9 @@ class InstrumentManager:
 
         reference_readings = super_daq_readings
         reference_readings.append(rotronic_reading)
+
+        for reading in reference_readings:
+            print('reading: ', reading)
 
         self.last_readings = reference_readings
 
