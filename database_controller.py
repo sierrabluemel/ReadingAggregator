@@ -29,7 +29,7 @@ class DatabaseController:
 
     def get_reference_reading_range(self, seconds: int=90, start_time: datetime=None) -> pd.DataFrame:
         if start_time == None:
-            start_time = datetime.now(timezone.utc) - timedelta(seconds=60)
+            start_time = datetime.now(timezone.utc) - timedelta(seconds=seconds)
 
         end_time = start_time + timedelta(seconds=seconds)
         query = """SELECT timestamp, reference_data FROM rolling_data
