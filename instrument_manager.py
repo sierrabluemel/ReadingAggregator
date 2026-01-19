@@ -100,11 +100,12 @@ class InstrumentManager:
             asset_tag = self.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
             reading['asset_tag'] = asset_tag
 
-            if not len(stability_range) > 1:
+            if len(stability_range) > 1:
                 temperatures = []
                 timestamps = stability_range['timestamp']
                 time_deltas = [j-i for i, j in zip(timestamps[:-1], timestamps[1:])]
                 time_deltas.insert(0, 0)
+
                 for data in stability_range['reference_data']:
                     for row in data:
                         if row['asset_tag'] == asset_tag:
