@@ -102,8 +102,9 @@ class InstrumentManager:
 
             if not stability_range.empty:
                 temperatures = []
-                time_deltas = [j-i for i, j in zip(stability_range['timestamp'][:-1], stability_range['timestamp'][1:])]
-                time_deltas.insert[0]
+                timestamps = stability_range['timestamp']
+                time_deltas = [j-i for i, j in zip(timestamps[:-1], timestamps[1:])]
+                time_deltas.insert(0)
                 for data in stability_range['reference_data']:
                     for row in data:
                         if row['asset_tag'] == asset_tag:
