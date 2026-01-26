@@ -114,8 +114,6 @@ class InstrumentManager:
                                 temperatures.append(r['current'])
 
                 tempAverage = average(temperatures)
-                print('--------------')
-                print(time_deltas, temperatures)
                 reading['readings'][0]['slope'] = linregress(time_deltas, temperatures).slope
                 reading['readings'][0]['average'] = tempAverage
                 reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
