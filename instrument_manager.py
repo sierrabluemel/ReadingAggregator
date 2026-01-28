@@ -122,6 +122,7 @@ class InstrumentManager:
 
         for reading in rotronic_reading:
             asset_tag = self.equipment['rotronic']['asset_tag']
+            print('Rotronic reading: ', reading)
             reading['asset_tag'] = asset_tag
 
             if len(stability_range) > 1:
@@ -141,10 +142,6 @@ class InstrumentManager:
                                     humidities.append(r['current'])
                                 else:
                                     raise ValueError(f'Reading with type: {row['type']} is not valid')
-
-            for readings in reading:
-                print('Rotronic reading: ', readings)
-
 
 
         rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
