@@ -118,14 +118,10 @@ class InstrumentManager:
                 reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
                 reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
-        print('---------------', super_daq_readings, '----------------')
         rotronic_reading = rotronic.get_reading()
-        print('===============', rotronic_reading, '===============')
-        rotronic_reading = rotronic_reading[0]
 
         for reading in rotronic_reading:
             asset_tag = self.equipment['rotronic']['asset_tag']
-            print('Rotronic asset tag: ', asset_tag)
             reading['asset_tag'] = asset_tag
 
             if len(stability_range) > 1:
