@@ -104,7 +104,6 @@ class InstrumentManager:
                 temperatures = []
                 timestamps = stability_range['timestamp']
                 time_deltas = [(i-j).microseconds/1000 for i, j in zip(timestamps[:-1], timestamps[1:])] # gets milliseconds between readings
-                print(time_deltas)
                 time_deltas.insert(0, 0)
 
                 for data in stability_range['reference_data']:
@@ -120,6 +119,34 @@ class InstrumentManager:
                 reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
+
+        for reading in rotronic_reading:
+            asset_tag = self.equipment['rotronic']['asset_tag']
+            reading['asset_tag'] = asset_tag
+
+            if len(stability_range) > 1:
+                temperatures = []
+                humidities = []
+                timestamps = stability_range['timestamp']
+                time_deltas = [(i-j).microseconds/1000 for i, j in zip(timestamps[:-1], timestamps[1:])] # gets milliseconds between readings
+                time_deltas.insert(0, 0)
+
+                for data in stability_range['reference_data']:
+                    for row in data:
+                        if row['asset_tag'] == asset_tag:
+                            for r in row['readings']:
+                                if row['type'] == 'temperature':
+                                    temperatures.append(r['current'])
+                                elif row['type'] == 'humidity':
+                                    humidities.append(r['current'])
+                                else:
+                                    raise ValueError(f'Reading with type: {row['type']} is not valid')
+
+            for readings in reading:
+                print('Rotronic reading: ', readings)
+
+
+
         rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
 
         reference_readings = super_daq_readings
