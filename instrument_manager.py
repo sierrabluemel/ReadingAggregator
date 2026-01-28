@@ -125,7 +125,7 @@ class InstrumentManager:
 
         for reading in rotronic_reading:
             asset_tag = self.equipment['rotronic']['asset_tag']
-            print('Rotronic reading: ', reading)
+            print('Rotronic asset tag: ', asset_tag)
             reading['asset_tag'] = asset_tag
 
             if len(stability_range) > 1:
