@@ -118,6 +118,7 @@ class InstrumentManager:
                 reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
                 reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
+        print('---------------', super_daq_readings, '----------------')
         rotronic_reading = rotronic.get_reading()
         print('===============', rotronic_reading, '===============')
         rotronic_reading = rotronic_reading[0]
