@@ -108,6 +108,7 @@ class InstrumentManager:
 
                 for data in stability_range['reference_data']:
                     for row in data:
+                        print('row: ', row)
                         if row['asset_tag'] == asset_tag:
                             for r in row['readings']:
                                 temperatures.append(r['current'])
