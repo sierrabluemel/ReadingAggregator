@@ -143,8 +143,6 @@ class InstrumentManager:
                                     raise ValueError(f'Reading with type: {row['type']} is not valid')
 
 
-        rotronic_reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
-
         reference_readings = super_daq_readings
         reference_readings.append(rotronic_reading)
 
