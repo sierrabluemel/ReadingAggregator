@@ -120,7 +120,6 @@ class InstrumentManager:
                 reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
-        print('rotronic reading: ', rotronic_reading)
 
         asset_tag = self.equipment['rotronic']['asset_tag']
         rotronic_reading['asset_tag'] = asset_tag
@@ -134,6 +133,7 @@ class InstrumentManager:
 
             for data in stability_range['reference_data']:
                 for row in data:
+                    print('row: ', row)
                     if row['asset_tag'] == asset_tag:
                         for r in row['readings']:
                             if row['type'] == 'temperature':
