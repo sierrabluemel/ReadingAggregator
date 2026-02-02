@@ -119,7 +119,7 @@ class InstrumentManager:
                 reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
                 reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
-        rotronic_reading = rotronic.get_reading()
+        rotronic_reading = rotronic.get_reading()[0]
 
         for reading in rotronic_reading:
             asset_tag = self.equipment['rotronic']['asset_tag']
@@ -134,7 +134,6 @@ class InstrumentManager:
 
                 for data in stability_range['reference_data']:
                     for row in data:
-                        row = row[0]
                         if row['asset_tag'] == asset_tag:
                             for r in row['readings']:
                                 if row['type'] == 'temperature':
