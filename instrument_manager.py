@@ -113,11 +113,11 @@ class InstrumentManager:
                                 for r in row['readings']:
                                     temperatures.append(r['current'])
 
-                tempAverage = average(temperatures)
+                readingAverage = average(temperatures)
                 reading['readings'][0]['slope'] = linregress(time_deltas, temperatures).slope
-                reading['readings'][0]['average'] = tempAverage
+                reading['readings'][0]['average'] = readingAverage
                 reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
-                reading['readings'][0]['assumed_set_point'] = round(tempAverage)
+                reading['readings'][0]['assumed_set_point'] = round(readingAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
 
@@ -146,17 +146,17 @@ class InstrumentManager:
 
             for reading in rotronic_reading['readings']:
                 if reading['type'] == 'temperature':
-                    average = average(temperatures)
+                    readingAverage = average(temperatures)
                     reading['slope'] = linregress(time_deltas, temperatures).slope
-                    reading['average'] = average
+                    reading['average'] = readingAverage
                     reading['standard_deviation'] = statistics.stdev(temperatures)
-                    reading['assumed_set_point'] = round(average/5)*5
+                    reading['assumed_set_point'] = round(readingAverage/5)*5
                 elif reading['type'] == 'humidity':
-                    average = average(humidities)
+                    readingAverage = average(humidities)
                     reading['slope'] = linregress(time_deltas, humidities).slope
-                    reading['average'] = average
+                    reading['average'] = readingAverage
                     reading['standard_deviation'] = statistics.stdev(humidities)
-                    reading['assumed_set_point'] = round(average, -1)
+                    reading['assumed_set_point'] = round(readingAverage, -1)
                 else:
                     raise ValueError(f'Reading with type: {reading['type']} is not valid')
 
