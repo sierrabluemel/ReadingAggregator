@@ -137,7 +137,7 @@ class InstrumentManager:
                         for r in row['readings']:
                             if r['type'] == 'temperature':
                                 temperatures.append(r['current'])
-                            elif row['type'] == 'humidity':
+                            elif r['type'] == 'humidity':
                                 humidities.append(r['current'])
                             else:
                                 raise ValueError(f'Reading with type: {row['type']} is not valid')
