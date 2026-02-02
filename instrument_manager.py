@@ -134,7 +134,7 @@ class InstrumentManager:
 
                 for data in stability_range['reference_data']:
                     for row in data:
-                        print('row: ', row)
+                        row = row[0]
                         if row['asset_tag'] == asset_tag:
                             for r in row['readings']:
                                 if row['type'] == 'temperature':
