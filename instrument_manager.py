@@ -141,6 +141,8 @@ class InstrumentManager:
                                 humidities.append(r['current'])
                             else:
                                 raise ValueError(f'Reading with type: {row['type']} is not valid')
+                            
+            print('rotronic: ', rotronic_reading)
 
 
         reference_readings = super_daq_readings
