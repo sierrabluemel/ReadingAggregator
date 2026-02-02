@@ -120,6 +120,7 @@ class InstrumentManager:
                 reading['readings'][0]['assumed_set_point'] = round(tempAverage)
 
         rotronic_reading = rotronic.get_reading()[0]
+        print('rotronic reading: ', rotronic_reading)
 
         for reading in rotronic_reading:
             asset_tag = self.equipment['rotronic']['asset_tag']
