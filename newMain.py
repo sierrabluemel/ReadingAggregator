@@ -45,9 +45,5 @@ def main() -> None:
         db.add_data(REPLACE_1, reference_readings, REPLACE_2)
 
         
-
-
-
-
 if __name__ == '__main__':
     main()

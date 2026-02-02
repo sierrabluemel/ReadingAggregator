@@ -134,6 +134,7 @@ class InstrumentManager:
 
                 for data in stability_range['reference_data']:
                     for row in data:
+                        print('row: ', row)
                         if row['asset_tag'] == asset_tag:
                             for r in row['readings']:
                                 if row['type'] == 'temperature':
@@ -150,4 +151,3 @@ class InstrumentManager:
         self.last_readings = reference_readings
 
         return reference_readings
-
