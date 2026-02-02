@@ -144,6 +144,22 @@ class InstrumentManager:
                             
             print('rotronic: ', rotronic_reading)
 
+            for reading in rotronic_reading['readings']:
+                if reading['type'] == 'temperature':
+                    average = average(temperatures)
+                    reading['slope'] = linregress(time_deltas, temperatures).slope
+                    reading['average'] = average
+                    reading['standard_deviation'] = statistics.stdev(temperatures)
+                    reading['assumed_set_point'] = round(average/5)*5
+                elif reading['type'] == 'humidity':
+                    average = average(humidities)
+                    reading['slope'] = linregress(time_deltas, humidities).slope
+                    reading['average'] = average
+                    reading['standard_deviation'] = statistics.stdev(humidities)
+                    reading['assumed_set_point'] = round(average, -1)
+                else:
+                    raise ValueError(f'Reading with type: {reading['type']} is not valid')
+
 
         reference_readings = super_daq_readings
         reference_readings.append(rotronic_reading)
