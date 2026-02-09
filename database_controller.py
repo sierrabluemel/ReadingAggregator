@@ -23,7 +23,8 @@ class DatabaseController:
                 reading['type'], 
                 reading['value'], 
                 reading['stable'], 
-                reading['slope'], 
+                reading['slope'],
+                reading['average'],
                 reading['standard_deviation'], 
                 reading['assumed_set_point']
                 ]
