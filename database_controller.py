@@ -18,14 +18,14 @@ class DatabaseController:
         for reading in reference_readings:
             print(f'-----------timestamp: {reading['timestamp']}')
             parsed_readings.append(
-            tuple(reading['timestamp'], 
+            tuple([reading['timestamp'], 
             reading['asset_tag'], 
             reading['type'], 
             reading['value'], 
             reading['stable'], 
             reading['slope'], 
             reading['standard_deviation'], 
-            reading['assumed_set_point'])) 
+            reading['assumed_set_point']])) 
             
         query = """INSERT INTO reference_readings
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
