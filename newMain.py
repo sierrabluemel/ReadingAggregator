@@ -22,12 +22,16 @@ def main() -> None:
 
     REPLACE_1 = {}
     next_reading_time = datetime.now() + timedelta(seconds=3)
-
+    last_reading_time = None
     while True:
-        if datetime.now() < next_reading_time:
+        now = datetime.now()
+        if now < next_reading_time:
             continue
+        if last_reading_time:
+            debug_print(f'Last reading time: {now - last_reading_time}')
 
-        debug_print(f'Started getting readings at: {datetime.now()}')
+        last_reading_time = now
+        debug_print(f'Started getting readings at: {now}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
 
         # stability_reading_range = db.get_reference_reading_range()
