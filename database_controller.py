@@ -12,7 +12,7 @@ class DatabaseController:
         self.connection = conn
         self.cursor = cur
 
-    def add_data(self, reference_readings: dict) -> None:
+    def add_data(self, reference_readings: list) -> None:
         query = """INSERT INTO reference_readings
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
                     VALUES %s"""
