@@ -2,7 +2,7 @@ from datetime import datetime, timezone, timedelta
 import pandas as pd
 from config import config
 import psycopg2
-import json
+from psycopg2.extras import execute_values
 
 class DatabaseController:
     def __init__(self) -> psycopg2:
@@ -12,19 +12,18 @@ class DatabaseController:
         self.connection = conn
         self.cursor = cur
 
-    def add_data(self, lab_readings: dict, reference_data: dict, sensor_readings: dict) -> None:
-        timestamp = datetime.now(timezone.utc)
-        query = """INSERT INTO rolling_data
-                    (timestamp, lab_humidity, lab_temperature, reference_data, monnit_sensor_data)
-                    VALUES (%s, %s, %s, %s, %s)"""
-        self.cursor.execute(query, (timestamp, lab_readings['humidity'], lab_readings['temperature'], json.dumps(reference_data), json.dumps(sensor_readings)))
+    def add_data(self, reference_readings: dict) -> None:
+        query = """INSERT INTO reference_readings
+                    (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
+                    VALUES %s"""
+        execute_values(self.cursor, query, reference_readings)
         
         self.cleanup_data()
 
 
     def cleanup_data(self, hour_range: int=24) -> None:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
-        self.cursor.execute("DELETE FROM rolling_data WHERE timestamp < %s", (cutoff_time,))
+        self.cursor.execute("DELETE FROM current_readings WHERE timestamp < %s", (cutoff_time,))
         self.connection.commit()
 
     def get_reference_reading_range(self, seconds: int=90, start_time: datetime=None) -> pd.DataFrame:
@@ -32,7 +31,7 @@ class DatabaseController:
             start_time = datetime.now(timezone.utc) - timedelta(seconds=seconds)
 
         end_time = start_time + timedelta(seconds=seconds)
-        query = """SELECT timestamp, reference_data FROM rolling_data
+        query = """SELECT * FROM reference_readings
                     WHERE timestamp BETWEEN %s AND %s ORDER BY timestamp DESC"""
         
         self.cursor.execute(query, (start_time, end_time))

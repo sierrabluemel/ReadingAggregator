@@ -20,12 +20,7 @@ def main() -> None:
 
     db = DatabaseController()
 
-    REPLACE_1 = {
-        'humidity': 30.36,
-        'temperature': 10.23
-    }
-
-    REPLACE_2 = {}
+    REPLACE_1 = {}
     next_reading_time = datetime.now() + timedelta(seconds=3)
 
     while True:
@@ -35,14 +30,13 @@ def main() -> None:
         debug_print(f'Started getting readings at: {datetime.now()}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
 
-        stability_reading_range = db.get_reference_reading_range()
-        debug_print(f'Stability range: {stability_reading_range}')
+        # stability_reading_range = db.get_reference_reading_range()
+        # debug_print(f'Stability range: {stability_reading_range}')
         
-        reference_readings = manager.get_reference_readings(stability_reading_range)
-
+        reference_readings = manager.get_reference_readings()
         debug_print(f'Current readings: {reference_readings}')
 
-        db.add_data(REPLACE_1, reference_readings, REPLACE_2)
+        db.add_data(reference_readings)
 
         
 if __name__ == '__main__':

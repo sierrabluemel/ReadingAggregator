@@ -1,6 +1,7 @@
 from numpy import average
 from device import Device
 from scipy.stats import linregress
+from datetime import datetime, timezone
 import requests
 import pyvisa
 import statistics
@@ -87,83 +88,48 @@ class InstrumentManager:
     
     
 
-    def get_reference_readings(self, stability_range: pd.DataFrame) -> list:
+    def get_reference_readings(self) -> list:
         rotronic: Device = None
         super_daq: Device = None
+        timestamp = datetime.now(timezone.utc)
 
         super_daq = self.devices['super_daq']
         rotronic = self.devices['rotronic']
 
-        super_daq_readings = super_daq.get_reading()
+        all_reference_readings = super_daq.get_reading()
+        rotronic_readings = rotronic.get_reading()
 
-        for reading in super_daq_readings:
-            asset_tag = self.equipment[f'reference{super_daq_readings.index(reading)+1}']['asset_tag']
+        for reading in rotronic_readings:
+            all_reference_readings.append(reading)
+
+        for reading in all_reference_readings:
+            readings_length = len(reading['readings'])
+
+            if readings_length == 2: # rotronic should have 2 readings
+                asset_tag = self.equipment['rotronic']['asset_tag']
+            elif readings_length == 1: # PRTs should have 1 reading
+                asset_tag = self.equipment[f'reference{all_reference_readings.index(reading)+1}']['asset_tag']
+            else:
+                raise ValueError(f'References should have 1 or 2 readings, but found length of {readings_length}')
+
             reading['asset_tag'] = asset_tag
 
-            if len(stability_range) > 1:
-                temperatures = []
-                timestamps = stability_range['timestamp']
-                time_deltas = [(i-j).microseconds/1000 for i, j in zip(timestamps[:-1], timestamps[1:])] # gets milliseconds between readings
-                time_deltas.insert(0, 0)
-
-                for data in stability_range['reference_data']:
-                    for row in data:
-                        if type(row) != list:
-                            if row['asset_tag'] == asset_tag:
-                                for r in row['readings']:
-                                    temperatures.append(r['current'])
-
-                readingAverage = average(temperatures)
-                reading['readings'][0]['slope'] = linregress(time_deltas, temperatures).slope
-                reading['readings'][0]['average'] = readingAverage
-                reading['readings'][0]['standard_deviation'] = statistics.stdev(temperatures)
-                reading['readings'][0]['assumed_set_point'] = round(readingAverage)
-
-        rotronic_reading = rotronic.get_reading()[0]
-
-        asset_tag = self.equipment['rotronic']['asset_tag']
-        rotronic_reading['asset_tag'] = asset_tag
-
-        if len(stability_range) > 1:
-            temperatures = []
-            humidities = []
-            timestamps = stability_range['timestamp']
-            time_deltas = [(i-j).microseconds/1000 for i, j in zip(timestamps[:-1], timestamps[1:])] # gets milliseconds between readings
-            time_deltas.insert(0, 0)
-
-            for data in stability_range['reference_data']:
-                for row in data:
-                    if row['asset_tag'] == asset_tag:
-                        for r in row['readings']:
-                            if r['type'] == 'temperature':
-                                temperatures.append(r['current'])
-                            elif r['type'] == 'humidity':
-                                humidities.append(r['current'])
-                            else:
-                                raise ValueError(f'Reading with type: {row['type']} is not valid')
-                            
-            print('rotronic: ', rotronic_reading)
-
-            for reading in rotronic_reading['readings']:
-                if reading['type'] == 'temperature':
-                    readingAverage = average(temperatures)
-                    reading['slope'] = linregress(time_deltas, temperatures).slope
-                    reading['average'] = readingAverage
-                    reading['standard_deviation'] = statistics.stdev(temperatures)
-                    reading['assumed_set_point'] = round(readingAverage/5)*5
-                elif reading['type'] == 'humidity':
-                    readingAverage = average(humidities)
-                    reading['slope'] = linregress(time_deltas, humidities).slope
-                    reading['average'] = readingAverage
-                    reading['standard_deviation'] = statistics.stdev(humidities)
-                    reading['assumed_set_point'] = round(readingAverage, -1)
-                else:
-                    raise ValueError(f'Reading with type: {reading['type']} is not valid')
+            reading['timestamp'] = timestamp
 
 
-        reference_readings = super_daq_readings
-        reference_readings.append(rotronic_reading)
+        self.last_readings = all_reference_readings
 
-        self.last_readings = reference_readings
+        return all_reference_readings
+    
+    def get_stability_data(readings: list, time_deltas: list) -> dict:
+        readingsAverage = average(readings)
 
-        return reference_readings
+        stability_data = {
+            'average': readingsAverage,
+            'slope': linregress(time_deltas, readings).slope,
+            'standard_deviation': statistics.stdev(readings),
+            'assumed_set_point': round(readingsAverage, -1),
+            'assumed_set_point': round(readingsAverage/5)*5, #temperature for rotronic
+        }
+
+        return stability_data
