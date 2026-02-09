@@ -14,7 +14,9 @@ class DatabaseController:
 
     def add_data(self, reference_readings: list) -> None:
         print(reference_readings[0])
-        parsed_readings = [(
+        parsed_readings = []
+        for reading in reference_readings:
+            parsed_readings.append(
             reading['timestamp'], 
             reading['asset_tag'], 
             reading['type'], 
@@ -23,7 +25,7 @@ class DatabaseController:
             reading['slope'], 
             reading['standard_deviation'], 
             reading['assumed_set_point']) 
-            for reading in reference_readings]
+            
         query = """INSERT INTO reference_readings
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
                     VALUES %s"""
