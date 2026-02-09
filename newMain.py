@@ -34,7 +34,7 @@ def main() -> None:
         # debug_print(f'Stability range: {stability_reading_range}')
         
         reference_readings = manager.get_reference_readings()
-        debug_print(f'Current readings: {reference_readings}')
+        debug_print(f'Current readings length (should be 6): {len(reference_readings)}')
 
         db.add_data(reference_readings)
 
