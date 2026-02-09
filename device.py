@@ -81,7 +81,7 @@ class Device():
             readings = self.inst.query_ascii_values('FETC?')
             parsed_readings = []
             for reading in readings:
-                parsed_readings.append([
+                parsed_readings.append(
                     {
                         'type': 'temperature',
                         'value': reading,
@@ -91,7 +91,7 @@ class Device():
                         'standard_deviation': None,
                         'assumed_set_point': None,
                     }
-                ])
+                )
 
         self.inst.close()
 
