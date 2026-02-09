@@ -13,10 +13,20 @@ class DatabaseController:
         self.cursor = cur
 
     def add_data(self, reference_readings: list) -> None:
+        parsed_readings = [(
+            reading['timestamp'], 
+            reading['asset_tag'], 
+            reading['type'], 
+            reading['value'], 
+            reading['stable'], 
+            reading['slope'], 
+            reading['standard_deviation'], 
+            reading['assumed_set_point']) 
+            for reading in reference_readings]
         query = """INSERT INTO reference_readings
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
                     VALUES %s"""
-        execute_values(self.cursor, query, reference_readings)
+        execute_values(self.cursor, query, parsed_readings)
         
         self.cleanup_data()
 
