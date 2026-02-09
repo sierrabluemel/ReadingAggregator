@@ -16,8 +16,9 @@ class DatabaseController:
         print(reference_readings[0])
         parsed_readings = []
         for reading in reference_readings:
+            print(f'-----------timestamp: {reading['timestamp']}')
             parsed_readings.append(
-            (reading['timestamp'], 
+            tuple(reading['timestamp'], 
             reading['asset_tag'], 
             reading['type'], 
             reading['value'], 
