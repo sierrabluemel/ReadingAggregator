@@ -96,28 +96,19 @@ class InstrumentManager:
         super_daq = self.devices['super_daq']
         rotronic = self.devices['rotronic']
 
-        all_reference_readings = super_daq.get_reading()
+        super_daq_readings = super_daq.get_reading()
+
+        all_reference_readings = super_daq_readings
+
+        for reading in super_daq_readings:
+            reading['asset_tag'] = self.equipment[f'reference{all_reference_readings.index(reading)+1}']['asset_tag']
+            reading['timestamp'] = timestamp
+
         rotronic_readings = rotronic.get_reading()
 
         for reading in rotronic_readings:
+            reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
             all_reference_readings.append(reading)
-
-        print(all_reference_readings)
-
-        for reading in all_reference_readings:
-            readings_length = len(reading['readings'])
-
-            if readings_length == 2: # rotronic should have 2 readings
-                asset_tag = self.equipment['rotronic']['asset_tag']
-            elif readings_length == 1: # PRTs should have 1 reading
-                asset_tag = self.equipment[f'reference{all_reference_readings.index(reading)+1}']['asset_tag']
-            else:
-                raise ValueError(f'References should have 1 or 2 readings, but found length of {readings_length}')
-
-            reading['asset_tag'] = asset_tag
-
-            reading['timestamp'] = timestamp
-
 
         self.last_readings = all_reference_readings
 
