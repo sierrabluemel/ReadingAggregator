@@ -13,7 +13,6 @@ class DatabaseController:
         self.cursor = cur
 
     def add_data(self, reference_readings: list) -> None:
-        print(reference_readings[0])
         parsed_readings = []
         for reading in reference_readings:
             values = [
