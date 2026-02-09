@@ -13,6 +13,7 @@ class DatabaseController:
         self.cursor = cur
 
     def add_data(self, reference_readings: list) -> None:
+        print(reference_readings[0])
         parsed_readings = [(
             reading['timestamp'], 
             reading['asset_tag'], 
