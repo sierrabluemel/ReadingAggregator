@@ -103,6 +103,7 @@ class InstrumentManager:
             all_reference_readings.append(reading)
 
         for reading in all_reference_readings:
+            print(reading)
             readings_length = len(reading['readings'])
 
             if readings_length == 2: # rotronic should have 2 readings
