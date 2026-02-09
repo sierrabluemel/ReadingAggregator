@@ -108,6 +108,7 @@ class InstrumentManager:
 
         for reading in rotronic_readings:
             reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
+            reading['timestamp'] = timestamp
             all_reference_readings.append(reading)
 
         self.last_readings = all_reference_readings
