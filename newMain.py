@@ -34,10 +34,10 @@ def main() -> None:
         debug_print(f'Started getting readings at: {now}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
 
-        # stability_reading_range = db.get_reference_reading_range()
-        # debug_print(f'Stability range: {stability_reading_range}')
+        stability_reading_range = db.get_reference_reading_range()
+        debug_print(f'Stability range: {stability_reading_range}')
         
-        reference_readings = manager.get_reference_readings()
+        reference_readings = manager.get_reference_readings(stability_reading_range)
         print(f'Current readings length (should be 5): {len(reference_readings)}')
         debug_print(f'Reference readings: {reference_readings}')
 

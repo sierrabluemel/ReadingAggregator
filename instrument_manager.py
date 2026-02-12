@@ -88,7 +88,7 @@ class InstrumentManager:
     
     
 
-    def get_reference_readings(self) -> list:
+    def get_reference_readings(self, stability_data) -> list:
         rotronic: Device = None
         super_daq: Device = None
         timestamp = datetime.now(timezone.utc)
@@ -112,6 +112,8 @@ class InstrumentManager:
             all_reference_readings.append(reading)
 
         self.last_readings = all_reference_readings
+
+        print('Stability data: ', stability_data)
 
         return all_reference_readings
     
