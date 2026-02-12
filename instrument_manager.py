@@ -92,7 +92,7 @@ class InstrumentManager:
 
         stability_data = {
             'average': readingsAverage,
-            # 'slope': linregress(time_deltas, readings).slope,
+            'slope': linregress(time_deltas, readings).slope,
             'standard_deviation': statistics.stdev(readings),
             'assumed_set_point': round(readingsAverage, -1),
             'assumed_set_point': round(readingsAverage/5)*5, #temperature for rotronic
@@ -130,7 +130,7 @@ class InstrumentManager:
             time_deltas = reading_stability_df['timestamp'].diff()
             print('time_deltas: \n', time_deltas)
             if len(reading_list) > 1:
-                stability_data = self.get_stability_data(reading_list, None)
+                stability_data = self.get_stability_data(reading_list, time_deltas)
                 print('Stability data: \n', stability_data)
                 reading.update(stability_data)
 
