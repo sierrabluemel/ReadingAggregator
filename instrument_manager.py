@@ -87,12 +87,12 @@ class InstrumentManager:
         return self.devices
     
     
-    def get_stability_data(readings: list, time_deltas: list) -> dict:
+    def get_stability_data(self, readings: list, time_deltas: list) -> dict:
         readingsAverage = average(readings)
 
         stability_data = {
             'average': readingsAverage,
-            'slope': linregress(time_deltas, readings).slope,
+            # 'slope': linregress(time_deltas, readings).slope,
             'standard_deviation': statistics.stdev(readings),
             'assumed_set_point': round(readingsAverage, -1),
             'assumed_set_point': round(readingsAverage/5)*5, #temperature for rotronic
