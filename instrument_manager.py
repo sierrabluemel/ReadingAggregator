@@ -55,33 +55,32 @@ class InstrumentManager:
     def get_devices(self):
         for instrument in self.instrument_list:
             try:
-                inst: pyvisa.resources.SerialInstrument = self.resource_manager.open_resource(instrument)
-                inst.timeout = 500
-                inst.baud_rate = 19200
-                inst.read_termination = '\r'
-                inst.write_termination = '\r'
+                with self.resource_manager.open_resource(instrument) as inst:
+                    inst.timeout = 500
+                    inst.baud_rate = 19200
+                    inst.read_termination = '\r'
+                    inst.write_termination = '\r'
 
-                try:
-                    id = inst.query('*IDN?')
-                    if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
-                        super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
-                        self.devices['super_daq'] = super_daq
-                        continue
-                except pyvisa.errors.VisaIOError as error:
-                    pass
+                    try:
+                        id = inst.query('*IDN?')
+                        if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
+                            super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
+                            self.devices['super_daq'] = super_daq
+                            continue
+                    except pyvisa.errors.VisaIOError as error:
+                        pass
 
-                try:
-                    inst.write('{F00RDD}')
-                    data = inst.read_bytes(105)
-                    split_data = str(data).replace(' ', '').split(';')
-                    model = split_data[17]
-                    if model == 'HC2A':
-                        rotronic = Device('rotronic', self.resource_manager, instrument)
-                        self.devices['rotronic'] = rotronic
-                except pyvisa.errors.VisaIOError:
-                    pass
-                
-                inst.close()
+                    try:
+                        inst.write('{F00RDD}')
+                        data = inst.read_bytes(105)
+                        split_data = str(data).replace(' ', '').split(';')
+                        model = split_data[17]
+                        if model == 'HC2A':
+                            rotronic = Device('rotronic', self.resource_manager, instrument)
+                            self.devices['rotronic'] = rotronic
+                    except pyvisa.errors.VisaIOError:
+                        pass
+
             except pyvisa.errors.VisaIOError:
                 continue
 
