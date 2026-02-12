@@ -126,8 +126,10 @@ class InstrumentManager:
 
         for reading in all_reference_readings:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
-            stability_data = self.get_stability_data(reading_stability_df['value'].to_list(), None)
-            print('Stability data: ', stability_data)
+            reading_list = reading_stability_df['value'].to_list()
+            if len(reading_list) > 1:
+                stability_data = self.get_stability_data(reading_list, None)
+                print('Stability data: ', stability_data)
 
         self.last_readings = all_reference_readings
 
