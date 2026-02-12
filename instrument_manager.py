@@ -112,7 +112,7 @@ class InstrumentManager:
             all_reference_readings.append(reading)
 
         for reading in all_reference_readings:
-            reading_stability_df: pd.DataFrame = stability_df.loc[(stability_data['asset_tag'] == reading['asset_tag']) & (stability_data['type'] == reading['type'])]
+            reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
             stability_data = reading_stability_df['value'].to_list()
             print('Stability data: ', stability_data)
 
