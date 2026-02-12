@@ -88,7 +88,7 @@ class InstrumentManager:
     
     
 
-    def get_reference_readings(self, stability_data) -> list:
+    def get_reference_readings(self, stability_data: pd.DataFrame) -> list:
         rotronic: Device = None
         super_daq: Device = None
         timestamp = datetime.now(timezone.utc)
@@ -113,7 +113,7 @@ class InstrumentManager:
 
         self.last_readings = all_reference_readings
 
-        print('Stability data: ', stability_data)
+        print('Stability data: ', stability_data.loc[stability_data['asset_tag'] == 'S000114'])
 
         return all_reference_readings
     
