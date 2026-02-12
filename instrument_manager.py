@@ -109,9 +109,11 @@ class InstrumentManager:
         for reading in rotronic_readings:
             reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
             reading['timestamp'] = timestamp
-            reading_stability_data = stability_data.loc[(stability_data['asset_tag'] == reading['asset_tag']) & (stability_data['type'] == reading['type'])]
-            print('Stability data: ', reading_stability_data)
             all_reference_readings.append(reading)
+
+        for reading in all_reference_readings:
+            stability_data = stability_data.loc[(stability_data['asset_tag'] == reading['asset_tag']) & (stability_data['type'] == reading['type'])]['value'].to_list()
+            print('Stability data: ', stability_data)
 
         self.last_readings = all_reference_readings
 
