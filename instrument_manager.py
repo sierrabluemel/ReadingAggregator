@@ -7,6 +7,8 @@ import pyvisa
 import statistics
 import pandas as pd
 
+from sensorcalibrations.python_lab_automation.aggregator.main import get_stability_data
+
 class InstrumentManager:
     devices = dict()
     resource_manager: pyvisa.ResourceManager = pyvisa.ResourceManager()
@@ -113,7 +115,7 @@ class InstrumentManager:
 
         for reading in all_reference_readings:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
-            stability_data = reading_stability_df['value'].to_list()
+            stability_data = get_stability_data(reading_stability_df['value'].to_list())
             print('Stability data: ', stability_data)
 
         self.last_readings = all_reference_readings
