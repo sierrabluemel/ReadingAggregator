@@ -132,12 +132,11 @@ class InstrumentManager:
 
             timestamps = reading_stability_df['timestamp'].to_list()
             millisecond_deltas = []
-            first_timestamp = timestamps[0]
             for timestamp in timestamps:
                 if timestamps.index(timestamp) == 0:
                     millisecond_deltas.append(0)
                 else:
-                    millisecond_deltas.append((timestamp - first_timestamp).total_seconds())
+                    millisecond_deltas.append((timestamp - timestamps[0]).total_seconds())
 
             if len(reading_list) > 1:
                 stability_data = self.get_stability_data(reading_list, millisecond_deltas)
