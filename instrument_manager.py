@@ -88,7 +88,7 @@ class InstrumentManager:
         return self.devices
     
     
-    def get_stability_data(self, readings: list, time_deltas: list) -> dict:
+    def get_stability_data(self, readings: list, time_deltas: list, is_rotronic_humidity: bool = False) -> dict:
         readingsAverage = average(readings)
 
         stability_data = {
@@ -97,6 +97,9 @@ class InstrumentManager:
             'standard_deviation': statistics.stdev(readings),
             'assumed_set_point': round(readingsAverage)
         }
+
+        if is_rotronic_humidity:
+            stability_data['assumed_set_point'] = round(readingsAverage, -1)
 
         return stability_data
     
