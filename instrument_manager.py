@@ -127,11 +127,11 @@ class InstrumentManager:
         for reading in all_reference_readings:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
             reading_list = reading_stability_df['value'].to_list()
-            time_deltas = reading_stability_df.diff()
+            time_deltas = reading_stability_df.set_index('timestamp').diff()
             print('time_deltas: ', time_deltas)
             if len(reading_list) > 1:
                 stability_data = self.get_stability_data(reading_list, None)
-                print('Stability data: ', stability_data)
+                print('Stability data: \n', stability_data)
                 reading.update(stability_data)
 
         self.last_readings = all_reference_readings
