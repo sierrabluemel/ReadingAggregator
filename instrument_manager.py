@@ -129,7 +129,7 @@ class InstrumentManager:
             reading_list = reading_stability_df['value'].to_list()
             time_deltas = reading_stability_df['timestamp'].diff()
             for time in time_deltas:
-                time = float(time)
+                time = float(time.total_seconds())
             print('time_deltas: \n', time_deltas)
             if len(reading_list) > 1:
                 stability_data = self.get_stability_data(reading_list, time_deltas)
