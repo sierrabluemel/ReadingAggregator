@@ -128,13 +128,14 @@ class InstrumentManager:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
             reading_list = reading_stability_df['value'].to_list()
 
-            time_deltas = reading_stability_df['timestamp'].diff().to_list()
+            timestamps = reading_stability_df['timestamp'].to_list()
             millisecond_deltas = []
-            for delta in time_deltas:
-                if time_deltas.index(delta) == 0:
+            first_timestamp = timestamps[0]
+            for timestamp in timestamps:
+                if timestamps.index(timestamp) == 0:
                     millisecond_deltas.append(0)
                 else:
-                    millisecond_deltas.append(delta.total_seconds())
+                    millisecond_deltas.append((timestamp - first_timestamp).total_seconds())
             
             print('milliseconds: ', millisecond_deltas)
             if len(reading_list) > 1:
