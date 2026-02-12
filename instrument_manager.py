@@ -95,7 +95,7 @@ class InstrumentManager:
             'average': readingsAverage,
             'slope': linregress(time_deltas, readings).slope,
             'standard_deviation': statistics.stdev(readings),
-            'assumed_set_point': round(readingsAverage, -1)
+            'assumed_set_point': round(readingsAverage)
         }
 
         return stability_data
