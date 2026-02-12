@@ -48,7 +48,7 @@ class DatabaseController:
         end_time = start_time + timedelta(seconds=seconds)
         query = """SELECT * FROM reference_readings
                     WHERE timestamp BETWEEN %s AND %s 
-                    ORDER BY timestamp DESC"""
+                    ORDER BY timestamp ASC"""
         
         self.cursor.execute(query, (start_time, end_time))
         readings = self.cursor.fetchall()
