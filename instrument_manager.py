@@ -1,3 +1,4 @@
+import string
 from numpy import average
 from device import Device
 from scipy.stats import linregress
@@ -94,8 +95,7 @@ class InstrumentManager:
             'average': readingsAverage,
             'slope': linregress(time_deltas, readings).slope,
             'standard_deviation': statistics.stdev(readings),
-            'assumed_set_point': round(readingsAverage, -1),
-            'assumed_set_point': round(readingsAverage/5)*5, #temperature for rotronic
+            'assumed_set_point': round(readingsAverage, -1)
         }
 
         return stability_data
