@@ -128,6 +128,8 @@ class InstrumentManager:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
             reading_list = reading_stability_df['value'].to_list()
             time_deltas = reading_stability_df['timestamp'].diff()
+            for time in time_deltas:
+                time = float(time)
             print('time_deltas: \n', time_deltas)
             if len(reading_list) > 1:
                 stability_data = self.get_stability_data(reading_list, time_deltas)
