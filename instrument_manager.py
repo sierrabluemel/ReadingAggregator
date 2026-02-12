@@ -64,7 +64,7 @@ class InstrumentManager:
                     try:
                         id = inst.query('*IDN?')
                         if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
-                            super_daq = Device('super_daq', self.resource_manager, instrument, timeout=500)
+                            super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
                             self.devices['super_daq'] = super_daq
                             continue
                     except pyvisa.errors.VisaIOError as error:
