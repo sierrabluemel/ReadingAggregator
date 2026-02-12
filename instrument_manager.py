@@ -130,6 +130,7 @@ class InstrumentManager:
             if len(reading_list) > 1:
                 stability_data = self.get_stability_data(reading_list, None)
                 print('Stability data: ', stability_data)
+                reading.update(stability_data)
 
         self.last_readings = all_reference_readings
 
