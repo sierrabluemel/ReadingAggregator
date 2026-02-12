@@ -7,8 +7,6 @@ import pyvisa
 import statistics
 import pandas as pd
 
-from sensorcalibrations.python_lab_automation.aggregator.main import get_stability_data
-
 class InstrumentManager:
     devices = dict()
     resource_manager: pyvisa.ResourceManager = pyvisa.ResourceManager()
@@ -89,6 +87,19 @@ class InstrumentManager:
         return self.devices
     
     
+    def get_stability_data(readings: list, time_deltas: list) -> dict:
+        readingsAverage = average(readings)
+
+        stability_data = {
+            'average': readingsAverage,
+            'slope': linregress(time_deltas, readings).slope,
+            'standard_deviation': statistics.stdev(readings),
+            'assumed_set_point': round(readingsAverage, -1),
+            'assumed_set_point': round(readingsAverage/5)*5, #temperature for rotronic
+        }
+
+        return stability_data
+    
 
     def get_reference_readings(self, stability_df: pd.DataFrame) -> list:
         rotronic: Device = None
@@ -115,23 +126,10 @@ class InstrumentManager:
 
         for reading in all_reference_readings:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
-            stability_data = get_stability_data(reading_stability_df['value'].to_list())
+            stability_data = self.get_stability_data(reading_stability_df['value'].to_list())
             print('Stability data: ', stability_data)
 
         self.last_readings = all_reference_readings
 
 
         return all_reference_readings
-    
-    def get_stability_data(readings: list, time_deltas: list) -> dict:
-        readingsAverage = average(readings)
-
-        stability_data = {
-            'average': readingsAverage,
-            'slope': linregress(time_deltas, readings).slope,
-            'standard_deviation': statistics.stdev(readings),
-            'assumed_set_point': round(readingsAverage, -1),
-            'assumed_set_point': round(readingsAverage/5)*5, #temperature for rotronic
-        }
-
-        return stability_data
