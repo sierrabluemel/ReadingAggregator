@@ -136,11 +136,9 @@ class InstrumentManager:
                     millisecond_deltas.append(0)
                 else:
                     millisecond_deltas.append((timestamp - first_timestamp).total_seconds())
-            
-            print('milliseconds: ', millisecond_deltas)
+
             if len(reading_list) > 1:
                 stability_data = self.get_stability_data(reading_list, millisecond_deltas)
-                print('Stability data: \n', stability_data)
                 reading.update(stability_data)
 
         self.last_readings = all_reference_readings
