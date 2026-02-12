@@ -131,7 +131,10 @@ class InstrumentManager:
             time_deltas = reading_stability_df['timestamp'].diff()
             millisecond_deltas = []
             for delta in time_deltas:
-                millisecond_deltas.append(delta.total_seconds())
+                if time_deltas.index(delta) == 0:
+                    millisecond_deltas.append(0)
+                else:
+                    millisecond_deltas.append(delta.total_seconds())
             
             print('milliseconds: ', millisecond_deltas)
             if len(reading_list) > 1:
