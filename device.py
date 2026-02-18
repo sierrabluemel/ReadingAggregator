@@ -16,26 +16,25 @@ class Device():
         return f"'{self.type}' Device at {self.pyvisa_instrument}"
 
     def setup_device(self):
-        inst = self.setup_instrument()
+        with self.resource_manager.open_resource(self.pyvisa_instrument) as inst:
+            self.setup_instrument(inst)
 
-        if self.type == 'super_daq':
-            super_daq_setup_commands = [
-                'ROUT:SCAN (@103:105)',
-                'TRIG:COUN 0',
-                'RATE MED',
-                'INIT',
-            ]
-            operation_status = inst.query_ascii_values('STAT:OPER?')[0]
-            active_channels = inst.query_ascii_values('ROUT:SCAN?')
-            
-            if operation_status == 16 and active_channels == [103, 104, 105]:
-                inst.close()
-                return
+            if self.type == 'super_daq':
+                super_daq_setup_commands = [
+                    'ROUT:SCAN (@103:105)',
+                    'TRIG:COUN 0',
+                    'RATE MED',
+                    'INIT',
+                ]
+                operation_status = inst.query_ascii_values('STAT:OPER?')[0]
+                active_channels = inst.query_ascii_values('ROUT:SCAN?')
+                
+                if operation_status == 16 and active_channels == [103, 104, 105]:
+                    inst.close()
+                    return
 
-            for command in super_daq_setup_commands:
-                inst.write(command)
-        
-        inst.close()
+                for command in super_daq_setup_commands:
+                    inst.write(command)
     
     def setup_instrument(self, inst: pyvisa.resources.serial.SerialInstrument) -> pyvisa.resources.serial.SerialInstrument:
         inst.timeout = self.timeout
