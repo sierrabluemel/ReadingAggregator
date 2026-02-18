@@ -32,8 +32,6 @@ class DatabaseController:
         dict_cursor.execute("""SELECT * FROM api_equipment
                                  ORDER BY equipment_id""", ())
         equipment_list = dict_cursor.fetchall()
-
-        print(equipment_list)
         
         equipment = dict()
         for row in equipment_list:

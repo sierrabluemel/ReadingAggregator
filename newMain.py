@@ -50,7 +50,9 @@ def main() -> None:
 
         for reading in reference_readings:
             if reading['asset_tag'] == equipment['rotronic']['asset_tag']:
-                print(f'rotronic reading: {reading}')
+                if reading['type'] == 'temperature':
+                    print(cp3_set_points)
+                # print(f'rotronic reading: {reading}')
             # print(manager.is_reading_stable(reading, ))
         
 if __name__ == '__main__':
