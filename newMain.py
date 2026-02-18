@@ -20,7 +20,6 @@ def main() -> None:
 
     db = DatabaseController()
 
-    REPLACE_1 = {}
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
     while True:
@@ -39,7 +38,6 @@ def main() -> None:
         
         reference_readings = manager.get_reference_readings(stability_reading_range)
         print(f'Current readings length (should be 5): {len(reference_readings)}')
-        debug_print(f'Reference readings: {reference_readings}')
 
         db.add_data(reference_readings)
 

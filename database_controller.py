@@ -12,6 +12,20 @@ class DatabaseController:
         self.connection = conn
         self.cursor = cur
 
+    def get_calibration_procedures(self) -> dict:
+        params = config()
+        params['database'] = 'brant_monnit_prod'
+        conn: psycopg2.extensions.connection = psycopg2.connect(**params)
+        cur = conn.cursor()
+
+        cur.execute('SELECT * FROM api_calibration_procedures')
+        calibration_procedures = self.cursor.fetchall()
+        self.connection.commit()
+        column_names = [desc[0] for desc in self.cursor.description]
+        df = pd.DataFrame(calibration_procedures, columns=column_names)
+
+        return df
+
     def add_data(self, reference_readings: list) -> None:
         parsed_readings = []
         for reading in reference_readings:
@@ -38,7 +52,7 @@ class DatabaseController:
 
     def cleanup_data(self, hour_range: int=24) -> None:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
-        self.cursor.execute("DELETE FROM reference_readings WHERE timestamp < %s", (cutoff_time,))
+        self.cursor.execute("DELETE FROM reference_readings, sensor_readings WHERE timestamp < %s", (cutoff_time,))
         self.connection.commit()
 
     def get_reference_reading_range(self, seconds: int=90, start_time: datetime=None) -> pd.DataFrame:

@@ -37,62 +37,58 @@ class Device():
         
         inst.close()
     
-    def setup_instrument(self) -> pyvisa.resources.serial.SerialInstrument:
-        inst: pyvisa.resources.serial.SerialInstrument = self.resource_manager.open_resource(self.pyvisa_instrument)
-        self.inst = inst
+    def setup_instrument(self, inst: pyvisa.resources.serial.SerialInstrument) -> pyvisa.resources.serial.SerialInstrument:
+        inst.timeout = self.timeout
+        inst.baud_rate = self.baud_rate
+        inst.read_termination = self.read_termination
+        inst.write_termination = self.write_termination
 
-        self.inst.timeout = self.timeout
-        self.inst.baud_rate = self.baud_rate
-        self.inst.read_termination = self.read_termination
-        self.inst.write_termination = self.write_termination
-
-        return self.inst
+        return inst
 
     def get_reading(self) -> list:
-        self.setup_instrument()
+        with self.resource_manager.open_resource(self.pyvisa_instrument) as inst:
+            self.setup_instrument(inst)
 
-        if self.type == 'rotronic':
-            self.inst.write('{F00RDD}')
-            data = self.inst.read_bytes(105)
-            split_data = str(data).replace(' ', '').split(';')
-            humidity, temperature = float(split_data[1]), float(split_data[5])
-            parsed_readings = [
-                    {
-                        'type': 'humidity',
-                        'value': humidity,
-                        'stable': False,
-                        'slope': None,
-                        'average': None,
-                        'standard_deviation': None,
-                        'assumed_set_point': None,
-                    },
-                    {
-                        'type': 'temperature',
-                        'value': temperature,
-                        'stable': False,
-                        'slope': None,
-                        'average': None,
-                        'standard_deviation': None,
-                        'assumed_set_point': None,
-                    }
-                ]
-        
-        elif self.type == 'super_daq':            
-            readings = self.inst.query_ascii_values('FETC?')
-            parsed_readings = []
-            for reading in readings:
-                parsed_readings.append(
-                    {
-                        'type': 'temperature',
-                        'value': reading,
-                        'stable': False,
-                        'slope': None,
-                        'average': None,
-                        'standard_deviation': None,
-                        'assumed_set_point': None,
-                    }
-                )
-
-        self.inst.close()
+            if self.type == 'rotronic':
+                inst.write('{F00RDD}')
+                data = inst.read_bytes(105)
+                split_data = str(data).replace(' ', '').split(';')
+                humidity, temperature = float(split_data[1]), float(split_data[5])
+                parsed_readings = [
+                        {
+                            'type': 'humidity',
+                            'value': humidity,
+                            'stable': False,
+                            'slope': None,
+                            'average': None,
+                            'standard_deviation': None,
+                            'assumed_set_point': None,
+                        },
+                        {
+                            'type': 'temperature',
+                            'value': temperature,
+                            'stable': False,
+                            'slope': None,
+                            'average': None,
+                            'standard_deviation': None,
+                            'assumed_set_point': None,
+                        }
+                    ]
+            
+            elif self.type == 'super_daq':            
+                readings = inst.query_ascii_values('FETC?')
+                parsed_readings = []
+                for reading in readings:
+                    parsed_readings.append(
+                        {
+                            'type': 'temperature',
+                            'value': reading,
+                            'stable': False,
+                            'slope': None,
+                            'average': None,
+                            'standard_deviation': None,
+                            'assumed_set_point': None,
+                        }
+                    )
 
         return parsed_readings

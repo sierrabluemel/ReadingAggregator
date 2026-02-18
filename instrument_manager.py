@@ -12,7 +12,7 @@ class InstrumentManager:
     devices = dict()
     resource_manager: pyvisa.ResourceManager = pyvisa.ResourceManager()
     instrument_list = resource_manager.list_resources()
-    print(instrument_list)
+    print(f'Instruments found: {instrument_list}')
     
     def __init__(self) -> None:
         self.equipment = self.get_equipment()
@@ -146,3 +146,17 @@ class InstrumentManager:
 
 
         return all_reference_readings
+    
+    def is_reading_stable(self, reading: dict, criteria: dict):
+        stable = True
+        criteria_types = ['slope', 'standard_deviation']
+        distance_from_set_point = abs(reading['assumed_set_point'] - reading['average'])
+
+        for criterion in criteria_types:
+            if reading[criterion] > criteria[criterion]:
+                stable = False
+
+        if distance_from_set_point > criteria['set_point_tolerance']:
+            stable = False
+
+        return stable
