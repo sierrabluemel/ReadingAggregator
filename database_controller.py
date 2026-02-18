@@ -19,7 +19,6 @@ class DatabaseController:
         cur = conn.cursor()
 
         cur.execute('SELECT * FROM api_calibration_procedure', ())
-        conn.commit()
         calibration_procedures = cur.fetchall()
         column_names = [desc[0] for desc in cur.description]
         df = pd.DataFrame(calibration_procedures, columns=column_names)
@@ -67,7 +66,6 @@ class DatabaseController:
         
         self.cursor.execute(query, (start_time, end_time))
         readings = self.cursor.fetchall()
-        self.connection.commit()
         column_names = [desc[0] for desc in self.cursor.description]
         df = pd.DataFrame(readings, columns=column_names)
 
