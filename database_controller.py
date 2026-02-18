@@ -12,7 +12,7 @@ class DatabaseController:
         self.connection = conn
         self.cursor = cur
 
-    def get_calibration_procedures(self) -> dict:
+    def get_calibration_procedures(self) -> pd.DataFrame:
         params = config()
         params['database'] = 'brant_monnit_prod'
         conn: psycopg2.extensions.connection = psycopg2.connect(**params)

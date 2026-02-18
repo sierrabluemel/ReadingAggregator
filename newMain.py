@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta
+from operator import index
 from instrument_manager import InstrumentManager
 from database_controller import DatabaseController
 from device import Device
@@ -22,6 +23,8 @@ def main() -> None:
 
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
+
+    calibration_procedures = db.get_calibration_procedures()
     while True:
         now = datetime.now()
         if now < next_reading_time:
@@ -41,7 +44,9 @@ def main() -> None:
 
         db.add_data(reference_readings)
 
-        print([procedure for procedure in db.get_calibration_procedures() if procedure['calibration_procedure_id'] == 1])
+        for row_id, index in calibration_procedures['calibration_procedure_id']:
+            if row_id == 1:
+                print(calibration_procedures['set_points'][index])
 
         
 if __name__ == '__main__':
