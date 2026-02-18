@@ -44,9 +44,9 @@ def main() -> None:
 
         db.add_data(reference_readings)
 
-        for index in range(len(calibration_procedures['calibration_procedure_id'])):
-            if calibration_procedures['calibration_procedure_id'][index] == 1:
-                print(calibration_procedures['set_points'][index])
+        cp1 = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 1]
+
+        print(cp1)
 
         
 if __name__ == '__main__':
