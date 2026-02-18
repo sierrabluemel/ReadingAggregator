@@ -41,7 +41,7 @@ def main() -> None:
 
         db.add_data(reference_readings)
 
-        print(db.get_calibration_procedures())
+        print([procedure for procedure in db.get_calibration_procedures() if procedure['calibration_procedure_id'] == 1])
 
         
 if __name__ == '__main__':
