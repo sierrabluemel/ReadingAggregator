@@ -44,8 +44,8 @@ def main() -> None:
 
         db.add_data(reference_readings)
 
-        for row_id, index in calibration_procedures['calibration_procedure_id']:
-            if row_id == 1:
+        for index in range(len(calibration_procedures['calibration_procedure_id'])):
+            if calibration_procedures['calibration_procedure_id'][index] == 1:
                 print(calibration_procedures['set_points'][index])
 
         
