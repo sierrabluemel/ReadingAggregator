@@ -1,9 +1,9 @@
 from datetime import datetime, timezone, timedelta
 import pandas as pd
+import psycopg2.extras
 from config import config
 import psycopg2
 from psycopg2.extras import execute_values
-import json
 
 class DatabaseController:
     def __init__(self) -> psycopg2:
@@ -27,10 +27,11 @@ class DatabaseController:
 
         return df
 
-    def get_equipment(self) -> dict:      
-        self.main_cursor.execute("""SELECT * FROM api_equipment
+    def get_equipment(self) -> dict:
+        dict_cursor = self.main_connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        dict_cursor.execute("""SELECT * FROM api_equipment
                                  ORDER BY equipment_id""", ())
-        equipment_list = [json.dumps(dict(row)) for row in self.main_cursor]
+        equipment_list = dict_cursor.fetchall()
 
         print(equipment_list)
         
