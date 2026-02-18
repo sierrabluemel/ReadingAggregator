@@ -12,18 +12,49 @@ class DatabaseController:
         self.connection = conn
         self.cursor = cur
 
-    def get_calibration_procedures(self) -> pd.DataFrame:
-        params = config()
         params['database'] = 'brant_monnit_prod'
         conn: psycopg2.extensions.connection = psycopg2.connect(**params)
         cur = conn.cursor()
+        self.main_connection = conn
+        self.main_cursor = cur
 
-        cur.execute('SELECT * FROM api_calibration_procedure', ())
-        calibration_procedures = cur.fetchall()
-        column_names = [desc[0] for desc in cur.description]
+    def get_calibration_procedures(self) -> pd.DataFrame:
+        self.main_cursor.execute("""SELECT * FROM api_calibration_procedure""", ())
+        calibration_procedures = self.main_cursor.fetchall()
+        column_names = [desc[0] for desc in self.main_cursor.description]
         df = pd.DataFrame(calibration_procedures, columns=column_names)
 
         return df
+
+    def get_equipment(self) -> dict:      
+        self.main_cursor.execute("""SELECT * FROM api_equipment
+                                 ORDER BY equipment_id""", ())
+        equipment_list = self.main_cursor.fetchall()
+        
+        equipment = dict()
+        for row in equipment_list:
+            if row['asset_tag'] == 'S000101':
+                equipment['bath1'] = row
+            elif row['asset_tag'] == 'S000102':
+                equipment['bath2'] = row
+            elif row['asset_tag'] == 'S000103':
+                equipment['bath3'] = row
+            elif row['asset_tag'] == 'S000105':
+                equipment['chamber'] = row
+
+        for row in equipment_list:
+            if row['asset_tag'] == equipment['bath1']['reference_tag']:
+                equipment['reference1'] = row
+            elif row['asset_tag'] == equipment['bath2']['reference_tag']:
+                equipment['reference2'] = row
+            elif row['asset_tag'] == equipment['bath3']['reference_tag']:
+                equipment['reference3'] = row
+            elif row['asset_tag'] == equipment['chamber']['reference_tag']:
+                equipment['rotronic'] = row
+            elif row['reference_tag'] == row['asset_tag']:
+                equipment['superDaq'] = row
+        
+        return equipment
 
     def add_data(self, reference_readings: list) -> None:
         parsed_readings = []

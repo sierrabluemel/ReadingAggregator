@@ -15,11 +15,13 @@ def debug_print(print_string: str) -> None:
         print(print_string)
 
 def main() -> None:
+    db = DatabaseController()
+
+    equipment = db.get_equipment()
     debug_print('Starting InstrumentManager')
-    manager = InstrumentManager()
+    manager = InstrumentManager(equipment)
     debug_print(f'InstrumentManager initialized with resources: {manager.devices}')
 
-    db = DatabaseController()
 
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
@@ -47,7 +49,9 @@ def main() -> None:
         db.add_data(reference_readings)
 
         for reading in reference_readings:
-            print(reading)
+            if reading['asset_tag'] == equipment['rotronic']['asset_tag']:
+                print(f'rotronic reading: {reading}')
+            # print(manager.is_reading_stable(reading, ))
         
 if __name__ == '__main__':
     main()
