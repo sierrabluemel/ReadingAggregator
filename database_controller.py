@@ -29,7 +29,7 @@ class DatabaseController:
     def get_equipment(self) -> dict:      
         self.main_cursor.execute("""SELECT * FROM api_equipment
                                  ORDER BY equipment_id""", ())
-        equipment_list = self.main_cursor.fetchall()
+        equipment_list = [dict(row) for row in self.main_cursor.fetchall()]
 
         print(equipment_list)
         
