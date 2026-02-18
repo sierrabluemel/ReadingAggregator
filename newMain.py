@@ -27,8 +27,8 @@ def main() -> None:
     last_reading_time = None
 
     calibration_procedures = db.get_calibration_procedures()
-    cp1_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 1]['set_points']
-    cp3_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 3]['set_points']
+    cp1_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 1]['set_points'][0]
+    cp3_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 3]['set_points'][0]
     while True:
         now = datetime.now()
         if now < next_reading_time:
