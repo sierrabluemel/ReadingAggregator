@@ -8,7 +8,7 @@ import pandas as pd
 import statistics
 import json
 
-debug = True
+debug = False
 
 def debug_print(print_string: str) -> None:
     if debug:
@@ -25,6 +25,8 @@ def main() -> None:
     last_reading_time = None
 
     calibration_procedures = db.get_calibration_procedures()
+    cp1_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 1]['set_points']
+    cp3_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 3]['set_points']
     while True:
         now = datetime.now()
         if now < next_reading_time:
@@ -44,10 +46,8 @@ def main() -> None:
 
         db.add_data(reference_readings)
 
-        cp1 = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 1]
-
-        print(cp1)
-
+        for reading in reference_readings:
+            print(reading)
         
 if __name__ == '__main__':
     main()
