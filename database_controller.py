@@ -18,7 +18,7 @@ class DatabaseController:
         conn: psycopg2.extensions.connection = psycopg2.connect(**params)
         cur = conn.cursor()
 
-        cur.execute('SELECT * FROM api_calibration_procedures')
+        cur.execute('SELECT * FROM api_calibration_procedure')
         calibration_procedures = self.cursor.fetchall()
         self.connection.commit()
         column_names = [desc[0] for desc in self.cursor.description]
