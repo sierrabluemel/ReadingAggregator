@@ -18,9 +18,9 @@ class DatabaseController:
         conn: psycopg2.extensions.connection = psycopg2.connect(**params)
         cur = conn.cursor()
 
-        cur.execute('SELECT * FROM api_calibration_procedure')
-        calibration_procedures = self.cursor.fetchall()
+        cur.execute('SELECT * FROM api_calibration_procedure', ())
         self.connection.commit()
+        calibration_procedures = self.cursor.fetchall()
         column_names = [desc[0] for desc in self.cursor.description]
         df = pd.DataFrame(calibration_procedures, columns=column_names)
 
