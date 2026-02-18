@@ -53,7 +53,7 @@ class DatabaseController:
     def cleanup_data(self, hour_range: int=24) -> None:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
         self.cursor.execute("DELETE FROM reference_readings WHERE timestamp < %s", (cutoff_time,))
-        self.cursor.execute("DELETE FROM sensor_readings WHERE timestamp < %s", (cutoff_time,))
+        # self.cursor.execute("DELETE FROM sensor_readings WHERE timestamp < %s", (cutoff_time,)) # Uncomment if sensor_readings table gets too large
         self.connection.commit()
 
     def get_reference_reading_range(self, seconds: int=90, start_time: datetime=None) -> pd.DataFrame:

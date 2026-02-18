@@ -41,6 +41,8 @@ def main() -> None:
 
         db.add_data(reference_readings)
 
+        print(db.get_calibration_procedures())
+
         
 if __name__ == '__main__':
     main()
