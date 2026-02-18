@@ -3,6 +3,7 @@ import pandas as pd
 from config import config
 import psycopg2
 from psycopg2.extras import execute_values
+import json
 
 class DatabaseController:
     def __init__(self) -> psycopg2:
@@ -29,7 +30,7 @@ class DatabaseController:
     def get_equipment(self) -> dict:      
         self.main_cursor.execute("""SELECT * FROM api_equipment
                                  ORDER BY equipment_id""", ())
-        equipment_list = [dict(row) for row in self.main_cursor.fetchall()]
+        equipment_list = [json.dumps(dict(row)) for row in self.main_cursor]
 
         print(equipment_list)
         
