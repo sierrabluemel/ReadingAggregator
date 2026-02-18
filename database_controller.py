@@ -19,9 +19,9 @@ class DatabaseController:
         cur = conn.cursor()
 
         cur.execute('SELECT * FROM api_calibration_procedure', ())
-        self.connection.commit()
-        calibration_procedures = self.cursor.fetchall()
-        column_names = [desc[0] for desc in self.cursor.description]
+        conn.commit()
+        calibration_procedures = cur.fetchall()
+        column_names = [desc[0] for desc in cur.description]
         df = pd.DataFrame(calibration_procedures, columns=column_names)
 
         return df
