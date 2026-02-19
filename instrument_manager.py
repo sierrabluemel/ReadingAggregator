@@ -115,6 +115,8 @@ class InstrumentManager:
         return all_reference_readings
     
     def is_reading_stable(self, reading: dict, criteria: dict):
+        print(reading)
+        print(criteria)
         stable = True
         criteria_types = ['slope', 'standard_deviation']
         distance_from_set_point = abs(reading['assumed_set_point'] - reading['average'])

@@ -32,7 +32,7 @@ def main() -> None:
         if now < next_reading_time:
             continue
         if last_reading_time:
-            debug_print(f'Last reading time: {now - last_reading_time}')
+            print(f'Last reading cycle time: {now - last_reading_time}')
 
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')
@@ -42,7 +42,7 @@ def main() -> None:
         debug_print(f'Stability range: \n{stability_reading_range}')
         
         reference_readings = manager.get_reference_readings(stability_reading_range)
-        print(f'{datetime.now()} | Current readings length (should be 5): {len(reference_readings)}')
+        print(f'{now} | Current readings length (should be 5): {len(reference_readings)}')
 
         db.add_data(reference_readings)
 
