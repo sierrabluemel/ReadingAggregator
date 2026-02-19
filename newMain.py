@@ -44,8 +44,6 @@ def main() -> None:
         reference_readings = manager.get_reference_readings(stability_reading_range)
         print(f'{now} | Current readings length (should be 5): {len(reference_readings)}')
 
-        db.add_data(reference_readings)
-
         for reading in reference_readings:
             reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag']
             current_thresholds = list(filter(lambda t: t['type'] == reading['type'] and t['is_prt'] == reading_is_prt, thresholds))
@@ -56,6 +54,8 @@ def main() -> None:
 
             if reading['assumed_set_point']:
                 reading['stable'] = manager.is_reading_stable(reading, closest_threshold[0])
+
+        db.add_data(reference_readings)
         
 if __name__ == '__main__':
     main()
