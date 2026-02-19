@@ -26,9 +26,7 @@ def main() -> None:
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
 
-    calibration_procedures = db.get_calibration_procedures()
-    cp1_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 1]['set_points'].iloc[0]
-    cp3_set_points = calibration_procedures[calibration_procedures['calibration_procedure_id'] == 3]['set_points'].iloc[0]
+    thresholds = db.get_stability_thresholds()
     while True:
         now = datetime.now()
         if now < next_reading_time:
@@ -49,11 +47,11 @@ def main() -> None:
         db.add_data(reference_readings)
 
         for reading in reference_readings:
-            if reading['asset_tag'] == equipment['rotronic']['asset_tag']:
-                if reading['type'] == 'temperature':
-                    print(cp3_set_points)
-                # print(f'rotronic reading: {reading}')
-            # print(manager.is_reading_stable(reading, ))
+            reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag']
+            current_thresholds = filter(lambda t: t['type'] == reading['type'] and t['is_prt'] == reading_is_prt, thresholds)
+            print(f'is_prt: {reading_is_prt}\ntype: {reading['type']}')
+            print('reading: ', reading)
+            print('thresholds: ', current_thresholds)
         
 if __name__ == '__main__':
     main()

@@ -19,13 +19,12 @@ class DatabaseController:
         self.main_connection = conn
         self.main_cursor = cur
 
-    def get_calibration_procedures(self) -> pd.DataFrame:
-        self.main_cursor.execute("""SELECT * FROM api_calibration_procedure""", ())
-        calibration_procedures = self.main_cursor.fetchall()
-        column_names = [desc[0] for desc in self.main_cursor.description]
-        df = pd.DataFrame(calibration_procedures, columns=column_names)
+    def get_stability_thresholds(self) -> pd.DataFrame:
+        dict_cursor = self.main_connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        dict_cursor.execute("""SELECT * FROM api_stability_thresholds""", ())
+        thresholds = dict_cursor.fetchall()
 
-        return df
+        return thresholds
 
     def get_equipment(self) -> dict:
         dict_cursor = self.main_connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
