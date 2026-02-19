@@ -12,7 +12,7 @@ debug = False
 
 def debug_print(print_string: str) -> None:
     if debug:
-        print(print_string)
+        print(f'{datetime.now()} | {print_string}')
 
 def main() -> None:
     db = DatabaseController()
@@ -42,7 +42,7 @@ def main() -> None:
         debug_print(f'Stability range: \n{stability_reading_range}')
         
         reference_readings = manager.get_reference_readings(stability_reading_range)
-        print(f'Current readings length (should be 5): {len(reference_readings)}')
+        print(f'{datetime.now()} | Current readings length (should be 5): {len(reference_readings)}')
 
         db.add_data(reference_readings)
 
