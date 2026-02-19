@@ -48,7 +48,7 @@ def main() -> None:
 
         for reading in reference_readings:
             reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag']
-            current_thresholds = filter(lambda t: t['type'] == reading['type'] and t['is_prt'] == reading_is_prt, thresholds)
+            current_thresholds = list(filter(lambda t: t['type'] == reading['type'] and t['is_prt'] == reading_is_prt, thresholds))
             print(f'is_prt: {reading_is_prt}\ntype: {reading['type']}')
             print('reading: ', reading)
             print('thresholds: ', current_thresholds)
