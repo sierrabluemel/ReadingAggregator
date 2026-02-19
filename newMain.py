@@ -52,9 +52,7 @@ def main() -> None:
             closest_threshold = list(filter(lambda t: t['set_point'] == reading['assumed_set_point'], current_thresholds))
             if len(closest_threshold) == 0:
                 closest_threshold = list(filter(lambda t: t['is_default'] == True, current_thresholds))
-            print(f'is_prt: {reading_is_prt}\ntype: {reading['type']}')
-            print('reading: ', reading)
-            print('threshold: ', closest_threshold)
+            reading['stable'] = manager.is_reading_stable(reading, closest_threshold[0])
         
 if __name__ == '__main__':
     main()
