@@ -56,7 +56,6 @@ def main() -> None:
 
             if reading['assumed_set_point']:
                 reading['stable'] = manager.is_reading_stable(reading, closest_threshold[0])
-            print(reading)
         
 if __name__ == '__main__':
     main()
