@@ -95,7 +95,7 @@ class InstrumentManager:
 
         for reading in all_reference_readings:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]
-            print(reading_stability_df)
+            is_humidity = reading_stability_df['type'][0] == 'humidity'
             reading_list = reading_stability_df['value'].to_list()
 
             timestamps = reading_stability_df['timestamp'].to_list()
@@ -107,7 +107,7 @@ class InstrumentManager:
                     millisecond_deltas.append((timestamp - timestamps[0]).total_seconds())
 
             if len(reading_list) > 1:
-                stability_data = self.get_stability_data(reading_list, millisecond_deltas)
+                stability_data = self.get_stability_data(reading_list, millisecond_deltas, is_humidity)
                 reading.update(stability_data)
 
         self.last_readings = all_reference_readings
