@@ -106,7 +106,7 @@ class InstrumentManager:
                     millisecond_deltas.append((timestamp - timestamps[0]).total_seconds())
 
             if len(reading_list) > 1:
-                is_humidity = reading_stability_df['type'][0] == 'humidity'
+                is_humidity = reading['type'] == 'humidity'
                 stability_data = self.get_stability_data(reading_list, millisecond_deltas, is_humidity)
                 reading.update(stability_data)
 
