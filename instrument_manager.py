@@ -78,7 +78,17 @@ class InstrumentManager:
         super_daq = self.devices['super_daq']
         rotronic = self.devices['rotronic']
 
-        super_daq_readings = super_daq.get_reading()
+        attempts = 1
+        max_attempts = 3
+        while attempts <= max_attempts:
+            try:
+                super_daq_readings = super_daq.get_reading()
+            except pyvisa.errors.VisaIOError:
+                attempts += 1
+
+        if attempts > max_attempts:
+            raise Exception(f'Exceeded max attempts to get SuperDAQ readings at {datetime.now()}')
+        
 
         all_reference_readings = super_daq_readings
 
