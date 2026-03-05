@@ -83,6 +83,7 @@ class InstrumentManager:
         while attempts <= max_attempts:
             try:
                 super_daq_readings = super_daq.get_reading()
+                break
             except pyvisa.errors.VisaIOError:
                 attempts += 1
 
