@@ -52,9 +52,6 @@ def main() -> None:
             if len(closest_threshold) == 0:
                 closest_threshold = list(filter(lambda t: t['is_default'] == True, current_thresholds))
 
-            if reading['asset_tag'] == 'S000128':
-                print(closest_threshold)
-
             if reading['assumed_set_point']:
                 reading['stable'] = manager.is_reading_stable(reading, closest_threshold[0])
 

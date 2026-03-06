@@ -132,6 +132,7 @@ class InstrumentManager:
         distance_from_set_point = abs(reading['assumed_set_point'] - reading['average'])
 
         for criterion in criteria_types:
+            print(f'actual: {reading[criterion]} | criteria: {criteria[criterion]}')
             if reading[criterion] > criteria[criterion]:
                 stable = False
 
