@@ -52,7 +52,7 @@ def main() -> None:
             if len(closest_threshold) == 0:
                 closest_threshold = list(filter(lambda t: t['is_default'] == True, current_thresholds))
 
-            if reading['assumed_set_point']:
+            if reading['assumed_set_point'] != None:
                 reading['stable'] = manager.is_reading_stable(reading, closest_threshold[0])
 
         db.add_data(reference_readings)
