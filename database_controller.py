@@ -58,6 +58,7 @@ class DatabaseController:
 
     def add_data(self, reference_readings: list) -> None:
         parsed_readings = []
+        print(f'parsing {len(reference_readings)} readings')
         for reading in reference_readings:
             values = [
                 reading['timestamp'], 
@@ -71,16 +72,21 @@ class DatabaseController:
                 reading['assumed_set_point']
                 ]
             parsed_readings.append(tuple(values)) 
+        
+        print('readings parsed')
             
         query = """INSERT INTO reference_readings
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
                     VALUES %s"""
         try:
+            print('attempting to add data')
             cursor = psycopg2.extensions.cursor = self.connection.cursor()
             execute_values(cursor, query, parsed_readings)
             # self.cleanup_data()
             cursor.connection.commit()
+            print('data added')
         except Exception as e:
+            print('Error occured: ', e)
             cursor.connection.rollback()
             raise
 
