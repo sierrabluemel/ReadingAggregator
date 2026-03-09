@@ -55,9 +55,9 @@ def main() -> None:
             if reading['assumed_set_point'] != None:
                 reading['stable'] = manager.is_reading_stable(reading, closest_threshold[0])
 
-        # debug_print('Adding data to db')
-        # db.add_data(reference_readings)
-        # debug_print('Data added')
+        debug_print('Adding data to db')
+        db.add_data(reference_readings)
+        debug_print('Data added')
         
 if __name__ == '__main__':
     main()
