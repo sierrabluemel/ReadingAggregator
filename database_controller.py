@@ -76,9 +76,13 @@ class DatabaseController:
         query = """INSERT INTO reference_readings
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
                     VALUES %s"""
-        execute_values(self.cursor, query, parsed_readings)
-        
-        self.cleanup_data()
+        try:
+            execute_values(self.cursor, query, parsed_readings)
+            self.cleanup_data()
+            self.cursor.connection.commit()
+        except Exception as e:
+            self.cursor.connection.rollback()
+            raise
 
 
     def cleanup_data(self, hour_range: int=24) -> None:
