@@ -78,7 +78,7 @@ class DatabaseController:
         try:
             cursor = psycopg2.extensions.cursor = self.connection.cursor()
             execute_values(cursor, query, parsed_readings)
-            self.cleanup_data()
+            # self.cleanup_data()
             cursor.connection.commit()
         except Exception as e:
             cursor.connection.rollback()
