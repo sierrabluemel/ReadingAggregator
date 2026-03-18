@@ -10,6 +10,7 @@ def getBaths() -> List[Bath]:
     baths = []
     now = datetime.now()
     for resource in rm.list_resources():
+        print(f'Trying resource at {resource}')
         try:
             inst = rm.open_resource(resource)
             inst.timeout = 1500
