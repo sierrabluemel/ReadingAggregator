@@ -31,7 +31,6 @@ def getBaths() -> List[Bath]:
                 bath.endTime = datetime(now.year, now.month, now.day, 8, 30)
 
             else:
-                print(f'Found bath without correct high limit ({highLimit})')
                 continue
 
             baths.append(bath)
@@ -61,3 +60,6 @@ for bath in baths:
 
 for bath in baths:
     print(f'Bath: {bath.generatorID} | Instrument: {bath.pyvisaInstrument} | Status: {bath.getStatus()} | Expected status: {bath.expectedStatus} | Time until shutdown: {bath.endTime - datetime.now()}')
+
+
+print(baths)
