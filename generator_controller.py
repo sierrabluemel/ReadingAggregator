@@ -10,6 +10,7 @@ def get_baths() -> List[Bath]:
     baths = []
     now = datetime.now()
     for resource in rm.list_resources():
+        print(resource.count('USB'))
         print(f'Trying resource at {resource}')
         try:
             inst = rm.open_resource(resource)
