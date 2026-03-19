@@ -5,7 +5,7 @@ rm = pyvisa.ResourceManager()
 termination = '\r'
 
 class Generator():
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=1500) -> None:
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=500) -> None:
         self._status = status
         self._expected_status = expected_status
         self._asset_tag = asset_tag
