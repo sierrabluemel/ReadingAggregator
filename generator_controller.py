@@ -34,7 +34,7 @@ def get_baths() -> List[Bath]:
             elif high_limit == '193':
                 bath = Bath('S000103', resource)
                 bath.start_time = datetime(now.year, now.month, now.day, 8, 0)
-                bath.end_time = datetime(now.year, now.month, now.day, 16, 30)
+                bath.end_time = datetime(now.year, now.month, now.day, 8, 30)
 
             else:
                 continue
