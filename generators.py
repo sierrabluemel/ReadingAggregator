@@ -151,7 +151,7 @@ class Bath(Generator):
                     pass
             return query
 
-    def setCorrectStatus(self) -> None:
+    def set_correct_status(self) -> None:
         self.get_status()
         if self.status != self.expected_status:
             self.toggle()

@@ -46,7 +46,7 @@ def get_baths() -> List[Bath]:
 
     return baths
 
-def checkTimeRange(start_time: datetime, end_time: datetime, now: datetime=datetime.now()) -> bool:
+def check_time_range(start_time: datetime, end_time: datetime, now: datetime=datetime.now()) -> bool:
     if start_time and end_time:
         if start_time < now < end_time:
             return True
@@ -58,11 +58,11 @@ if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
-    if checkTimeRange(bath.start_time, bath.end_time):
+    if check_time_range(bath.start_time, bath.end_time):
         bath.expected_status = 1
     else:
         bath.expected_status = 0
-    bath.setCorrectStatus()
+    bath.set_correct_status()
 
 for bath in baths:
     print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status} | Time until shutdown: {bath.end_time - datetime.now()}')
