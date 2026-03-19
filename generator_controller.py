@@ -16,8 +16,8 @@ def get_baths() -> List[Bath]:
             inst.timeout = 1500
             inst.read_termination = termination
             inst.write_termination = termination
-            inst_id = inst.query('IDN?')
-            print(f'ID of {inst_id}')
+            power = inst.query('RW')
+            print(f'Power of {power}')
             high_limit = inst.query('RH')
 
             print(f'Bath with high limit of {high_limit} found')
