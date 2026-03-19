@@ -54,6 +54,7 @@ def check_time_range(start_time: datetime, end_time: datetime, now: datetime=dat
 
 
 baths = get_baths()
+print('Finished getting baths')
 if len(baths) == 0:
     print('No baths found')
 
