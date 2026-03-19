@@ -5,7 +5,7 @@ from generators import rm
 import pyvisa
 
 # Check each instrument connected and find any baths
-def getBaths() -> List[Bath]:
+def get_baths() -> List[Bath]:
     termination = '\r'
     baths = []
     now = datetime.now()
@@ -16,20 +16,22 @@ def getBaths() -> List[Bath]:
             inst.timeout = 1500
             inst.read_termination = termination
             inst.write_termination = termination
-            highLimit = inst.query('RH')
+            high_limit = inst.query('RH')
 
-            if highLimit == '191':
-                bath = Bath(generatorID='S000101', pyvisaInstrument=resource)
+            print(f'Bath with high limit of {high_limit} found')
+
+            if high_limit == '191':
+                bath = Bath('S000101', resource)
                 
-            elif highLimit == '192':
-                bath = Bath(generatorID='S000102', pyvisaInstrument=resource)
-                bath.startTime = datetime(now.year, now.month, now.day, 8, 0)
-                bath.endTime = datetime(now.year, now.month, now.day, 17, 0)
+            elif high_limit == '192':
+                bath = Bath('S000102', resource)
+                bath.start_time = datetime(now.year, now.month, now.day, 8, 0)
+                bath.end_time = datetime(now.year, now.month, now.day, 17, 0)
 
-            elif highLimit == '193':
-                bath = Bath(generatorID='S000103', pyvisaInstrument=resource)
-                bath.startTime = datetime(now.year, now.month, now.day, 8, 0)
-                bath.endTime = datetime(now.year, now.month, now.day, 8, 30)
+            elif high_limit == '193':
+                bath = Bath('S000103', resource)
+                bath.start_time = datetime(now.year, now.month, now.day, 8, 0)
+                bath.end_time = datetime(now.year, now.month, now.day, 8, 30)
 
             else:
                 continue
@@ -48,19 +50,19 @@ def checkTimeRange(start_time: datetime, end_time: datetime, now: datetime=datet
     return False
 
 
-baths = getBaths()
+baths = get_baths()
 if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
-    if checkTimeRange(bath.startTime, bath.endTime):
-        bath.expectedStatus = 1
+    if checkTimeRange(bath.start_time, bath.end_time):
+        bath.expected_status = 1
     else:
-        bath.expectedStatus = 0
+        bath.expected_status = 0
     bath.setCorrectStatus()
 
 for bath in baths:
-    print(f'Bath: {bath.generatorID} | Instrument: {bath.pyvisaInstrument} | Status: {bath.getStatus()} | Expected status: {bath.expectedStatus} | Time until shutdown: {bath.endTime - datetime.now()}')
+    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status} | Time until shutdown: {bath.end_time - datetime.now()}')
 
 
 print(baths)

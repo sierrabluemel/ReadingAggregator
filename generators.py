@@ -5,12 +5,12 @@ rm = pyvisa.ResourceManager()
 termination = '\r'
 
 class Generator():
-    def __init__(self, generatorID: str, pyvisaInstrument: str, status: int=0, expectedStatus: int=0, identifyCommand: str='', termination: str='\n', timeout: int=1500) -> None:
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=1500) -> None:
         self._status = status
-        self._expectedStatus = expectedStatus
-        self._generatorID = generatorID
-        self._pyvisaInstrument = pyvisaInstrument
-        self._identifyCommand = identifyCommand
+        self._expected_status = expected_status
+        self._asset_tag = asset_tag
+        self._pyvisa_instrument = pyvisa_instrument
+        self._identify_command = identify_command
         self.termination = termination
         self.timeout = timeout
 
@@ -19,98 +19,96 @@ class Generator():
         return self._status
     
     @status.setter
-    def status(self, newStatus: int):
-        if type(newStatus) != int:
-            self._status = newStatus
-        elif newStatus < 0 or newStatus > 1:
-            exceptionMessage = f'Status can only be 1 or 0, not {newStatus}'
-            raise Exception(exceptionMessage)
+    def status(self, new_status: int):
+        if type(new_status) != int:
+            self._status = new_status
+        elif new_status < 0 or new_status > 1:
+            raise Exception(f'Status can only be 1 or 0, not {new_status}')
         else:
-            self._status = newStatus
+            self._status = new_status
     
     @property
-    def expectedStatus(self):
-        return self._expectedStatus
+    def expected_status(self):
+        return self._expected_status
     
-    @expectedStatus.setter
-    def expectedStatus(self, newExpectedStatus):
-        if type(newExpectedStatus) != int:
-            self._expectedStatus = newExpectedStatus
-        elif newExpectedStatus < 0 or newExpectedStatus > 1:
-            exceptionMessage = f'Status can only be 1 or 0, not {newExpectedStatus}'
-            raise Exception(exceptionMessage)
+    @expected_status.setter
+    def expected_status(self, new_expected_status):
+        if type(new_expected_status) != int:
+            self._expected_status = new_expected_status
+        elif new_expected_status < 0 or new_expected_status > 1:
+            raise Exception(f'Status can only be 1 or 0, not {new_expected_status}')
         else:
-            self._expectedStatus = newExpectedStatus
+            self._expected_status = new_expected_status
 
         
     @property
-    def generatorID(self):
-        return self._generatorID
+    def asset_tag(self):
+        return self._asset_tag
     
-    @generatorID.setter
-    def generatorID(self, newGeneratorID: str):
-        if type(newGeneratorID) == str:
-            self._generatorID = newGeneratorID
+    @asset_tag.setter
+    def asset_tag(self, new_asset_tag: str):
+        if type(new_asset_tag) == str:
+            self._asset_tag = new_asset_tag
         else:
-            raise AttributeError('Generator.generatorID must be a str')
+            raise AttributeError('Generator.asset_tag must be a str')
         
     @property
-    def pyvisaInstrument(self):
-        return self._pyvisaInstrument
+    def pyvisa_instrument(self):
+        return self._pyvisa_instrument
     
-    @pyvisaInstrument.setter
-    def pyvisaInstrument(self, newInstrument: str):
-        if type(newInstrument) == str:
-            inst = rm.open_resource(newInstrument)
+    @pyvisa_instrument.setter
+    def pyvisa_instrument(self, new_instrument: str):
+        if type(new_instrument) == str:
+            inst = rm.open_resource(new_instrument)
             inst.timeout = self.timeout
             inst.read_termination = self.termination
             inst.write_termination = self.termination
-            self._pyvisaInstrument = inst
+            self._pyvisa_instrument = inst
         else:
-            raise AttributeError('Generator.pyvisaInstrument must be a str')
+            raise AttributeError('Generator.pyvisa_instrument must be a str')
         
     @property
-    def identifyCommand(self):
-        return self._identifyCommand
+    def identify_command(self):
+        return self._identify_command
     
-    @identifyCommand.setter
-    def identifyCommand(self, newCommand: str):
-        if type(newCommand) == str:
-            self._identifyCommand = newCommand
+    @identify_command.setter
+    def identify_command(self, new_command: str):
+        if type(new_command) == str:
+            self._identify_command = new_command
         else:
-            raise AttributeError('Generator.identifyCommand must be a str')
+            raise AttributeError('Generator.identify_command must be a str')
 
 class Bath(Generator):
-    def __init__(self, generatorID: str, pyvisaInstrument: str, status: int=0, expectedStatus: int=0, reading: float=0.0, referenceReading: float=0.0, startTime: datetime=None, endTime: datetime=None):
-        super().__init__(generatorID=generatorID, pyvisaInstrument=pyvisaInstrument, status=status, expectedStatus=expectedStatus, identifyCommand='RH', termination='\r')
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
+        super().__init__(asset_tag=asset_tag, pyvisa_instrument=pyvisa_instrument, status=status, expected_status=expected_status, identify_command='RH', termination='\r')
         self._reading = reading
-        self._referenceReading = referenceReading
-        self.startTime = startTime
-        self.endTime = endTime
+        self._reference_reading = reference_reading
+        self.start_time = start_time
+        self.end_time = end_time
 
     @property
-    def referenceReading(self):
-        return self._referenceReading
+    def reference_reading(self):
+        return self._reference_reading
     
-    @referenceReading.setter
-    def referenceReading(self, newReferenceReading: float):
-        if type(newReferenceReading) == float:
-            self._referenceReading = newReferenceReading
+    @reference_reading.setter
+    def reference_reading(self, new_reference_reading: float):
+        if type(new_reference_reading) == float:
+            self._reference_reading = new_reference_reading
         else:
-            raise AttributeError('Bath.referenceReading must be a float')
+            raise AttributeError('Bath.reference_reading must be a float')
 
     @property
     def reading(self):
         return self._reading
     
     @reading.setter
-    def reading(self, newReading: float):
-        if type(newReading) == float:
-            self._reading = newReading
+    def reading(self, new_reading: float):
+        if type(new_reading) == float:
+            self._reading = new_reading
         else:
             raise AttributeError('Bath.reading must be a float')
         
-    def getStatus(self) -> str|int:
+    def get_status(self) -> str|int:
         status = self.query('RO')
 
         while True:
@@ -134,7 +132,7 @@ class Bath(Generator):
         return toggledTo
     
     def query(self, queryString: str) -> str:
-        with rm.open_resource(self.pyvisaInstrument) as inst:
+        with rm.open_resource(self.pyvisa_instrument) as inst:
             inst.timeout = self.timeout
             inst.write_termination = self.termination
             inst.read_termination = self.termination
@@ -154,6 +152,6 @@ class Bath(Generator):
             return query
 
     def setCorrectStatus(self) -> None:
-        self.getStatus()
-        if self.status != self.expectedStatus:
+        self.get_status()
+        if self.status != self.expected_status:
             self.toggle()
