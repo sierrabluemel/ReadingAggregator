@@ -5,7 +5,7 @@ rm = pyvisa.ResourceManager()
 termination = '\r'
 
 class Generator():
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=1000) -> None:
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=500) -> None:
         self._status = status
         self._expected_status = expected_status
         self._asset_tag = asset_tag
@@ -67,11 +67,11 @@ class Generator():
     @pyvisa_instrument.setter
     def pyvisa_instrument(self, new_instrument: str):
         if type(new_instrument) == str:
-            inst = rm.open_resource(new_instrument)
-            inst.timeout = self.timeout
-            inst.read_termination = self.termination
-            inst.write_termination = self.termination
-            self._pyvisa_instrument = inst
+            with rm.open_resource(new_instrument) as inst:
+                inst.timeout = self.timeout
+                inst.read_termination = self.termination
+                inst.write_termination = self.termination
+                self._pyvisa_instrument = inst
         else:
             raise AttributeError('Generator.pyvisa_instrument must be a str')
         
@@ -167,7 +167,7 @@ def get_baths() -> list[Bath]:
             start = datetime.now()
             with rm.open_resource(resource) as inst:
                 print(f'Section took {datetime.now() - start}')
-                inst.timeout = 1000
+                inst.timeout = 500
                 inst.read_termination = termination
                 inst.write_termination = termination
                 high_limit = inst.query('RH')
