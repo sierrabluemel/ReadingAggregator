@@ -29,7 +29,7 @@ for bath in baths:
 
     print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.status} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
 
-    if bath['asset_tag'] == 'S000102':
+    if bath.asset_tag == 'S000102':
         bath.query('SO1')
 
 
