@@ -165,28 +165,28 @@ def get_baths() -> list[Bath]:
         print(f'Trying resource at {resource}')
         try:
             start = datetime.now()
-            inst = rm.open_resource(resource)
-            print(f'Section took {datetime.now() - start}')
-            inst.timeout = 1000
-            inst.read_termination = termination
-            inst.write_termination = termination
-            high_limit = inst.query('RH')
+            with rm.open_resource(resource) as inst:
+                print(f'Section took {datetime.now() - start}')
+                inst.timeout = 1000
+                inst.read_termination = termination
+                inst.write_termination = termination
+                high_limit = inst.query('RH')
 
-            print(f'Bath with high limit of {high_limit} found')
+                print(f'Bath with high limit of {high_limit} found')
 
-            if high_limit == '191':
-                bath = Bath('S000101', resource)
-                
-            elif high_limit == '192':
-                bath = Bath('S000102', resource)
+                if high_limit == '191':
+                    bath = Bath('S000101', resource)
+                    
+                elif high_limit == '192':
+                    bath = Bath('S000102', resource)
 
-            elif high_limit == '193':
-                bath = Bath('S000103', resource)
+                elif high_limit == '193':
+                    bath = Bath('S000103', resource)
 
-            else:
-                continue
+                else:
+                    continue
 
-            baths.append(bath)
+                baths.append(bath)
 
         except pyvisa.errors.VisaIOError:
             continue
