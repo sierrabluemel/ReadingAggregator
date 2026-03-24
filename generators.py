@@ -168,7 +168,9 @@ def get_baths() -> list[Bath]:
             inst.timeout = 1000
             inst.read_termination = termination
             inst.write_termination = termination
+            start = datetime.now()
             high_limit = inst.query('RH')
+            print(f'Query took {datetime.now() - start}')
 
             print(f'Bath with high limit of {high_limit} found')
 
