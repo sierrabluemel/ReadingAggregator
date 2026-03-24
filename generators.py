@@ -5,7 +5,7 @@ rm = pyvisa.ResourceManager()
 termination = '\r'
 
 class Generator():
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=500) -> None:
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=1000) -> None:
         self._status = status
         self._expected_status = expected_status
         self._asset_tag = asset_tag
@@ -30,8 +30,6 @@ class Generator():
 
     def get_status(self) -> int:
         response = self.query(self.status_command)
-
-        print(f'response: {response}')
 
         return response
     
@@ -167,7 +165,7 @@ def get_baths() -> list[Bath]:
         print(f'Trying resource at {resource}')
         try:
             inst = rm.open_resource(resource)
-            inst.timeout = 500
+            inst.timeout = 1000
             inst.read_termination = termination
             inst.write_termination = termination
             high_limit = inst.query('RH')
