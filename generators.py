@@ -106,15 +106,13 @@ class Generator():
                     pass
             return query
     
-    def toggle(self) -> int|None:
-        toggledTo = None
+    def toggle(self) -> None:
         if self.status == 1:
+            print('turning off')
             self.query('SO0')
-            toggledTo = 0
         elif self.status == 0:
             self.query('SO1')
-            toggledTo = 1
-        return toggledTo
+            print('turning on')
 
     def set_correct_status(self) -> None:
         self.status = self.get_status()
