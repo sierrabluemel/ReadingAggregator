@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List
 import pyvisa
 
 rm = pyvisa.ResourceManager()
@@ -158,7 +157,7 @@ class Bath(Generator):
             self.toggle()
 
 # Check each instrument connected and find any baths
-def get_baths() -> List[Bath]:
+def get_baths() -> list[Bath]:
     termination = '\r'
     baths = []
     for resource in rm.list_resources():

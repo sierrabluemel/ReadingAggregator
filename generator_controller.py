@@ -1,5 +1,6 @@
 from datetime import datetime
 from generators import get_baths
+from database_controller import DatabaseController
 import pyvisa
 
 
@@ -10,6 +11,11 @@ def check_time_range(start_time: datetime, end_time: datetime, now: datetime=dat
             return True
     return False
 
+
+db = DatabaseController()
+current_commands = db.get_pending_commands()
+
+print(f'Current commands: {current_commands}')
 
 baths = get_baths()
 print('Finished getting baths')
