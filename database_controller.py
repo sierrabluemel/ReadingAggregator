@@ -117,7 +117,7 @@ class DatabaseController:
         return df
     
     def get_pending_commands(self) -> list[str]:
-        dict_cursor = self.main_connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        dict_cursor = self.connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         
         dict_cursor.execute("SELECT * FROM generator_commands")
         commands = dict_cursor.fetchall()
