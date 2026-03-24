@@ -55,7 +55,7 @@ if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
-    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status}')
+    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
 
 
 print(baths)
