@@ -1,46 +1,8 @@
 from datetime import datetime
-from typing import List
-from generators import Bath
-from generators import rm
+from generators import get_baths
 import pyvisa
 
-# Check each instrument connected and find any baths
-def get_baths() -> List[Bath]:
-    termination = '\r'
-    baths = []
-    now = datetime.now()
-    for resource in rm.list_resources():
-        if resource.count('USB') == 0:
-            continue
 
-        print(f'Trying resource at {resource}')
-        try:
-            inst = rm.open_resource(resource)
-            inst.timeout = 500
-            inst.read_termination = termination
-            inst.write_termination = termination
-            high_limit = inst.query('RH')
-
-            print(f'Bath with high limit of {high_limit} found')
-
-            if high_limit == '191':
-                bath = Bath('S000101', resource)
-                
-            elif high_limit == '192':
-                bath = Bath('S000102', resource)
-
-            elif high_limit == '193':
-                bath = Bath('S000103', resource)
-
-            else:
-                continue
-
-            baths.append(bath)
-
-        except pyvisa.errors.VisaIOError:
-            continue
-
-    return baths
 
 def check_time_range(start_time: datetime, end_time: datetime, now: datetime=datetime.now()) -> bool:
     if start_time and end_time:

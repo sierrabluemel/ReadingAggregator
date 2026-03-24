@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import List
 import pyvisa
 
 rm = pyvisa.ResourceManager()
@@ -155,3 +156,40 @@ class Bath(Generator):
         self.get_status()
         if self.status != self.expected_status:
             self.toggle()
+
+# Check each instrument connected and find any baths
+def get_baths() -> List[Bath]:
+    termination = '\r'
+    baths = []
+    for resource in rm.list_resources():
+        if resource.count('USB') == 0:
+            continue
+
+        print(f'Trying resource at {resource}')
+        try:
+            inst = rm.open_resource(resource)
+            inst.timeout = 500
+            inst.read_termination = termination
+            inst.write_termination = termination
+            high_limit = inst.query('RH')
+
+            print(f'Bath with high limit of {high_limit} found')
+
+            if high_limit == '191':
+                bath = Bath('S000101', resource)
+                
+            elif high_limit == '192':
+                bath = Bath('S000102', resource)
+
+            elif high_limit == '193':
+                bath = Bath('S000103', resource)
+
+            else:
+                continue
+
+            baths.append(bath)
+
+        except pyvisa.errors.VisaIOError:
+            continue
+
+    return baths
