@@ -17,6 +17,7 @@ class Generator():
 
     @property
     def status(self):
+        self._status = self.query(self.status_command)
         return self._status
     
     @status.setter
