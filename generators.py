@@ -107,18 +107,14 @@ class Generator():
             return query
     
     def toggle(self) -> None:
-        print(f'status: {self.status}')
         if self.status == 1:
-            print('turning off')
             self.query('SO0')
         elif self.status == 0:
             self.query('SO1')
-            print('turning on')
 
     def set_correct_status(self) -> None:
         self.status = self.get_status()
         if self.status != self.expected_status:
-            print(f'changing status from {self.status} to {self.expected_status}')
             self.toggle()
 
 class Bath(Generator):
