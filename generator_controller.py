@@ -28,13 +28,9 @@ def get_baths() -> List[Bath]:
                 
             elif high_limit == '192':
                 bath = Bath('S000102', resource)
-                bath.start_time = datetime(now.year, now.month, now.day, 8, 0)
-                bath.end_time = datetime(now.year, now.month, now.day, 17, 0)
 
             elif high_limit == '193':
                 bath = Bath('S000103', resource)
-                bath.start_time = datetime(now.year, now.month, now.day, 8, 0)
-                bath.end_time = datetime(now.year, now.month, now.day, 15, 45)
 
             else:
                 continue
@@ -59,14 +55,7 @@ if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
-    if check_time_range(bath.start_time, bath.end_time):
-        bath.expected_status = 1
-    else:
-        bath.expected_status = 0
-    bath.set_correct_status()
-
-for bath in baths:
-    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status} | Time until shutdown: {bath.end_time - datetime.now()}')
+    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status}')
 
 
 print(baths)
