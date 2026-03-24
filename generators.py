@@ -107,6 +107,7 @@ class Generator():
             return query
     
     def toggle(self) -> None:
+        print(f'status: {self.status}')
         if self.status == 1:
             print('turning off')
             self.query('SO0')
