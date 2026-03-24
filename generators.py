@@ -17,8 +17,6 @@ class Generator():
 
     @property
     def status(self):
-        self._status = self.query(self.status_command)
-
         return self._status
     
     @status.setter
@@ -29,6 +27,11 @@ class Generator():
             raise Exception(f'Status can only be 1 or 0, not {new_status}')
         else:
             self._status = new_status
+
+    def get_status(self) -> int:
+        response = self.query(self.status_command)
+
+        return response
     
     @property
     def expected_status(self):
@@ -114,6 +117,7 @@ class Generator():
         return toggledTo
 
     def set_correct_status(self) -> None:
+        self.status = self.get_status()
         if self.status != self.expected_status:
             print(f'changing status from {self.status} to {self.expected_status}')
             self.toggle()
