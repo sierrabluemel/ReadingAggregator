@@ -116,6 +116,7 @@ class Bath(Generator):
                 status = int(status)
                 break
             except ValueError:
+                print(f'bad status: {status}')
                 status = self.query('RO')
 
         self.status = status
@@ -155,6 +156,13 @@ class Bath(Generator):
         self.get_status()
         if self.status != self.expected_status:
             self.toggle()
+
+    def execute_command(self, command: dict) -> None:
+        match command['command_type']:
+            case 'set_status':
+                self.status = int(command['value'])
+            # case 'adjust_set_point':
+            #     self.
 
 # Check each instrument connected and find any baths
 def get_baths() -> list[Bath]:
