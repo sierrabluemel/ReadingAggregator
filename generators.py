@@ -126,6 +126,7 @@ class Generator():
 
     def set_correct_status(self) -> None:
         self.get_status()
+        print(f'setting correct status {self.status} | {self.expected_status}')
         if self.status != self.expected_status:
             self.toggle()
 
