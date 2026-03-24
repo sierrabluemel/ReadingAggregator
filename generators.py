@@ -92,10 +92,18 @@ class Generator():
             inst.write_termination = self.termination
             inst.read_termination = self.termination
             if queryString.startswith('R'):
-                query = inst.query(queryString)
+                while True:
+                    try:
+                        query = inst.query(queryString)
+                        break
+                    except pyvisa.errors.VisaIOError:
+                        continue
             else:
                 query = inst.write(queryString)
-
+                try:
+                    inst.read()
+                except pyvisa.errors.VisaIOError:
+                    pass
             return query
     
     def toggle(self) -> None:
