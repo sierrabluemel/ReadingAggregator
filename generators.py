@@ -22,12 +22,12 @@ class Generator():
     @status.setter
     def status(self, new_status: int):
         print(type(new_status))
-        if type(new_status) != int:
+        if type(new_status) == int:
             self._status = new_status
         elif new_status < 0 or new_status > 1:
             raise Exception(f'Status can only be 1 or 0, not {new_status}')
         else:
-            self._status = new_status
+            self._status = int(new_status)
 
     def get_status(self) -> int:
         response = self.query(self.status_command)
