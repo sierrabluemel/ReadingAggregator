@@ -31,6 +31,8 @@ class Generator():
     def get_status(self) -> int:
         response = self.query(self.status_command)
 
+        print(f'response: {response}')
+
         return response
     
     @property
