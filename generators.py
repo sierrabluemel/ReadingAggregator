@@ -45,7 +45,7 @@ class Generator():
         
         self.set_correct_status()
 
-        
+
     @property
     def asset_tag(self):
         return self._asset_tag
@@ -114,8 +114,8 @@ class Generator():
         return toggledTo
 
     def set_correct_status(self) -> None:
-        print(f'setting correct status {self.status} | {self.expected_status}')
         if self.status != self.expected_status:
+            print(f'changing status from {self.status} to {self.expected_status}')
             self.toggle()
 
 class Bath(Generator):
