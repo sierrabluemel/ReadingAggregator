@@ -5,7 +5,7 @@ rm = pyvisa.ResourceManager()
 termination = '\r'
 
 class Generator():
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=500) -> None:
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=500) -> None:
         self._status = status
         self._expected_status = expected_status
         self._asset_tag = asset_tag
@@ -13,6 +13,7 @@ class Generator():
         self._identify_command = identify_command
         self.termination = termination
         self.timeout = timeout
+        self.status_command = status_command
 
     @property
     def status(self):
@@ -79,6 +80,50 @@ class Generator():
             self._identify_command = new_command
         else:
             raise AttributeError('Generator.identify_command must be a str')
+    
+    def query(self, queryString: str) -> str:
+        with rm.open_resource(self.pyvisa_instrument) as inst:
+            inst.timeout = self.timeout
+            inst.write_termination = self.termination
+            inst.read_termination = self.termination
+            if queryString.startswith('R'):
+                while True:
+                    try:
+                        query = inst.query(queryString)
+                        break
+                    except pyvisa.errors.VisaIOError:
+                        continue
+            else:
+                query = inst.write(queryString)
+                try:
+                    inst.read()
+                except pyvisa.errors.VisaIOError:
+                    pass
+            return query
+    
+    def toggle(self) -> int|None:
+        toggledTo = None
+        if self.status == 1:
+            self.query('SO0')
+            toggledTo = 0
+        elif self.status == 0:
+            self.query('SO1')
+            toggledTo = 1
+        return toggledTo
+        
+    def get_status(self) -> str|int:
+        status = self.query(self.status_command)
+
+        while True:
+            try:
+                status = int(status)
+                break
+            except ValueError:
+                print(f'bad status: {status}')
+                status = self.query(self.status_command)
+
+        self.status = status
+        return self.status
 
     def set_correct_status(self) -> None:
         self.get_status()
@@ -87,7 +132,7 @@ class Generator():
 
 class Bath(Generator):
     def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
-        super().__init__(asset_tag=asset_tag, pyvisa_instrument=pyvisa_instrument, status=status, expected_status=expected_status, identify_command='RH', termination='\r')
+        super().__init__(asset_tag=asset_tag, pyvisa_instrument=pyvisa_instrument, status_command='RO', status=status, expected_status=expected_status, identify_command='RH', termination='\r')
         self._reading = reading
         self._reference_reading = reference_reading
         self.start_time = start_time
@@ -114,50 +159,6 @@ class Bath(Generator):
             self._reading = new_reading
         else:
             raise AttributeError('Bath.reading must be a float')
-        
-    def get_status(self) -> str|int:
-        status = self.query('RO')
-
-        while True:
-            try:
-                status = int(status)
-                break
-            except ValueError:
-                print(f'bad status: {status}')
-                status = self.query('RO')
-
-        self.status = status
-        return self.status
-    
-    def toggle(self) -> int|None:
-        toggledTo = None
-        if self.status == 1:
-            self.query('SO0')
-            toggledTo = 0
-        elif self.status == 0:
-            self.query('SO1')
-            toggledTo = 1
-        return toggledTo
-    
-    def query(self, queryString: str) -> str:
-        with rm.open_resource(self.pyvisa_instrument) as inst:
-            inst.timeout = self.timeout
-            inst.write_termination = self.termination
-            inst.read_termination = self.termination
-            if queryString.startswith('R'):
-                while True:
-                    try:
-                        query = inst.query(queryString)
-                        break
-                    except pyvisa.errors.VisaIOError:
-                        continue
-            else:
-                query = inst.write(queryString)
-                try:
-                    inst.read()
-                except pyvisa.errors.VisaIOError:
-                    pass
-            return query
 
     def execute_command(self, command: dict) -> None:
         match command['command_type']:
