@@ -122,8 +122,7 @@ class Generator():
                 print(f'bad status: {status}')
                 status = self.query(self.status_command)
 
-        self.status = status
-        return self.status
+        return status
 
     def set_correct_status(self) -> None:
         self.get_status()
