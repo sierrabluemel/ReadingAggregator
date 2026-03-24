@@ -29,8 +29,6 @@ class Generator():
             raise Exception(f'Status can only be 1 or 0, not {new_status}')
         else:
             self._status = new_status
-        
-        self.set_correct_status()
     
     @property
     def expected_status(self):
@@ -44,6 +42,8 @@ class Generator():
             raise Exception(f'Status can only be 1 or 0, not {new_expected_status}')
         else:
             self._expected_status = new_expected_status
+        
+        self.set_correct_status()
 
         
     @property
