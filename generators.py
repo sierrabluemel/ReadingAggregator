@@ -117,7 +117,7 @@ class Generator():
             self.toggle()
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
+    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=1, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, pyvisa_instrument=pyvisa_instrument, status_command='RO', status=status, expected_status=expected_status, identify_command='RH', termination='\r')
         self._reading = reading
         self._reference_reading = reference_reading
@@ -149,7 +149,7 @@ class Bath(Generator):
     def execute_command(self, command: dict) -> None:
         match command['command_type']:
             case 'set_status':
-                self.status = int(command['value'])
+                self.expected_status = int(command['value'])
             # case 'adjust_set_point':
             #     self.
 
