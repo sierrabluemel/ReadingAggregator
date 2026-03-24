@@ -21,6 +21,7 @@ class Generator():
     
     @status.setter
     def status(self, new_status: int):
+        print(type(new_status))
         if type(new_status) != int:
             self._status = new_status
         elif new_status < 0 or new_status > 1:
