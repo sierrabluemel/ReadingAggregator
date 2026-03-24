@@ -110,22 +110,8 @@ class Generator():
             self.query('SO1')
             toggledTo = 1
         return toggledTo
-        
-    def get_status(self) -> str|int:
-        status = self.query(self.status_command)
-
-        while True:
-            try:
-                status = int(status)
-                break
-            except ValueError:
-                print(f'bad status: {status}')
-                status = self.query(self.status_command)
-
-        return status
 
     def set_correct_status(self) -> None:
-        self.get_status()
         print(f'setting correct status {self.status} | {self.expected_status}')
         if self.status != self.expected_status:
             self.toggle()

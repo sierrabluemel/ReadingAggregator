@@ -28,7 +28,7 @@ for bath in baths:
             print(f'executing command: {command}')
             bath.execute_command(command)
 
-    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.get_status()} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
+    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.status} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
 
 
 print(baths)
