@@ -26,6 +26,8 @@ class Generator():
             raise Exception(f'Status can only be 1 or 0, not {new_status}')
         else:
             self._status = new_status
+        
+        self.set_correct_status()
     
     @property
     def expected_status(self):
@@ -77,6 +79,11 @@ class Generator():
             self._identify_command = new_command
         else:
             raise AttributeError('Generator.identify_command must be a str')
+
+    def set_correct_status(self) -> None:
+        self.get_status()
+        if self.status != self.expected_status:
+            self.toggle()
 
 class Bath(Generator):
     def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=0, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
@@ -151,11 +158,6 @@ class Bath(Generator):
                 except pyvisa.errors.VisaIOError:
                     pass
             return query
-
-    def set_correct_status(self) -> None:
-        self.get_status()
-        if self.status != self.expected_status:
-            self.toggle()
 
     def execute_command(self, command: dict) -> None:
         match command['command_type']:
