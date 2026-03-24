@@ -23,10 +23,10 @@ if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
-    for command in current_commands:
-        if command['asset_tag'] == bath.asset_tag:
-            print(f'executing command: {command}')
-            bath.execute_command(command)
+    # for command in current_commands:
+    #     if command['asset_tag'] == bath.asset_tag:
+    #         print(f'executing command: {command}')
+    #         bath.execute_command(command)
 
     print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.status} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
 
