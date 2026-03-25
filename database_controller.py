@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta
+import numpy as np
 import pandas as pd
 import psycopg2.extras
 from config import config
@@ -67,10 +68,13 @@ class DatabaseController:
                 reading['value'], 
                 reading['stable'], 
                 reading['slope'],
-                float(reading['average']),
-                float(reading['standard_deviation']), 
-                float(reading['assumed_set_point'])
+                reading['average'],
+                reading['standard_deviation'], 
+                reading['assumed_set_point']
                 ]
+            for value in values:
+                if type(value) == np.float64:
+                    value = float(value)
             parsed_readings.append(tuple(values)) 
 
             
