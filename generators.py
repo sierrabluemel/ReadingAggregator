@@ -173,8 +173,8 @@ def get_baths() -> list[Bath]:
                 inst.query_delay = 0.1
 
                 start = datetime.now()
-                inst.clear()
-                high_limit = inst.query('RH')
+                inst.write('RH')
+                high_limit = inst.read()
                 print(f'Section took {datetime.now() - start}')
 
                 print(f'Bath with high limit of {high_limit} found')
