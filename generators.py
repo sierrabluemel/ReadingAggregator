@@ -172,12 +172,11 @@ def get_baths() -> list[Bath]:
                 inst.timeout = 500
                 inst.read_termination = termination
                 inst.write_termination = termination
-                print('test 1')
+                inst.query_delay = 0.1
                 high_limit = inst.query('RH')
-                print('test 2')
+
                 print(f'Bath with high limit of {high_limit} found')
                 asset_tag = ''
-                print('test 3')
 
                 if high_limit == '191':
                     asset_tag = 'S000101'
@@ -190,8 +189,8 @@ def get_baths() -> list[Bath]:
 
                 else:
                     continue
-                print('test 4')
-
+                
+                print('creating bath')
                 bath = Bath(asset_tag, resource)
                 baths.append(bath)
 
