@@ -1,12 +1,15 @@
 from datetime import datetime, timezone, timedelta
+import numpy as np
 import pandas as pd
 import psycopg2.extras
 from config import config
 import psycopg2
 from psycopg2.extras import execute_values
+from psycopg2.extensions import register_adapter, AsIs
 
 class DatabaseController:
     def __init__(self) -> psycopg2:
+        register_adapter(np.int64, AsIs)
         params = config()
         conn: psycopg2.extensions.connection = psycopg2.connect(**params)
         cur: psycopg2.extensions.cursor = conn.cursor()
