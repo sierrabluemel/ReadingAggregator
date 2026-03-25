@@ -66,7 +66,7 @@ class DatabaseController:
                 reading['type'], 
                 reading['value'], 
                 reading['stable'], 
-                float(reading['slope']),
+                reading['slope'],
                 float(reading['average']),
                 float(reading['standard_deviation']), 
                 float(reading['assumed_set_point'])
