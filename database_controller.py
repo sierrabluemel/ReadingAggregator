@@ -66,10 +66,10 @@ class DatabaseController:
                 reading['type'], 
                 reading['value'], 
                 reading['stable'], 
-                reading['slope'],
-                reading['average'],
-                reading['standard_deviation'], 
-                reading['assumed_set_point']
+                float(reading['slope']),
+                float(reading['average']),
+                float(reading['standard_deviation']), 
+                float(reading['assumed_set_point'])
                 ]
             parsed_readings.append(tuple(values)) 
 
