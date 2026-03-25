@@ -91,19 +91,19 @@ class Generator():
             inst.timeout = self.timeout
             inst.write_termination = self.termination
             inst.read_termination = self.termination
-            if queryString.startswith('R'):
-                while True:
-                    try:
-                        query = inst.query(queryString)
-                        break
-                    except pyvisa.errors.VisaIOError:
-                        continue
-            else:
-                query = inst.write(queryString)
+            # if queryString.startswith('R'):
+            while True:
                 try:
-                    inst.read()
+                    query = inst.query(queryString)
+                    break
                 except pyvisa.errors.VisaIOError:
-                    pass
+                    continue
+            # else:
+            #     query = inst.write(queryString)
+            #     try:
+            #         inst.read()
+            #     except pyvisa.errors.VisaIOError:
+            #         pass
             return query
     
     def toggle(self) -> None:
@@ -173,19 +173,21 @@ def get_baths() -> list[Bath]:
                 high_limit = inst.query('RH')
 
                 print(f'Bath with high limit of {high_limit} found')
+                asset_tag = ''
 
                 if high_limit == '191':
-                    bath = Bath('S000101', resource)
-                    
+                    asset_tag = 'S000101'
+
                 elif high_limit == '192':
-                    bath = Bath('S000102', resource)
+                    asset_tag = 'S000102'
 
                 elif high_limit == '193':
-                    bath = Bath('S000103', resource)
+                    asset_tag = 'S000103'
 
                 else:
                     continue
 
+                bath = Bath(asset_tag, resource)
                 baths.append(bath)
 
         except pyvisa.errors.VisaIOError:
