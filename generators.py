@@ -154,6 +154,10 @@ class Bath(Generator):
                 self.expected_status = int(command['value'])
             # case 'adjust_set_point':
             #     self.
+print_count = 1
+def test_print():
+    print(f'test {print_count}')
+    print_count += 1
 
 # Check each instrument connected and find any baths
 def get_baths() -> list[Bath]:
