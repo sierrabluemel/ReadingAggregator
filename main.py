@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta
 from instrument_manager import InstrumentManager
 from database_controller import DatabaseController
+import numpy as np
 
 debug = True
+np.set_printoptions(legacy="1.25")
 
 def debug_print(print_string: str) -> None:
     if debug:

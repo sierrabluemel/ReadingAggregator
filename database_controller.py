@@ -72,9 +72,6 @@ class DatabaseController:
                 reading['standard_deviation'], 
                 reading['assumed_set_point']
                 ]
-            for value in values:
-                if type(value) == np.float64:
-                    value = float(value)
             parsed_readings.append(tuple(values)) 
 
             
