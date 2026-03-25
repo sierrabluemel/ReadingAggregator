@@ -167,7 +167,7 @@ def get_baths() -> list[Bath]:
         print(f'Trying resource at {resource}')
         try:
             with rm.open_resource(resource) as inst:
-                inst.timeout = 500
+                inst.timeout = 5000
                 inst.read_termination = termination
                 inst.write_termination = termination
                 inst.query_delay = 0.1
