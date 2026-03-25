@@ -166,14 +166,15 @@ def get_baths() -> list[Bath]:
 
         print(f'Trying resource at {resource}')
         try:
-            start = datetime.now()
             with rm.open_resource(resource) as inst:
-                print(f'Section took {datetime.now() - start}')
                 inst.timeout = 500
                 inst.read_termination = termination
                 inst.write_termination = termination
                 inst.query_delay = 0.1
+
+                start = datetime.now()
                 high_limit = inst.query('RH')
+                print(f'Section took {datetime.now() - start}')
 
                 print(f'Bath with high limit of {high_limit} found')
                 asset_tag = ''
