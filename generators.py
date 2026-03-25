@@ -156,7 +156,7 @@ class Bath(Generator):
             #     self.
 print_count = 1
 def test_print():
-    print(f'test {print_count}')
+    print(f'{datetime.now()} test {print_count}')
     print_count += 1
 
 # Check each instrument connected and find any baths
@@ -176,10 +176,12 @@ def get_baths() -> list[Bath]:
                 inst.timeout = 500
                 inst.read_termination = termination
                 inst.write_termination = termination
+                test_print()
                 high_limit = inst.query('RH')
-
+                test_print()
                 print(f'Bath with high limit of {high_limit} found')
                 asset_tag = ''
+                test_print()
 
                 if high_limit == '191':
                     asset_tag = 'S000101'
@@ -192,8 +194,8 @@ def get_baths() -> list[Bath]:
 
                 else:
                     continue
-                
-                print('creating bath')
+                test_print()
+
                 bath = Bath(asset_tag, resource)
                 baths.append(bath)
 
