@@ -159,7 +159,8 @@ class Bath(Generator):
 def get_baths() -> list[Bath]:
     termination = '\r'
     baths = []
-    for resource in rm.list_resources():
+    resources = rm.list_resources()
+    for resource in resources:
         if resource.count('USB') == 0:
             continue
 
@@ -193,7 +194,7 @@ def get_baths() -> list[Bath]:
                 baths.append(bath)
 
         except pyvisa.errors.VisaIOError:
-            print('passing instrument')
+            print(f'Skipping resource at {resource}')
             continue
 
     return baths
