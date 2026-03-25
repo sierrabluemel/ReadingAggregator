@@ -94,6 +94,7 @@ class Generator():
             # if queryString.startswith('R'):
             while True:
                 try:
+                    print('sending query')
                     query = inst.query(queryString)
                     break
                 except pyvisa.errors.VisaIOError:
