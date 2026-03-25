@@ -173,6 +173,7 @@ def get_baths() -> list[Bath]:
                 inst.write_termination = termination
                 print('sending query (2)')
                 high_limit = inst.query('RH')
+                print(f'query returned as {high_limit}')
 
                 print(f'Bath with high limit of {high_limit} found')
                 asset_tag = ''
