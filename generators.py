@@ -154,10 +154,6 @@ class Bath(Generator):
                 self.expected_status = int(command['value'])
             # case 'adjust_set_point':
             #     self.
-print_count = 1
-def test_print():
-    print(f'{datetime.now()} test {print_count}')
-    print_count += 1
 
 # Check each instrument connected and find any baths
 def get_baths() -> list[Bath]:
@@ -176,12 +172,12 @@ def get_baths() -> list[Bath]:
                 inst.timeout = 500
                 inst.read_termination = termination
                 inst.write_termination = termination
-                test_print()
+                print('test 1')
                 high_limit = inst.query('RH')
-                test_print()
+                print('test 2')
                 print(f'Bath with high limit of {high_limit} found')
                 asset_tag = ''
-                test_print()
+                print('test 3')
 
                 if high_limit == '191':
                     asset_tag = 'S000101'
@@ -194,7 +190,7 @@ def get_baths() -> list[Bath]:
 
                 else:
                     continue
-                test_print()
+                print('test 4')
 
                 bath = Bath(asset_tag, resource)
                 baths.append(bath)
