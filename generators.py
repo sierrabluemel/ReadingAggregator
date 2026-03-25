@@ -157,8 +157,6 @@ class Bath(Generator):
 
 # Check each instrument connected and find any baths
 def get_baths() -> list[Bath]:
-    print(rm.list_resources())
-    return
     termination = '\r'
     baths = []
     resources = rm.list_resources()
