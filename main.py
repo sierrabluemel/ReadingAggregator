@@ -2,6 +2,8 @@ from datetime import datetime, timezone, timedelta
 from operator import index
 from instrument_manager import InstrumentManager
 from database_controller import DatabaseController
+from psycopg2.extensions import register_adapter, AsIs
+import numpy as np
 from device import Device
 from scipy.stats import linregress
 import pandas as pd
@@ -15,6 +17,7 @@ def debug_print(print_string: str) -> None:
         print(f'{datetime.now()} | {print_string}')
 
 def main() -> None:
+    register_adapter(np.int64, AsIs)
     db = DatabaseController()
 
     equipment = db.get_equipment()
