@@ -23,6 +23,7 @@ if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
+    print('starting bath')
     print(bath.get_setpoint())
 #     for command in current_commands:
 #         if command['asset_tag'] == bath.asset_tag:
