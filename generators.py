@@ -159,14 +159,11 @@ class Bath(Generator):
 # Check each instrument connected and find any baths
 def get_baths() -> list[CirculatingBath]:
 
-    BATH_2_IP = '10.137.202.222'
-    BATH_3_IP = '10.137.202.223'
+    BATH_2_IP = '172.016.002.115'
     print('attempting bath 2')
     bath_2 = CirculatingBath(BATH_2_IP)
-    print('attempting bath 3')
-    bath_3 = CirculatingBath(BATH_3_IP)
 
-    return (bath_2, bath_3)
+    return (bath_2)
 
     # termination = '\r'
     # baths = []
