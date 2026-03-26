@@ -116,6 +116,7 @@ class CirculatingBath(object):
         """Get the setpoint temperature."""
         self._send('RS')
         response = self._receive()
+        print('response received')
         return float(response) if response else None
 
     def get_temperature_units(self):
