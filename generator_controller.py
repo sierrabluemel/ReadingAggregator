@@ -25,14 +25,14 @@ if len(baths) == 0:
 for bath in baths:
     print('starting bath')
     print(bath.get_setpoint())
-#     for command in current_commands:
-#         if command['asset_tag'] == bath.asset_tag:
-#             bath.execute_command(command)
+    for command in current_commands:
+        if command['asset_tag'] == bath.asset_tag:
+            bath.execute_command(command)
 
-#     print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.status} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
+    print(f'Bath: {bath.asset_tag} | Instrument: {bath.pyvisa_instrument} | Status: {bath.status} | Expected status: {bath.expected_status} | Bath timeout: {bath.timeout}')
 
-#     if bath.asset_tag == 'S000102':
-#         bath.query('SO1')
+    if bath.asset_tag == 'S000102':
+        bath.query('SO1')
 
 
-# print(baths)
+print(baths)
