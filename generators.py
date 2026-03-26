@@ -1,5 +1,4 @@
 from datetime import datetime
-from polyscience import CirculatingBath
 import pyvisa
 
 rm = pyvisa.ResourceManager()
@@ -157,55 +156,48 @@ class Bath(Generator):
             #     self.
 
 # Check each instrument connected and find any baths
-def get_baths() -> list[CirculatingBath]:
+def get_baths() -> list[Bath]:
+    termination = '\r'
+    baths = []
+    resources = rm.list_resources()
+    for resource in resources:
+        if resource.count('USB') == 0:
+            continue
 
-    BATH_2_IP = '172.016.002.115'
-    print('attempting bath 2')
-    bath_2 = CirculatingBath(BATH_2_IP)
+        print(f'Trying resource at {resource}')
+        try:
+            with rm.open_resource(resource) as inst:
+                inst.timeout = 500
+                inst.read_termination = termination
+                inst.write_termination = termination
+                inst.query_delay = 0.1
 
-    return (bath_2)
+                start = datetime.now()
+                inst.write('RH')
+                high_limit = inst.read()
+                print(f'Section took {datetime.now() - start}')
 
-    # termination = '\r'
-    # baths = []
-    # resources = rm.list_resources()
-    # for resource in resources:
-    #     if resource.count('USB') == 0:
-    #         continue
+                print(f'Bath with high limit of {high_limit} found')
+                asset_tag = ''
 
-    #     print(f'Trying resource at {resource}')
-    #     try:
-    #         with rm.open_resource(resource) as inst:
-    #             inst.timeout = 500
-    #             inst.read_termination = termination
-    #             inst.write_termination = termination
-    #             inst.query_delay = 0.1
+                if high_limit == '191':
+                    asset_tag = 'S000101'
 
-    #             start = datetime.now()
-    #             inst.write('RH')
-    #             high_limit = inst.read()
-    #             print(f'Section took {datetime.now() - start}')
+                elif high_limit == '192':
+                    asset_tag = 'S000102'
 
-    #             print(f'Bath with high limit of {high_limit} found')
-    #             asset_tag = ''
+                elif high_limit == '193':
+                    asset_tag = 'S000103'
 
-    #             if high_limit == '191':
-    #                 asset_tag = 'S000101'
-
-    #             elif high_limit == '192':
-    #                 asset_tag = 'S000102'
-
-    #             elif high_limit == '193':
-    #                 asset_tag = 'S000103'
-
-    #             else:
-    #                 continue
+                else:
+                    continue
                 
-    #             print('creating bath')
-    #             bath = Bath(asset_tag, resource)
-    #             baths.append(bath)
+                print('creating bath')
+                bath = Bath(asset_tag, resource)
+                baths.append(bath)
 
-    #     except pyvisa.errors.VisaIOError:
-    #         print(f'Skipping resource at {resource}')
-    #         continue
+        except pyvisa.errors.VisaIOError:
+            print(f'Skipping resource at {resource}')
+            continue
 
     return baths
