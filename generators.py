@@ -161,7 +161,9 @@ def get_baths() -> list[CirculatingBath]:
 
     BATH_2_IP = '10.137.202.222'
     BATH_3_IP = '10.137.202.223'
+    print('attempting bath 2')
     bath_2 = CirculatingBath(BATH_2_IP)
+    print('attempting bath 3')
     bath_3 = CirculatingBath(BATH_3_IP)
 
     return (bath_2, bath_3)
