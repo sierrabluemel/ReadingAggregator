@@ -154,6 +154,7 @@ class Bath(Generator):
         match command['command_type']:
             case 'set_status':
                 self.expected_status = int(command['value'])
+                self.set_correct_status()
             # case 'adjust_set_point':
             #     self.
 
