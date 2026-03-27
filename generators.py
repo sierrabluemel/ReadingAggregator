@@ -94,6 +94,7 @@ class Generator():
             inst.read_termination = self.termination
             print(f'Sending query {queryString} to {self.asset_tag}')
             query = inst.query(queryString)
+            print(f'got response of {query}')
             # if queryString.startswith('R'):
             # while True:
             #     try:
