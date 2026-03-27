@@ -14,7 +14,6 @@ class Generator():
         self.termination = termination
         self.timeout = timeout
         self.status_command = status_command
-        self.set_correct_status()
 
     @property
     def status(self):
@@ -202,6 +201,7 @@ def get_baths() -> list[Bath]:
                 
                 print('creating bath')
                 bath = Bath(asset_tag, resource)
+                bath.set_correct_status()
                 print('bath created')
                 baths.append(bath)
 
