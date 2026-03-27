@@ -91,7 +91,7 @@ class Generator():
             inst.timeout = self.timeout
             inst.write_termination = self.termination
             inst.read_termination = self.termination
-            print(f'trying query {queryString}')
+            print(f'Sending query {queryString} to {self.asset_tag}')
             query = inst.query(queryString)
             # if queryString.startswith('R'):
             # while True:
