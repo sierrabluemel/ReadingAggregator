@@ -116,6 +116,7 @@ class Generator():
             self.query('SO1')
 
     def set_correct_status(self) -> None:
+        print('correction called')
         self.status = self.get_status()
         if self.status != self.expected_status:
             self.toggle()
