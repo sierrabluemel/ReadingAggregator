@@ -184,29 +184,30 @@ def get_baths() -> list[Bath]:
                 high_limit = inst.read()
                 print(f'Section took {datetime.now() - start}')
 
-                print(f'Bath with high limit of {high_limit} found')
-                asset_tag = ''
-
-                if high_limit == '191':
-                    asset_tag = 'S000101'
-
-                elif high_limit == '192':
-                    asset_tag = 'S000102'
-
-                elif high_limit == '193':
-                    asset_tag = 'S000103'
-
-                else:
-                    continue
-                
-                print('creating bath')
-                bath = Bath(asset_tag, resource)
-                bath.set_correct_status()
-                print('bath created')
-                baths.append(bath)
 
         except pyvisa.errors.VisaIOError:
             print(f'Skipping resource at {resource}')
             continue
+
+        print(f'Bath with high limit of {high_limit} found')
+        asset_tag = ''
+
+        if high_limit == '191':
+            asset_tag = 'S000101'
+
+        elif high_limit == '192':
+            asset_tag = 'S000102'
+
+        elif high_limit == '193':
+            asset_tag = 'S000103'
+
+        else:
+            continue
+        
+        print('creating bath')
+        bath = Bath(asset_tag, resource)
+        bath.set_correct_status()
+        print('bath created')
+        baths.append(bath)
 
     return baths
