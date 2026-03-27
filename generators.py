@@ -91,14 +91,16 @@ class Generator():
             inst.timeout = self.timeout
             inst.write_termination = self.termination
             inst.read_termination = self.termination
+            print(f'trying query {queryString}')
+            query = inst.query(queryString)
             # if queryString.startswith('R'):
-            while True:
-                try:
-                    print('sending query')
-                    query = inst.query(queryString)
-                    break
-                except pyvisa.errors.VisaIOError:
-                    continue
+            # while True:
+            #     try:
+            #         print('sending query')
+            #         query = inst.query(queryString)
+            #         break
+            #     except pyvisa.errors.VisaIOError:
+            #         continue
             # else:
             #     query = inst.write(queryString)
             #     try:
