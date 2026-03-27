@@ -14,7 +14,6 @@ class Generator():
         self.termination = termination
         self.timeout = timeout
         self.status_command = status_command
-        self.set_correct_status()
 
     @property
     def status(self):
