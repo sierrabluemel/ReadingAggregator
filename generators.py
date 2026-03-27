@@ -88,7 +88,7 @@ class Generator():
     
     def query(self, queryString: str) -> str:
         with rm.open_resource(self.pyvisa_instrument) as inst:
-            inst.read()
+            # inst.read()
             inst.timeout = self.timeout
             inst.write_termination = self.termination
             inst.read_termination = self.termination
