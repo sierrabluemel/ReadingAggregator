@@ -176,10 +176,9 @@ def get_baths() -> list[Bath]:
         print(f'Trying resource at {resource}')
         try:
             with rm.open_resource(resource) as inst:
-                inst.timeout = 500
+                inst.timeout = 1000
                 inst.read_termination = termination
                 inst.write_termination = termination
-                inst.query_delay = 0.1
 
                 start = datetime.now()
                 inst.write('RH')
@@ -203,6 +202,7 @@ def get_baths() -> list[Bath]:
                 
                 print('creating bath')
                 bath = Bath(asset_tag, resource)
+                print('bath created')
                 baths.append(bath)
 
         except pyvisa.errors.VisaIOError:
