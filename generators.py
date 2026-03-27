@@ -110,6 +110,7 @@ class Generator():
             return query
     
     def toggle(self) -> None:
+        print(f'toggle called with status of {self.status}')
         if self.status == 1:
             self.query('SO0')
         elif self.status == 0:
