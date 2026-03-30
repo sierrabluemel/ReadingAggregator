@@ -38,10 +38,14 @@ def main() -> None:
         if not in_operation_time():
             if not shut_down:
                 manager.shut_down()
+                shut_down = True
 
             print(f'{datetime.now()} | Waiting for startup')
-            sleep(60)
+            sleep(120)
             continue
+
+        else:
+            shut_down = False
 
         if last_reading_time:
             print(f'Last reading cycle time: {now - last_reading_time}')
