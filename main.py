@@ -16,6 +16,7 @@ def in_operation_time(start_time = time(8), end_time = time(17, 10)):
 
 def main() -> None:
     db = DatabaseController()
+    shut_down = False
 
     equipment = db.get_equipment()
     debug_print('Starting InstrumentManager')
@@ -31,6 +32,11 @@ def main() -> None:
         now = datetime.now()
         if now < next_reading_time:
             continue
+
+        if not in_operation_time():
+            if not shut_down:
+                print(equipment)
+
         if last_reading_time:
             print(f'Last reading cycle time: {now - last_reading_time}')
 

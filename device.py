@@ -91,3 +91,13 @@ class Device():
                     )
 
         return parsed_readings
+    
+
+    def shut_down(self) -> None:
+        if self.type == 'super_daq':
+            with self.resource_manager.open_resource(self.pyvisa_instrument) as inst:
+                self.setup_instrument(inst)
+
+                inst.write('ABOR')
+        else:
+            print('This device does not have a shutdown sequence')
