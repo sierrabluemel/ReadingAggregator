@@ -165,6 +165,9 @@ def get_baths() -> list[Bath]:
                 inst.write_termination = termination
 
                 start = datetime.now()
+                inst.write('SO1')
+                bath_status = inst.read()
+                print(f'bath status: {bath_status}')
                 inst.write('RH')
                 high_limit = inst.read()
                 print(f'Section took {datetime.now() - start}')
