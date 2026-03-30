@@ -23,7 +23,8 @@ if len(baths) == 0:
     print('No baths found')
 
 for bath in baths:
-    print(bath.asset_tag)
+    query = bath.query('SJ1')
+    print(query)
     for command in current_commands:
         if command['asset_tag'] == bath.asset_tag:
             bath.execute_command(command)
