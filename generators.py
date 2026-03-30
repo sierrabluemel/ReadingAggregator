@@ -145,8 +145,8 @@ class Bath(Generator):
             case 'set_status':
                 self.expected_status = int(command['value'])
                 self.set_correct_status()
-            # case 'adjust_set_point':
-            #     self.
+            case 'adjust_set_point':
+                self.query(f'SS{command['value']}')
 
 # Check each instrument connected and find any baths
 def get_baths() -> list[Bath]:
