@@ -41,6 +41,7 @@ def main() -> None:
                 manager.shut_down()
                 print('shutting down superDaq')
 
+            print(f'{datetime.now()} | Waiting for startup')
             sleep(60)
             continue
 
