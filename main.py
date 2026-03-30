@@ -33,6 +33,8 @@ def main() -> None:
         if now < next_reading_time:
             continue
 
+        print(f'in operation time? {in_operation_time()}')
+
         if not in_operation_time():
             if not shut_down:
                 print(equipment)
