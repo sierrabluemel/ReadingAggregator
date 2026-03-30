@@ -88,27 +88,12 @@ class Generator():
     
     def query(self, queryString: str) -> str:
         with rm.open_resource(self.pyvisa_instrument) as inst:
-            # inst.read()
             inst.timeout = self.timeout
             inst.write_termination = self.termination
             inst.read_termination = self.termination
             print(f'Sending query {queryString} to {self.asset_tag}')
             query = inst.query(queryString)
             print(f'got response of {query}')
-            # if queryString.startswith('R'):
-            # while True:
-            #     try:
-            #         print('sending query')
-            #         query = inst.query(queryString)
-            #         break
-            #     except pyvisa.errors.VisaIOError:
-            #         continue
-            # else:
-            #     query = inst.write(queryString)
-            #     try:
-            #         inst.read()
-            #     except pyvisa.errors.VisaIOError:
-            #         pass
             return query
     
     def toggle(self) -> None:
