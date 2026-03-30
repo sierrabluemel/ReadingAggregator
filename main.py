@@ -11,7 +11,7 @@ def debug_print(print_string: str) -> None:
     if debug:
         print(f'{datetime.now()} | {print_string}')
 
-def in_operation_time(start_time = time(8), end_time = time(11, 10)):
+def in_operation_time(start_time = time(14, 47), end_time = time(14, 52)):
     now = datetime.now().time()
     return now > start_time and now < end_time
 
@@ -34,12 +34,10 @@ def main() -> None:
         if now < next_reading_time:
             continue
 
-        print(f'in operation time? {in_operation_time()}')
 
         if not in_operation_time():
             if not shut_down:
                 manager.shut_down()
-                print('shutting down superDaq')
 
             print(f'{datetime.now()} | Waiting for startup')
             sleep(60)
