@@ -165,7 +165,7 @@ def get_baths() -> list[Bath]:
                 inst.write_termination = termination
 
                 start = datetime.now()
-                inst.write('SO1')
+                inst.write('RO')
                 bath_status = inst.read()
                 print(f'bath status: {bath_status}')
                 inst.write('RH')
