@@ -139,3 +139,6 @@ class InstrumentManager:
             stable = False
 
         return stable
+    
+    def shut_down(self) -> None:
+        self.devices['super_daq'].shut_down()

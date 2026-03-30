@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, time
+from time import sleep
 from instrument_manager import InstrumentManager
 from database_controller import DatabaseController
 import numpy as np
@@ -37,7 +38,11 @@ def main() -> None:
 
         if not in_operation_time():
             if not shut_down:
-                print(equipment)
+                manager.shut_down()
+                print('shutting down superDaq')
+
+            sleep(60)
+            continue
 
         if last_reading_time:
             print(f'Last reading cycle time: {now - last_reading_time}')
