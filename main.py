@@ -11,7 +11,7 @@ def debug_print(print_string: str) -> None:
     if debug:
         print(f'{datetime.now()} | {print_string}')
 
-def in_operation_time(start_time = time(14, 47), end_time = time(14, 52)):
+def in_operation_time(start_time = time(8), end_time = time(15, 23)):
     now = datetime.now().time()
     return now > start_time and now < end_time
 
@@ -37,6 +37,7 @@ def main() -> None:
 
         if not in_operation_time():
             if not shut_down:
+                print('Shutting down')
                 manager.shut_down()
                 shut_down = True
 
