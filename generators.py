@@ -185,6 +185,8 @@ def get_baths() -> list[Bath]:
                 bytesize=serial.EIGHTBITS,
                 timeout=1
             )
+            import serial.tools.list_ports
+            print(f'open ports: {serial.tools.list_ports.comports()}')
             full_command = f"\x02RH\r"
             ser.write(full_command.encode('ascii'))
             time.sleep(1) # Short wait for response
