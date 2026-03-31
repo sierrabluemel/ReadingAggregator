@@ -90,13 +90,11 @@ class Generator():
             bytesize=serial.EIGHTBITS,
             timeout=1
         )
-        first_response = ser.readline().decode('ascii')
-        print(f'First response: {first_response}')
 
         print(f'Sending query {queryString} to {self.asset_tag}')
         full_command = f'RH\r'
         ser.write(full_command.encode('ascii'))
-        time.sleep(0.1)
+        time.sleep(1)
         response = ser.readline().decode('ascii').strip()
         print(f'Got response of {response}')
         ser.close()
