@@ -178,7 +178,7 @@ def get_baths() -> list[Bath]:
             import serial
             import time
             ser = serial.Serial(
-                port=resource,
+                port=resource.replace('ASRL', '').replace('::INSTR', ''),
                 baudrate=9600,
                 parity=serial.PARITY_NONE,
                 stopbits=serial.STOPBITS_ONE,
