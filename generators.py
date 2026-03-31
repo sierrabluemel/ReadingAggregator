@@ -187,7 +187,7 @@ def get_baths() -> list[Bath]:
             )
             full_command = f"\x02RH\r"
             ser.write(full_command.encode('ascii'))
-            time.sleep(0.1) # Short wait for response
+            time.sleep(1) # Short wait for response
             print('serial response: ', ser.readline().decode('ascii').strip())
             print(f'Skipping resource at {resource}')
             continue
