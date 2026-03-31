@@ -90,6 +90,7 @@ class Generator():
             bytesize=serial.EIGHTBITS,
             timeout=1
         )
+        ser.readline()
 
         print(f'Sending query {queryString} to {self.asset_tag}')
         full_command = f'RH\r'
@@ -193,12 +194,11 @@ def get_baths() -> list[Bath]:
             asset_tag = 'S000103'
 
         else:
+            print(f'Unknown high limit of {high_limit}')
             continue
         
-        print('creating bath')
         bath = Bath(asset_tag, port)
         bath.set_correct_status()
-        print('bath created')
         baths.append(bath)
 
     return baths
