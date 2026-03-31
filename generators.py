@@ -170,7 +170,6 @@ def get_baths() -> list[Bath]:
         start = datetime.now()
         full_command = f'RH\r'
         ser.write(full_command.encode('ascii'))
-        time.sleep(0.1)
         high_limit = ser.readline().decode('ascii').strip()
         ser.close()
         print(f'Command query took {datetime.now() - start}')
