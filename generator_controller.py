@@ -32,7 +32,7 @@ for device in devices:
     )
     full_command = f"RH\r"
     ser.write(full_command.encode('ascii'))
-    time.sleep(1) # Short wait for response
+    time.sleep(0.1) # Short wait for response
     response = ser.readline().decode('ascii').strip()
     if response:
         print('serial response: ', response)
