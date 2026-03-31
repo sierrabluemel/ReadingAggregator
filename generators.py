@@ -174,6 +174,21 @@ def get_baths() -> list[Bath]:
 
 
         except pyvisa.errors.VisaIOError:
+            print(f'Trying serial')
+            import serial
+            import time
+            ser = serial.Serial(
+                port=resource,
+                baudrate=9600,
+                parity=serial.PARITY_NONE,
+                stopbits=serial.STOPBITS_ONE,
+                bytesize=serial.EIGHTBITS,
+                timeout=1
+            )
+            full_command = f"\x02RH\r"
+            ser.write(full_command.encode('ascii'))
+            time.sleep(0.1) # Short wait for response
+            print('serial response: ', ser.readline().decode('ascii').strip())
             print(f'Skipping resource at {resource}')
             continue
 
