@@ -12,7 +12,7 @@ def debug_print(print_string: str) -> None:
     if debug:
         print(f'{datetime.now()} | {print_string}')
 
-def in_operation_time(start_time = time(8), end_time = time(17, 15)):
+def in_operation_time(start_time = time(8), end_time = time(16, 45)):
     now = datetime.now().time()
     return now > start_time and now < end_time
 
