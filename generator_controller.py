@@ -30,7 +30,7 @@ for device in devices:
         bytesize=serial.EIGHTBITS,
         timeout=1
     )
-    full_command = f"\x02RH\r"
+    full_command = f"RH\r"
     ser.write(full_command.encode('ascii'))
     time.sleep(1) # Short wait for response
     print('serial response: ', ser.readline().decode('ascii').strip())
