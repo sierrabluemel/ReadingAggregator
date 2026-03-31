@@ -1,4 +1,5 @@
 from datetime import datetime
+import sys
 from generators import get_baths
 from database_controller import DatabaseController
 import pyvisa
@@ -11,6 +12,28 @@ def check_time_range(start_time: datetime, end_time: datetime, now: datetime=dat
             return True
     return False
 
+
+import serial
+import time
+import serial.tools.list_ports
+devices = [port.device for port in serial.tools.list_ports.comports()]
+
+for device in devices:
+    print(f'Trying serial at {device}')
+    ser = serial.Serial(
+        port=device,
+        baudrate=9600,
+        parity=serial.PARITY_NONE,
+        stopbits=serial.STOPBITS_ONE,
+        bytesize=serial.EIGHTBITS,
+        timeout=1
+    )
+    full_command = f"\x02RH\r"
+    ser.write(full_command.encode('ascii'))
+    time.sleep(1) # Short wait for response
+    print('serial response: ', ser.readline().decode('ascii').strip())
+
+sys.exit('Done reading')
 
 db = DatabaseController()
 current_commands = db.get_pending_commands()
