@@ -1,15 +1,14 @@
 from datetime import datetime
-import pyvisa
-
-rm = pyvisa.ResourceManager()
-termination = '\r'
+import serial.tools.list_ports
+import serial
+import time
 
 class Generator():
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
+    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
         self._status = status
         self._expected_status = expected_status
         self._asset_tag = asset_tag
-        self._pyvisa_instrument = pyvisa_instrument
+        self._port = port
         self._identify_command = identify_command
         self.termination = termination
         self.timeout = timeout
@@ -61,19 +60,15 @@ class Generator():
             raise AttributeError('Generator.asset_tag must be a str')
         
     @property
-    def pyvisa_instrument(self):
-        return self._pyvisa_instrument
+    def port(self):
+        return self._port
     
-    @pyvisa_instrument.setter
-    def pyvisa_instrument(self, new_instrument: str):
-        if type(new_instrument) == str:
-            with rm.open_resource(new_instrument) as inst:
-                inst.timeout = self.timeout
-                inst.read_termination = self.termination
-                inst.write_termination = self.termination
-                self._pyvisa_instrument = inst
+    @port.setter
+    def port(self, new_port: str):
+        if type(new_port) == str:
+            self._port = new_port
         else:
-            raise AttributeError('Generator.pyvisa_instrument must be a str')
+            raise AttributeError('Generator.port must be a str')
         
     @property
     def identify_command(self):
@@ -87,14 +82,23 @@ class Generator():
             raise AttributeError('Generator.identify_command must be a str')
     
     def query(self, queryString: str) -> str:
-        with rm.open_resource(self.pyvisa_instrument) as inst:
-            inst.timeout = self.timeout
-            inst.write_termination = self.termination
-            inst.read_termination = self.termination
-            print(f'Sending query {queryString} to {self.asset_tag}')
-            query = inst.query(queryString)
-            print(f'got response of {query}')
-            return query
+        ser = serial.Serial(
+            port=self.port,
+            baudrate=9600,
+            parity=serial.PARITY_NONE,
+            stopbits=serial.STOPBITS_ONE,
+            bytesize=serial.EIGHTBITS,
+            timeout=1
+        )
+
+        print(f'Sending query {queryString} to {self.asset_tag}')
+        full_command = f'RH\r'
+        ser.write(full_command.encode('ascii'))
+        time.sleep(0.1)
+        response = ser.readline().decode('ascii').strip()
+        print(f'Got response of {response}')
+        ser.close()
+        return response
     
     def toggle(self) -> None:
         print(f'toggle called with status of {self.status}')
@@ -111,8 +115,8 @@ class Generator():
             self.toggle()
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, pyvisa_instrument: str, status: int=0, expected_status: int=1, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
-        super().__init__(asset_tag=asset_tag, pyvisa_instrument=pyvisa_instrument, status_command='RO', status=status, expected_status=expected_status, identify_command='RH', termination='\r')
+    def __init__(self, asset_tag: str, port: str, status: int=0, expected_status: int=1, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
+        super().__init__(asset_tag=asset_tag, port=port, status_command='RO', status=status, expected_status=expected_status, identify_command='RH', termination='\r')
         self._reading = reading
         self._reference_reading = reference_reading
         self.start_time = start_time
@@ -150,32 +154,28 @@ class Bath(Generator):
 
 # Check each instrument connected and find any baths
 def get_baths() -> list[Bath]:
-    termination = '\r'
     baths = []
-    resources = rm.list_resources()
-    for resource in resources:
-        if resource.count('USB') == 0:
+    ports = [port.device for port in serial.tools.list_ports.comports()]
+    for port in ports:
+        if port.count('USB') == 0:
             continue
 
-        print(f'Trying resource at {resource}')
-        try:
-            with rm.open_resource(resource) as inst:
-                inst.timeout = 5000
-                inst.read_termination = termination
-                inst.write_termination = termination
-
-                start = datetime.now()
-                inst.write('RO')
-                bath_status = inst.read()
-                print(f'Bath status: {bath_status}')
-                inst.write('RH')
-                high_limit = inst.read()
-                print(f'Section took {datetime.now() - start}')
-
-
-        except pyvisa.errors.VisaIOError:
-            print(f'Skipping resource at {resource}')
-            continue
+        print(f'Trying port {port}')
+        ser = serial.Serial(
+            port=port,
+            baudrate=9600,
+            parity=serial.PARITY_NONE,
+            stopbits=serial.STOPBITS_ONE,
+            bytesize=serial.EIGHTBITS,
+            timeout=1
+        )
+        start = datetime.now()
+        full_command = f'RH\r'
+        ser.write(full_command.encode('ascii'))
+        time.sleep(0.1)
+        high_limit = ser.readline().decode('ascii').strip()
+        ser.close()
+        print(f'Command query took {datetime.now() - start}')
 
         print(f'Bath with high limit of {high_limit} found')
         asset_tag = ''
@@ -193,7 +193,7 @@ def get_baths() -> list[Bath]:
             continue
         
         print('creating bath')
-        bath = Bath(asset_tag, resource)
+        bath = Bath(asset_tag, port)
         bath.set_correct_status()
         print('bath created')
         baths.append(bath)
