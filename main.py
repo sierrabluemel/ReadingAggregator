@@ -58,14 +58,14 @@ def main() -> None:
         if last_reading_time:
             print(f'Last reading cycle time: {now - last_reading_time}')
 
-        current_commands = db.get_pending_commands()
-        debug_print(f'Current commands: {current_commands}')
+        # current_commands = db.get_pending_commands()
+        # debug_print(f'Current commands: {current_commands}')
 
-        if current_commands:
-            for bath in baths:
-                for command in current_commands:
-                    if command['asset_tag'] == bath.asset_tag:
-                        bath.execute_command(command)
+        # if current_commands:
+        #     for bath in baths:
+        #         for command in current_commands:
+        #             if command['asset_tag'] == bath.asset_tag:
+        #                 bath.execute_command(command)
 
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')
