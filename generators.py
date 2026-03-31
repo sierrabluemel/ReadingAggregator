@@ -186,7 +186,7 @@ def get_baths() -> list[Bath]:
                 timeout=1
             )
             import serial.tools.list_ports
-            print(f'open ports: {[port.device for port in serial.tools.list_ports.comports()]}')
+            print(f'open ports: {[f"* **{port.device}** - {port.description} [{port.hwid}]" for port in serial.tools.list_ports.comports()]}')
             full_command = f"\x02RH\r"
             ser.write(full_command.encode('ascii'))
             time.sleep(1) # Short wait for response
