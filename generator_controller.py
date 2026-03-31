@@ -19,6 +19,8 @@ import serial.tools.list_ports
 devices = [port.device for port in serial.tools.list_ports.comports()]
 
 for device in devices:
+    if device.count('USB') == 0:
+        continue
     print(f'Trying serial at {device}')
     ser = serial.Serial(
         port=device,
