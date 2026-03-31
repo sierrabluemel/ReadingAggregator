@@ -1,7 +1,6 @@
 from datetime import datetime
 import serial.tools.list_ports
 import serial
-import time
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
@@ -94,7 +93,6 @@ class Generator():
         print(f'Sending query {queryString} to {self.asset_tag}')
         full_command = f'{queryString}\r'
         ser.write(full_command.encode('ascii'))
-        time.sleep(0.1)
         response = ser.readline().decode('ascii').strip()
         print(f'Got response of {response}')
         ser.close()
