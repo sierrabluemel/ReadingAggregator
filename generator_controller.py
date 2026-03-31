@@ -36,6 +36,7 @@ for device in devices:
     response = ser.readline().decode('ascii').strip()
     if response:
         print('serial response: ', response)
+    ser.close()
 
 sys.exit('Done reading')
 
