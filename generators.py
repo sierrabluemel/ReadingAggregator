@@ -92,7 +92,7 @@ class Generator():
         )
 
         print(f'Sending query {queryString} to {self.asset_tag}')
-        full_command = f'RH\r'
+        full_command = f'{queryString}\r'
         ser.write(full_command.encode('ascii'))
         time.sleep(1)
         response = ser.readline().decode('ascii').strip()
