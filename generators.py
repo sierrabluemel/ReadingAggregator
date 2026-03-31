@@ -177,6 +177,9 @@ def get_baths() -> list[Bath]:
         ser.close()
         print(f'Command query took {datetime.now() - start}')
 
+        if not high_limit:
+            continue
+
         print(f'Bath with high limit of {high_limit} found')
         asset_tag = ''
 
