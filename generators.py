@@ -172,7 +172,7 @@ def get_baths() -> list[Bath]:
         sleep(0.1)
         high_limit = ser.readline().decode('ascii').strip()
         ser.close()
-        print(f'Command query took {datetime.now() - start}')
+        print(f'Query took {datetime.now() - start}')
 
         if not high_limit:
             print('no high limit: ', high_limit)
@@ -199,6 +199,3 @@ def get_baths() -> list[Bath]:
         baths.append(bath)
 
     return baths
-
-
-get_baths()
