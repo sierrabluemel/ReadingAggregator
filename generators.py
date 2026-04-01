@@ -1,5 +1,5 @@
 from datetime import datetime
-from sensorcalibrations.ReadingAggregator.polysci_bath import Controller, PropertyName
+from polysci_bath import Controller, PropertyName
 import serial.tools.list_ports
 import serial
 
