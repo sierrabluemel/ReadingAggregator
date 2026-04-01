@@ -329,6 +329,6 @@ class Controller:
         raise ValueError(f"Unexpected response: {text}")
 
 
-result, ctrl = Controller.connect('/dev/ttyUSB1')
+_, ctrl = Controller.connect('/dev/ttyUSB1')
 
 print(ctrl.get(PropertyName.INTERNAL_TEMPERATURE).value)
