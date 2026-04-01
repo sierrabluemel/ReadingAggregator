@@ -173,7 +173,6 @@ def get_baths() -> list[Bath]:
         print(f'Query took {datetime.now() - start}')
 
         if not high_limit:
-            print('no high limit: ', high_limit)
             continue
 
         print(f'Bath with high limit of {high_limit} found')
@@ -197,6 +196,3 @@ def get_baths() -> list[Bath]:
         baths.append(bath)
 
     return baths
-
-
-get_baths()
