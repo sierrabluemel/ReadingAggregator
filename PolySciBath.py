@@ -331,4 +331,4 @@ class Controller:
 
 result, ctrl = Controller.connect('/dev/ttyUSB1')
 
-print(ctrl.get(PropertyName.INTERNAL_TEMPERATURE))
+print(ctrl.get(PropertyName.INTERNAL_TEMPERATURE)['value'])
