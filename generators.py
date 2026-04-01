@@ -1,4 +1,5 @@
 from datetime import datetime
+from sensorcalibrations.ReadingAggregator.polysci_bath import Controller, PropertyName
 import serial.tools.list_ports
 import serial
 
@@ -157,6 +158,10 @@ def get_baths() -> list[Bath]:
             continue
 
         print(f'Trying port {port}')
+
+        _, ctrl = Controller.connect(port)
+
+        print(ctrl.get(PropertyName.HIGH_ALARM_SETTING).value)
         ser = serial.Serial(
             port=port,
             baudrate=9600,
