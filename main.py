@@ -12,13 +12,14 @@ def debug_print(print_string: str) -> None:
     if debug:
         print(f'{datetime.now()} | {print_string}')
 
-def in_operation_time(start_time = time(8), end_time = time(16, 45)):
+def in_operation_time(start_time = time(7, 50), end_time = time(17, 15)):
     now = datetime.now().time()
     return now > start_time and now < end_time
 
 def main() -> None:
     db = DatabaseController()
     shut_down = False
+    start_up = True
 
     equipment = db.get_equipment()
     debug_print('Starting InstrumentManager')
@@ -52,8 +53,10 @@ def main() -> None:
             sleep(600)
             continue
 
-        else:
+        elif start_up:
+            manager.devices['super_daq'].setup_device()
             shut_down = False
+            start_up = False
 
         if last_reading_time:
             print(f'Last reading cycle time: {now - last_reading_time}')
