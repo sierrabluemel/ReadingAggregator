@@ -196,3 +196,6 @@ def get_baths() -> list[Bath]:
         baths.append(bath)
 
     return baths
+
+
+get_baths()
