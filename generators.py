@@ -158,10 +158,9 @@ def get_baths() -> list[Bath]:
             continue
 
         print(f'Trying port {port}')
-
         _, ctrl = Controller.connect(port)
-
         high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
+        ctrl.disconnect()
 
         if not high_limit:
             continue
@@ -187,5 +186,3 @@ def get_baths() -> list[Bath]:
         baths.append(bath)
 
     return baths
-
-get_baths()
