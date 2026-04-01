@@ -180,7 +180,7 @@ class Controller:
         self._lock = threading.Lock()
 
     @classmethod
-    def connect(cls, address: str, timeout: float, password: str) -> Tuple[Result, Optional["Controller"]]:
+    def connect(cls, address: str, timeout: float=2.0, password: str='000') -> Tuple[Result, Optional["Controller"]]:
         logger.info("Connecting to controller at %s (timeout=%s)", address, timeout)
 
         if not address:
