@@ -161,21 +161,7 @@ def get_baths() -> list[Bath]:
 
         _, ctrl = Controller.connect(port)
 
-        print(ctrl.get(PropertyName.HIGH_ALARM_SETTING).value)
-        ser = serial.Serial(
-            port=port,
-            baudrate=9600,
-            parity=serial.PARITY_NONE,
-            stopbits=serial.STOPBITS_ONE,
-            bytesize=serial.EIGHTBITS,
-            timeout=1
-        )
-        start = datetime.now()
-        full_command = f'RH\r'
-        ser.write(full_command.encode('ascii'))
-        high_limit = ser.readline().decode('ascii').strip()
-        ser.close()
-        print(f'Query took {datetime.now() - start}')
+        high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
 
         if not high_limit:
             continue
