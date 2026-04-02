@@ -7,8 +7,8 @@ logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s %(name)s %(levelname)s %(message)s"
 )
-def execute_command(command: dict, dev_address: str):
-    result, ctrl = Controller.connect(dev_address)
+def execute_command(command: dict, dev_address: str, password: str = ''):
+    result, ctrl = Controller.connect(dev_address, password=password)
 
     if not result.success or ctrl is None:
         print(f'Connection to {dev_address} failed:')
@@ -32,4 +32,4 @@ baths = get_baths()
 for command in commands:
     for bath in baths:
         if bath.asset_tag == command['asset_tag']:
-            execute_command(command, bath.port)
+            execute_command(command, bath.port, bath._password)
