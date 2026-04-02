@@ -175,7 +175,7 @@ class Controller:
     def __init__(self, transport: _BaseTransport, timeout: float=2.0, password: str='', rs485: bool=False):
         self._transport = transport
         self._timeout = timeout
-        self._password = password
+        self._password = password or None
         self._rs485 = rs485
         self._lock = threading.Lock()
 
@@ -187,8 +187,6 @@ class Controller:
             return Result(False, ErrorType.INVOCATION, "Missing address"), None
         if timeout <= 0:
             return Result(False, ErrorType.INVOCATION, "Timeout must be > 0"), None
-        if not (isinstance(password, str) and len(password) == 3 and password.isdigit()):
-            return Result(False, ErrorType.INVOCATION, "Password must be 3-digit string"), None
 
         try:
             if address.startswith("udp://"):
