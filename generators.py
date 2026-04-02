@@ -3,6 +3,11 @@ from polysci_bath import Controller, PropertyName
 import serial.tools.list_ports
 import serial
 
+# Known ethernet baths - add any new ones here
+ETHERNET_ADDRESSES = [
+    "10.137.202.223",
+]
+
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
         self._status = status
@@ -21,16 +26,13 @@ class Generator():
     @status.setter
     def status(self, new_status: int):
         new_status = int(new_status)
-
         if new_status < 0 or new_status > 1:
             raise Exception(f'Status can only be 1 or 0, not {new_status}')
         else:
             self._status = new_status
 
     def get_status(self) -> int:
-        response = self.query(self.status_command)
-
-        return response
+        return self.query(self.status_command)
     
     @property
     def expected_status(self):
@@ -44,9 +46,7 @@ class Generator():
             raise Exception(f'Status can only be 1 or 0, not {new_expected_status}')
         else:
             self._expected_status = new_expected_status
-        
         self.set_correct_status()
-
 
     @property
     def asset_tag(self):
@@ -90,7 +90,6 @@ class Generator():
             bytesize=serial.EIGHTBITS,
             timeout=1
         )
-
         print(f'Sending query {queryString} to {self.asset_tag}')
         full_command = f'{queryString}\r'
         ser.write(full_command.encode('ascii'))
@@ -111,9 +110,14 @@ class Generator():
         if self.status != self.expected_status:
             self.toggle()
 
+
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, status: int=0, expected_status: int=1, reading: float=0.0, reference_reading: float=0.0, start_time: datetime=None, end_time: datetime=None):
-        super().__init__(asset_tag=asset_tag, port=port, status_command='RO', status=status, expected_status=expected_status, identify_command='RH', termination='\r')
+    def __init__(self, asset_tag: str, port: str, status: int=0, expected_status: int=1,
+                 reading: float=0.0, reference_reading: float=0.0,
+                 start_time: datetime=None, end_time: datetime=None):
+        super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
+                        status=status, expected_status=expected_status,
+                        identify_command='RH', termination='\r')
         self._reading = reading
         self._reference_reading = reference_reading
         self.start_time = start_time
@@ -141,53 +145,107 @@ class Bath(Generator):
         else:
             raise AttributeError('Bath.reading must be a float')
 
+    def query(self, queryString: str) -> str:
+        """Override Generator.query to use Controller for both USB and ethernet."""
+        result, ctrl = Controller.connect(self.port)
+        if not result.success or ctrl is None:
+            print(f'Connection to {self.port} failed: {result.error_message}')
+            return ''
+        
+        # Map raw command strings to PropertyName and action
+        COMMAND_MAP = {
+            'RO': (PropertyName.OPERATING_STATUS, 'get'),
+            'RH': (PropertyName.HIGH_ALARM_SETTING, 'get'),
+            'RL': (PropertyName.LOW_ALARM_SETTING, 'get'),
+            'RT': (PropertyName.INTERNAL_TEMPERATURE, 'get'),
+            'RR': (PropertyName.EXTERNAL_TEMPERATURE, 'get'),
+            'RS': (PropertyName.SET_POINT_TEMPERATURE, 'get'),
+        }
+
+        # Handle set commands (e.g. 'SO1', 'SO0', 'SS-25.0')
+        for prefix, prop in [('SO', PropertyName.OPERATING_STATUS),
+                              ('SS', PropertyName.SET_POINT_TEMPERATURE),
+                              ('SH', PropertyName.HIGH_ALARM_SETTING),
+                              ('SL', PropertyName.LOW_ALARM_SETTING)]:
+            if queryString.startswith(prefix):
+                value = queryString[len(prefix):]
+                print(f'Sending query {queryString} to {self.asset_tag}')
+                res = ctrl.set(prop, value)
+                ctrl.disconnect()
+                response = res.value if res.success else ''
+                print(f'Got response of {response}')
+                return response
+
+        # Handle get commands
+        if queryString in COMMAND_MAP:
+            prop, _ = COMMAND_MAP[queryString]
+            print(f'Sending query {queryString} to {self.asset_tag}')
+            res = ctrl.get(prop)
+            ctrl.disconnect()
+            response = res.value if res.success else ''
+            print(f'Got response of {response}')
+            return response
+
+        ctrl.disconnect()
+        print(f'Unknown command: {queryString}')
+        return ''
+
     def execute_command(self, command: dict) -> None:
         match command['command_type']:
             case 'set_status':
                 self.expected_status = int(command['value'])
                 self.set_correct_status()
             case 'adjust_set_point':
-                self.query(f'SS{command['value']}')
+                self.query(f"SS{command['value']}")
 
-# Check each instrument connected and find any baths
+
+def _try_address(address: str) -> Bath | None:
+    """Try connecting to an address and return a Bath if it's a known bath, else None."""
+    print(f'Trying address {address}')
+    result, ctrl = Controller.connect(address)
+    if not result.success or ctrl is None:
+        return None
+
+    high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
+    ctrl.disconnect()
+
+    if not high_limit:
+        return None
+
+    print(f'Bath with high limit of {high_limit} found')
+
+    asset_tag_map = {
+        '191': 'S000101',
+        '192': 'S000102',
+        '193': 'S000103',
+    }
+
+    asset_tag = asset_tag_map.get(high_limit)
+    if not asset_tag:
+        print(f'Unknown high limit of {high_limit}')
+        return None
+
+    bath = Bath(asset_tag, address)
+    bath.set_correct_status()
+    return bath
+
+
 def get_baths() -> list[Bath]:
     baths = []
+
+    # Scan USB serial ports
     ports = [port.device for port in serial.tools.list_ports.comports()]
     for port in ports:
-        if port.count('USB') == 0:
+        if 'USB' not in port:
             continue
+        bath = _try_address(port)
+        if bath:
+            baths.append(bath)
 
-        print(f'Trying port {port}')
-        _, ctrl = Controller.connect(port)
-        # print('Attempting to turn bath on')
-        # power_status = ctrl.get(PropertyName.OPERATING_STATUS)
-        # print(f'Power status: {power_status}')
-        # operating_status_response = ctrl.set(PropertyName.OPERATING_STATUS, '1')
-        # print(f'Bath operating status command result: {operating_status_response}')
-        high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
-        ctrl.disconnect()
-
-        if not high_limit:
-            continue
-
-        print(f'Bath with high limit of {high_limit} found')
-        asset_tag = ''
-
-        if high_limit == '191':
-            asset_tag = 'S000101'
-
-        elif high_limit == '192':
-            asset_tag = 'S000102'
-
-        elif high_limit == '193':
-            asset_tag = 'S000103'
-
-        else:
-            print(f'Unknown high limit of {high_limit}')
-            continue
-        
-        bath = Bath(asset_tag, port)
-        bath.set_correct_status()
-        baths.append(bath)
+    # Scan known ethernet addresses
+    for address in ETHERNET_ADDRESSES:
+        bath = _try_address(address)
+        if bath:
+            baths.append(bath)
 
     return baths
