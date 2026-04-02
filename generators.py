@@ -107,7 +107,7 @@ class Generator():
             self.query('SO1')
 
     def set_correct_status(self) -> None:
-        self.status = str(self.get_status()).split('\r')[0]
+        self.status = self.get_status()
         if self.status != self.expected_status:
             self.toggle()
 
