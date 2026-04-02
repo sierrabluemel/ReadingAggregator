@@ -27,4 +27,5 @@ baths = get_baths()
 for command in commands:
     for bath in baths:
         if bath.asset_tag == command['asset_tag']:
+            print(bath.asset_tag, command)
             execute_command(command, bath.port)
