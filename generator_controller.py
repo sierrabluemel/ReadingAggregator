@@ -1,0 +1,30 @@
+from polysci_bath import Controller, PropertyName
+from sensorcalibrations.ReadingAggregator.database_controller import DatabaseController
+from sensorcalibrations.ReadingAggregator.generators import get_baths
+
+def execute_command(command: dict, dev_address: str):
+    result, ctrl = Controller.connect(dev_address)
+
+    if not result.success or ctrl is None:
+        print(f'Connection to {dev_address} failed:')
+        print('  Error Type:', result.error_type)
+        print('  Message:', result.error_message)
+        return
+    
+    match command['command_type']:
+        case 'adjust_set_point':
+            ctrl.set(PropertyName.SET_POINT_TEMPERATURE, command['value'])
+        case 'set_power':
+            ctrl.set(PropertyName.OPERATING_STATUS, command['value'])
+        case _:
+            print(f'Command has unknown type of {command['command_type']}')
+
+db = DatabaseController()
+
+commands = db.get_pending_commands()
+baths = get_baths()
+
+for command in commands:
+    for bath in baths:
+        if bath.asset_tag == command['asset_tag']:
+            execute_command(command, bath.port)
