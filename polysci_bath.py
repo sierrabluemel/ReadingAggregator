@@ -196,6 +196,9 @@ class Controller:
                 host, _ = address.split(":")
                 transport = _UDPTransport(host)
                 rs485 = False
+            elif address[0].isdigit():
+                transport = _UDPTransport(address)
+                rs485 = False
             else:
                 rs485 = False
                 if address.startswith("@"):
