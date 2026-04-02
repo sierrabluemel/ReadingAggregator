@@ -298,10 +298,13 @@ class Controller:
             return Result(False, ErrorType.PROTOCOL, f"Parse SET failed: {e}")
 
     def _build_command(self, code: str, value: Optional[str]) -> bytes:
+        pw_string = ''
+        if self._password:
+            pw_string = f'P{self._password}'
         if value is None:
             cmd = code
         else:
-            cmd = f"{code}{value}P{self._password}"
+            cmd = f"{code}{value}{pw_string}"
 
         if self._rs485:
             cmd = f"{self.RS485_PREFIX}{cmd}"
