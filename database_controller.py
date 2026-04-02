@@ -128,3 +128,4 @@ class DatabaseController:
     def remove_command(self, command_id: int|str) -> None:
         cursor = psycopg2.extensions.cursor = self.connection.cursor()
         cursor.execute('DELETE FROM generator_commands WHERE id=%s', (str(command_id)))
+        self.connection.commit()
