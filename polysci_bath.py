@@ -71,7 +71,7 @@ class _SerialTransport(_BaseTransport):
         logger.debug("Opening serial port %s", self._device)
         self._ser = serial.Serial(
             port=self._device,
-            baudrate=57600,
+            baudrate=9600,
             bytesize=serial.EIGHTBITS,
             stopbits=serial.STOPBITS_ONE,
             parity=serial.PARITY_NONE,
@@ -208,6 +208,7 @@ class Controller:
                     transport = _SerialTransport(address)
 
             transport.open()
+            transport._ser.baudrate = 9600
             ctrl = cls(transport, timeout, password, rs485)
             logger.info("Connected successfully")
             return Result(True), ctrl
