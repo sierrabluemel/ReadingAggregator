@@ -1,6 +1,6 @@
 from polysci_bath import Controller, PropertyName
-from sensorcalibrations.ReadingAggregator.database_controller import DatabaseController
-from sensorcalibrations.ReadingAggregator.generators import get_baths
+from database_controller import DatabaseController
+from generators import get_baths
 
 def execute_command(command: dict, dev_address: str):
     result, ctrl = Controller.connect(dev_address)
