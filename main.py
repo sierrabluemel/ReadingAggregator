@@ -30,11 +30,11 @@ def main() -> None:
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
 
-    debug_print('Getting baths')
-    baths = get_baths()
-    debug_print('Finished getting baths')
-    if len(baths) == 0:
-        print('No baths found')
+    # debug_print('Getting baths')
+    # baths = get_baths()
+    # debug_print('Finished getting baths')
+    # if len(baths) == 0:
+    #     print('No baths found')
 
     thresholds = db.get_stability_thresholds()
     while True:
