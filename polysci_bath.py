@@ -172,7 +172,7 @@ class Controller:
         PropertyName.FIRMWARE_VERSION: ("RB", None),
     }
 
-    def __init__(self, transport: _BaseTransport, timeout: float=2.0, password: str='000', rs485: bool=False):
+    def __init__(self, transport: _BaseTransport, timeout: float=2.0, password: str='', rs485: bool=False):
         self._transport = transport
         self._timeout = timeout
         self._password = password
@@ -180,7 +180,7 @@ class Controller:
         self._lock = threading.Lock()
 
     @classmethod
-    def connect(cls, address: str, timeout: float=2.0, password: str='000') -> Tuple[Result, Optional["Controller"]]:
+    def connect(cls, address: str, timeout: float=2.0, password: str='') -> Tuple[Result, Optional["Controller"]]:
         logger.info("Connecting to controller at %s (timeout=%s)", address, timeout)
 
         if not address:
