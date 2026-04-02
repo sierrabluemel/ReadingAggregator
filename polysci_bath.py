@@ -71,7 +71,7 @@ class _SerialTransport(_BaseTransport):
         logger.debug("Opening serial port %s", self._device)
         self._ser = serial.Serial(
             port=self._device,
-            baudrate=9600,
+            baudrate=57600,
             bytesize=serial.EIGHTBITS,
             stopbits=serial.STOPBITS_ONE,
             parity=serial.PARITY_NONE,
