@@ -95,7 +95,6 @@ class _SerialTransport(_BaseTransport):
         with self._lock:
             self._ser.write_timeout = timeout
             self._ser.write(data)
-            self._ser.flush()
 
     def receive(self, timeout: float) -> bytes:
         if not self._ser or not self._ser.is_open:
