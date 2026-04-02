@@ -29,3 +29,4 @@ for command in commands:
     for bath in baths:
         if bath.asset_tag == command['asset_tag']:
             execute_command(command, bath.port, bath._password)
+            db.remove_command(command['id'])
