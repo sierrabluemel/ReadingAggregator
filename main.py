@@ -3,6 +3,7 @@ from generators import get_baths
 from time import sleep
 from instrument_manager import InstrumentManager
 from database_controller import DatabaseController
+from generator_controller import execute_command
 import numpy as np
 
 debug = True
@@ -30,11 +31,7 @@ def main() -> None:
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
 
-    # debug_print('Getting baths')
-    # baths = get_baths()
-    # debug_print('Finished getting baths')
-    # if len(baths) == 0:
-    #     print('No baths found')
+    baths = get_baths()
 
     thresholds = db.get_stability_thresholds()
     while True:
@@ -61,14 +58,16 @@ def main() -> None:
         if last_reading_time:
             print(f'Last reading cycle time: {now - last_reading_time}')
 
-        # current_commands = db.get_pending_commands()
-        # debug_print(f'Current commands: {current_commands}')
+        current_commands = db.get_pending_commands()
+        debug_print(f'Current commands: {current_commands}')
 
-        # if current_commands:
-        #     for bath in baths:
-        #         for command in current_commands:
-        #             if command['asset_tag'] == bath.asset_tag:
-        #                 bath.execute_command(command)
+        if current_commands:
+            for bath in baths:
+                for command in current_commands:
+                    if command['asset_tag'] == bath.asset_tag:
+                        debug_print(f'{datetime.now()} | Executing command {command}')
+                        execute_command(command, bath.port, bath._password)
+                        db.remove_command(command['id'])
 
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')
@@ -78,7 +77,7 @@ def main() -> None:
         debug_print(f'Stability range: \n{stability_reading_range}')
         
         reference_readings = manager.get_reference_readings(stability_reading_range)
-        print(f'{now} | Current readings length (should be 5): {len(reference_readings)}')
+        print(f'{datetime.now()} | Current readings length (should be 5): {len(reference_readings)}')
 
         for reading in reference_readings:
             reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag']

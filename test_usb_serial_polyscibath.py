@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import time
-from PolySciBath import Controller, PropertyName
+from polysci_bath import Controller, PropertyName
 
 # NOTES:
 # Dependencies:
