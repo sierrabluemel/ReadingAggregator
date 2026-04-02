@@ -159,6 +159,9 @@ def get_baths() -> list[Bath]:
 
         print(f'Trying port {port}')
         _, ctrl = Controller.connect(port)
+        print('Attempting to turn bath on')
+        operating_status_response = ctrl.set(PropertyName.OPERATING_STATUS, '1')
+        print(f'Bath operating status command result: {operating_status_response}')
         high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
         ctrl.disconnect()
 
