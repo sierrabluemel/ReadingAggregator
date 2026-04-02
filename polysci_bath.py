@@ -99,8 +99,8 @@ class _SerialTransport(_BaseTransport):
     def receive(self, timeout: float) -> bytes:
         if not self._ser or not self._ser.is_open:
             raise IOError("Serial port not open")
-        self._ser.timeout = timeout
         with self._lock:
+            self._ser.timeout = timeout
             data = self._ser.read_until(b"\r")
         logger.debug("Serial recv (%s): %r", self._device, data)
         if not data:
