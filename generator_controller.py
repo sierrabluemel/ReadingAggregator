@@ -1,12 +1,8 @@
 from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
 from generators import get_baths
-import logging
 
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(asctime)s %(name)s %(levelname)s %(message)s"
-)
+
 def execute_command(command: dict, dev_address: str, password: str = ''):
     result, ctrl = Controller.connect(dev_address, password=password)
 

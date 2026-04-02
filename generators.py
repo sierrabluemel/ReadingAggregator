@@ -1,6 +1,5 @@
 from datetime import datetime
 from polysci_bath import Controller, PropertyName
-import serial.tools.list_ports
 import serial
 
 # Known ethernet baths - add any new ones here
@@ -232,15 +231,6 @@ def _try_address(address: str, password: str = '') -> Bath | None:
 
 def get_baths() -> list[Bath]:
     baths = []
-
-    # Scan USB serial ports
-    # ports = [port.device for port in serial.tools.list_ports.comports()]
-    # for port in ports:
-    #     if 'USB' not in port:
-    #         continue
-    #     bath = _try_address(port)
-    #     if bath:
-    #         baths.append(bath)
 
     # Scan known ethernet addresses
     for address, password in ETHERNET_ADDRESSES:
