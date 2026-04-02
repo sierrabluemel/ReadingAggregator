@@ -5,7 +5,7 @@ import serial
 
 # Known ethernet baths - add any new ones here
 ETHERNET_ADDRESSES = [
-    "10.137.202.223",
+    ("10.137.202.223", "100"),
 ]
 
 class Generator():
@@ -112,12 +112,13 @@ class Generator():
 
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, status: int=0, expected_status: int=1,
+    def __init__(self, asset_tag: str, port: str, password: str='', status: int=0, expected_status: int=1,
                  reading: float=0.0, reference_reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
                         status=status, expected_status=expected_status,
                         identify_command='RH', termination='\r')
+        self._password = password
         self._reading = reading
         self._reference_reading = reference_reading
         self.start_time = start_time
@@ -147,7 +148,7 @@ class Bath(Generator):
 
     def query(self, queryString: str) -> str:
         """Override Generator.query to use Controller for both USB and ethernet."""
-        result, ctrl = Controller.connect(self.port)
+        result, ctrl = Controller.connect(self.port, password=self._password)
         if not result.success or ctrl is None:
             print(f'Connection to {self.port} failed: {result.error_message}')
             return ''
@@ -199,10 +200,9 @@ class Bath(Generator):
                 self.query(f"SS{command['value']}")
 
 
-def _try_address(address: str) -> Bath | None:
-    """Try connecting to an address and return a Bath if it's a known bath, else None."""
+def _try_address(address: str, password: str = '') -> Bath | None:
     print(f'Trying address {address}')
-    result, ctrl = Controller.connect(address)
+    result, ctrl = Controller.connect(address, password=password)
     if not result.success or ctrl is None:
         return None
 
@@ -225,10 +225,9 @@ def _try_address(address: str) -> Bath | None:
         print(f'Unknown high limit of {high_limit}')
         return None
 
-    bath = Bath(asset_tag, address)
+    bath = Bath(asset_tag, address, password=password)
     bath.set_correct_status()
     return bath
-
 
 def get_baths() -> list[Bath]:
     baths = []
@@ -243,8 +242,8 @@ def get_baths() -> list[Bath]:
             baths.append(bath)
 
     # Scan known ethernet addresses
-    for address in ETHERNET_ADDRESSES:
-        bath = _try_address(address)
+    for address, password in ETHERNET_ADDRESSES:
+        bath = _try_address(address, password)
         if bath:
             baths.append(bath)
 
