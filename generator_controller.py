@@ -1,7 +1,12 @@
 from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
 from generators import get_baths
+import logging
 
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s %(name)s %(levelname)s %(message)s"
+)
 def execute_command(command: dict, dev_address: str):
     result, ctrl = Controller.connect(dev_address)
 
@@ -27,5 +32,4 @@ baths = get_baths()
 for command in commands:
     for bath in baths:
         if bath.asset_tag == command['asset_tag']:
-            print(bath.asset_tag, command)
             execute_command(command, bath.port)
