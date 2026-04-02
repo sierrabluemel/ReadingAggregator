@@ -93,7 +93,6 @@ class _SerialTransport(_BaseTransport):
             raise IOError("Serial port not open")
         logger.debug("Serial send (%s): %r", self._device, data)
         with self._lock:
-            self._ser.write_timeout = timeout
             self._ser.write(data)
 
     def receive(self, timeout: float) -> bytes:
