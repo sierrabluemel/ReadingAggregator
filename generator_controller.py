@@ -32,10 +32,7 @@ for bath in baths:
                 execute_command(command, bath.port, bath._password)
                 db.remove_command(command['id'])
 
-    print(bath.asset_tag)
     if bath.asset_tag == 'S000102':
-        print('found bath 2')
         bath.expected_status = 1
     elif bath.asset_tag == 'S000103':
-        print('found bath 3')
         bath.expected_status = 0
