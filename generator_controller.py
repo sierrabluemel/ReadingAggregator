@@ -25,16 +25,17 @@ db = DatabaseController()
 commands = db.get_pending_commands()
 baths = get_baths()
 
-for command in commands:
-    for bath in baths:
-        if bath.asset_tag == command['asset_tag']:
-            execute_command(command, bath.port, bath._password)
-            db.remove_command(command['id'])
+for bath in baths:
+    if commands:
+        for command in commands:
+            if bath.asset_tag == command['asset_tag']:
+                execute_command(command, bath.port, bath._password)
+                db.remove_command(command['id'])
 
-        print(bath.asset_tag)
-        if bath.asset_tag == 'S000102':
-            print('found bath 2')
-            bath.expected_status = 1
-        elif bath.asset_tag == 'S000103':
-            print('found bath 3')
-            bath.expected_status = 0
+    print(bath.asset_tag)
+    if bath.asset_tag == 'S000102':
+        print('found bath 2')
+        bath.expected_status = 1
+    elif bath.asset_tag == 'S000103':
+        print('found bath 3')
+        bath.expected_status = 0
