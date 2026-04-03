@@ -30,3 +30,8 @@ for command in commands:
         if bath.asset_tag == command['asset_tag']:
             execute_command(command, bath.port, bath._password)
             db.remove_command(command['id'])
+
+        if bath.asset_tag == 'S000102':
+            bath.expected_status = 1
+        elif bath.asset_tag == 'S000103':
+            bath.expected_status = 0
