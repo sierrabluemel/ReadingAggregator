@@ -96,14 +96,20 @@ class _SerialTransport(_BaseTransport):
             self._ser.write(data)
 
     def receive(self, timeout: float) -> bytes:
-        if not self._ser or not self._ser.is_open:
-            raise IOError("Serial port not open")
+        if not self._sock:
+            raise IOError("UDP socket not open")
+        self._sock.settimeout(timeout)
         with self._lock:
-            self._ser.timeout = timeout
-            data = self._ser.read_until(b"\r")
-        logger.debug("Serial recv (%s): %r", self._device, data)
+            try:
+                data, addr = self._sock.recvfrom(4096)
+            except socket.timeout:
+                logger.debug("UDP receive timeout")
+                raise TimeoutError("UDP receive timeout")
+        if not isinstance(data, bytes):
+            raise ValueError(f"recvfrom returned non-bytes: {type(data)}")
+        logger.debug("UDP recv from %s: %r", addr, data)
         if not data:
-            raise TimeoutError("Serial receive timeout")
+            raise TimeoutError("UDP receive timeout (empty)")
         return data
 
 
@@ -315,6 +321,11 @@ class Controller:
         return wire
 
     def _parse_response(self, raw: bytes, expect_value: bool) -> str:
+        if not isinstance(raw, bytes):
+            raise ValueError(f"Expected bytes response, got {type(raw)}: {raw!r}")
+        if len(raw) == 0:
+            raise ValueError("Empty response")
+
         text = raw.decode("ascii", errors="replace").strip("\r")
         logger.debug("Parsing response: %r -> %r", raw, text)
 
