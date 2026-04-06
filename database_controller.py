@@ -79,7 +79,7 @@ class DatabaseController:
                     (timestamp, asset_tag, type, value, stable, slope, average, standard_deviation, assumed_set_point)
                     VALUES %s"""
         try:
-            cursor = psycopg2.extensions.cursor = self.connection.cursor()
+            cursor: psycopg2.extensions.cursor = self.connection.cursor()
             execute_values(cursor, query, parsed_readings)
             cursor.connection.commit()
 
@@ -95,7 +95,7 @@ class DatabaseController:
 
 
     def cleanup_data(self, hour_range: int=8) -> None:
-        cursor = psycopg2.extensions.cursor = self.connection.cursor()
+        cursor: psycopg2.extensions.cursor = self.connection.cursor()
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
         cursor.execute("DELETE FROM reference_readings WHERE timestamp < %s;", (cutoff_time,))
         cursor.execute("DELETE FROM sensor_readings WHERE timestamp < %s;", (cutoff_time,)) # Uncomment if sensor_readings table gets too large
@@ -109,7 +109,7 @@ class DatabaseController:
         query = """SELECT * FROM reference_readings
                     WHERE timestamp BETWEEN %s AND %s 
                     ORDER BY timestamp ASC"""
-        cursor = psycopg2.extensions.cursor = self.connection.cursor()
+        cursor: psycopg2.extensions.cursor = self.connection.cursor()
         cursor.execute(query, (start_time, end_time))
         readings = cursor.fetchall()
         column_names = [desc[0] for desc in cursor.description]
@@ -126,6 +126,6 @@ class DatabaseController:
         return commands
 
     def remove_command(self, command_id: int|str) -> None:
-        cursor = psycopg2.extensions.cursor = self.connection.cursor()
-        cursor.execute('DELETE FROM generator_commands WHERE id=%s', (str(command_id)))
+        cursor: psycopg2.extensions.cursor = self.connection.cursor()
+        cursor.execute('DELETE FROM generator_commands WHERE id=%s', (str(command_id),))
         self.connection.commit()
