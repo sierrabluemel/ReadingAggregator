@@ -20,19 +20,20 @@ def execute_command(command: dict, dev_address: str, password: str = ''):
         case _:
             print(f'Command has unknown type of {command['command_type']}')
 
-db = DatabaseController()
+if __name__ == '__main__':
+    db = DatabaseController()
 
-commands = db.get_pending_commands()
-baths = get_baths()
+    commands = db.get_pending_commands()
+    baths = get_baths()
 
-for bath in baths:
-    if commands:
-        for command in commands:
-            if bath.asset_tag == command['asset_tag']:
-                execute_command(command, bath.port, bath._password)
-                db.remove_command(command['id'])
+    for bath in baths:
+        if commands:
+            for command in commands:
+                if bath.asset_tag == command['asset_tag']:
+                    execute_command(command, bath.port, bath._password)
+                    db.remove_command(command['id'])
 
-    if bath.asset_tag == 'S000102':
-        bath.expected_status = 1
-    elif bath.asset_tag == 'S000103':
-        bath.expected_status = 0
+        if bath.asset_tag == 'S000102':
+            bath.expected_status = 1
+        elif bath.asset_tag == 'S000103':
+            bath.expected_status = 0
