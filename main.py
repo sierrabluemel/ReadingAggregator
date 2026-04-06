@@ -14,8 +14,10 @@ def debug_print(print_string: str) -> None:
         print(f'{datetime.now()} | {print_string}')
 
 def in_operation_time(start_time = time(7, 50), end_time = time(17, 15)):
-    now = datetime.now().time()
-    return now > start_time and now < end_time
+    now = datetime.now()
+    current_time = now.time()
+
+    return now.weekday() < 5 and current_time > start_time and current_time < end_time
 
 def main() -> None:
     db = DatabaseController()
@@ -42,11 +44,11 @@ def main() -> None:
 
         if not in_operation_time():
             if not shut_down:
-                print('Shutting down')
+                debug_print('Shutting down')
                 manager.shut_down()
                 shut_down = True
 
-            print(f'{datetime.now()} | Waiting for startup')
+            debug_print('Waiting for startup')
             sleep(600)
             continue
 
@@ -56,7 +58,7 @@ def main() -> None:
             start_up = False
 
         if last_reading_time:
-            print(f'Last reading cycle time: {now - last_reading_time}')
+           debug_print(f'Last reading cycle time: {now - last_reading_time}')
 
         current_commands = db.get_pending_commands()
         debug_print(f'Current commands: {current_commands}')
@@ -77,7 +79,7 @@ def main() -> None:
         debug_print(f'Stability range: \n{stability_reading_range}')
         
         reference_readings = manager.get_reference_readings(stability_reading_range)
-        print(f'{datetime.now()} | Current readings length (should be 5): {len(reference_readings)}')
+        debug_print(f'Current readings length (should be 5): {len(reference_readings)}')
 
         for reading in reference_readings:
             reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag']
