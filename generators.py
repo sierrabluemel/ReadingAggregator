@@ -2,10 +2,9 @@ from datetime import datetime
 from polysci_bath import Controller, PropertyName
 import serial
 
-# Known ethernet baths - add any new ones here
 ETHERNET_ADDRESSES = [
-    ("10.137.202.222", "100"),
-    ("10.137.202.223", "100"),
+    ("10.137.202.222", "100"), #S000102
+    ("10.137.202.223", "100"), #S000103
 ]
 
 class Generator():
@@ -81,23 +80,6 @@ class Generator():
         else:
             raise AttributeError('Generator.identify_command must be a str')
     
-    def query(self, queryString: str) -> str:
-        ser = serial.Serial(
-            port=self.port,
-            baudrate=9600,
-            parity=serial.PARITY_NONE,
-            stopbits=serial.STOPBITS_ONE,
-            bytesize=serial.EIGHTBITS,
-            timeout=1
-        )
-        print(f'Sending query {queryString} to {self.asset_tag}')
-        full_command = f'{queryString}\r'
-        ser.write(full_command.encode('ascii'))
-        response = ser.readline().decode('ascii').strip()
-        print(f'Got response of {response}')
-        ser.close()
-        return response
-    
     def toggle(self) -> None:
         print(f'Toggle called with status of {self.status}')
         if self.status == 1:
@@ -113,28 +95,16 @@ class Generator():
 
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, password: str='', status: int=0, expected_status: int=1,
-                 reading: float=0.0, reference_reading: float=0.0,
+    def __init__(self, asset_tag: str, port: str, password: str='', status: int=0, expected_status: int=0,
+                 reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
                         status=status, expected_status=expected_status,
                         identify_command='RH', termination='\r')
         self._password = password
         self._reading = reading
-        self._reference_reading = reference_reading
         self.start_time = start_time
         self.end_time = end_time
-
-    @property
-    def reference_reading(self):
-        return self._reference_reading
-    
-    @reference_reading.setter
-    def reference_reading(self, new_reference_reading: float):
-        if type(new_reference_reading) == float:
-            self._reference_reading = new_reference_reading
-        else:
-            raise AttributeError('Bath.reference_reading must be a float')
 
     @property
     def reading(self):
@@ -148,7 +118,6 @@ class Bath(Generator):
             raise AttributeError('Bath.reading must be a float')
 
     def query(self, queryString: str) -> str:
-        """Override Generator.query to use Controller for both USB and ethernet."""
         result, ctrl = Controller.connect(self.port, password=self._password)
         if not result.success or ctrl is None:
             print(f'Connection to {self.port} failed: {result.error_message}')
@@ -205,6 +174,7 @@ def _try_address(address: str, password: str = '') -> Bath | None:
     print(f'Trying address {address}')
     result, ctrl = Controller.connect(address, password=password)
     if not result.success or ctrl is None:
+        print(result)
         return None
 
     high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
