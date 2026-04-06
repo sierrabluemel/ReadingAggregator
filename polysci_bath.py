@@ -96,20 +96,14 @@ class _SerialTransport(_BaseTransport):
             self._ser.write(data)
 
     def receive(self, timeout: float) -> bytes:
-        if not self._sock:
-            raise IOError("UDP socket not open")
-        self._sock.settimeout(timeout)
+        if not self._ser or not self._ser.is_open:
+            raise IOError("Serial port not open")
         with self._lock:
-            try:
-                data, addr = self._sock.recvfrom(4096)
-            except socket.timeout:
-                logger.debug("UDP receive timeout")
-                raise TimeoutError("UDP receive timeout")
-        if not isinstance(data, bytes):
-            raise ValueError(f"recvfrom returned non-bytes: {type(data)}")
-        logger.debug("UDP recv from %s: %r", addr, data)
+            self._ser.timeout = timeout
+            data = self._ser.read_until(b"\r")
+        logger.debug("Serial recv (%s): %r", self._device, data)
         if not data:
-            raise TimeoutError("UDP receive timeout (empty)")
+            raise TimeoutError("Serial receive timeout")
         return data
 
 
@@ -122,7 +116,7 @@ class _UDPTransport(_BaseTransport):
         self._lock = threading.Lock()
 
     def open(self):
-        logger.debug("Opening UDP socket host=%s, local_port=%d", self._host)
+        logger.debug("Opening UDP socket host=%s", self._host)
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._sock.setblocking(False)
