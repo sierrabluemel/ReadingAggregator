@@ -160,14 +160,17 @@ class Bath(Generator):
 
 def _try_address(address: str, password: str = '') -> Bath | None:
     print(f'Trying address {address}')
-    result, ctrl = Controller.connect(address, password=password)
-    if not result.success or ctrl is None:
+    try:
+        bath = Bath('unknown', address, password=password)
+    except ConnectionError as e:
+        print(f'Connection failed: {e}')
         return None
 
-    high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value
-    ctrl.disconnect()
+    res = bath._ctrl.get(PropertyName.HIGH_ALARM_SETTING)
+    high_limit = res.value if res.success else None
 
     if not high_limit:
+        bath.disconnect()
         return None
 
     print(f'Bath with high limit of {high_limit} found')
@@ -181,9 +184,10 @@ def _try_address(address: str, password: str = '') -> Bath | None:
     asset_tag = asset_tag_map.get(high_limit)
     if not asset_tag:
         print(f'Unknown high limit of {high_limit}')
+        bath.disconnect()
         return None
 
-    bath = Bath(asset_tag, address, password=password)
+    bath.asset_tag = asset_tag
     bath.set_correct_status()
     return bath
 
