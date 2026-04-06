@@ -66,6 +66,7 @@ def main() -> None:
         if current_commands:
             for bath in baths:
                 for command in current_commands:
+                    print(command['asset_tag'], bath.asset_tag)
                     if command['asset_tag'] == bath.asset_tag:
                         debug_print(f'{datetime.now()} | Executing command {command}')
                         execute_command(command, bath.port, bath._password)
