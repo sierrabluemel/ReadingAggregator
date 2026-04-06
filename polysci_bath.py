@@ -210,8 +210,6 @@ class Controller:
                     transport = _SerialTransport(address)
 
             transport.open()
-            if type(transport) == _UDPTransport:
-                transport._ser.baudrate = 9600
             ctrl = cls(transport, timeout, password, rs485)
             logger.info("Connected successfully")
             return Result(True), ctrl
