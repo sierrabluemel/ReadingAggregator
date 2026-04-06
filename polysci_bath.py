@@ -210,7 +210,8 @@ class Controller:
                     transport = _SerialTransport(address)
 
             transport.open()
-            transport._ser.baudrate = 9600
+            if type(transport) == _UDPTransport:
+                transport._ser.baudrate = 9600
             ctrl = cls(transport, timeout, password, rs485)
             logger.info("Connected successfully")
             return Result(True), ctrl
@@ -276,7 +277,6 @@ class Controller:
 
         try:
             cmd = self._build_command(set_code, value)
-            print('trying: ', cmd)
         except Exception as e:
             logger.exception("Build SET failed")
             return Result(False, ErrorType.INVOCATION, f"Build SET failed: {e}")
