@@ -280,10 +280,15 @@ class Controller:
         except Exception as e:
             logger.exception("Build SET failed")
             return Result(False, ErrorType.INVOCATION, f"Build SET failed: {e}")
+        
+        is_power_off = (property_name == PropertyName.OPERATING_STATUS and value == '0')
 
         try:
             with self._lock:
                 self._transport.send(cmd, self._timeout)
+                if is_power_off:
+                    logger.debug("SET power-off: not waiting for response")
+                    return Result(True, value=value)
                 raw = self._transport.receive(self._timeout)
         except TimeoutError as e:
             logger.warning("SET timeout: %s", e)
