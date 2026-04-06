@@ -119,6 +119,7 @@ class _UDPTransport(_BaseTransport):
         logger.debug("Opening UDP socket host=%s", self._host)
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.bind(("", 1026))
         self._sock.setblocking(False)
 
     def close(self):
