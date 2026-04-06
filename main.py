@@ -34,6 +34,7 @@ def main() -> None:
     last_reading_time = None
 
     baths = get_baths()
+    debug_print(f'Got baths: {baths}')
 
     thresholds = db.get_stability_thresholds()
     while True:
