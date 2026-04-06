@@ -95,35 +95,36 @@ class Generator():
 
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, password: str='', status: int=0, expected_status: int=0,
-                 reading: float=0.0,
+    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0, expected_status: int=1,
+                 reading: float=0.0, reference_reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
                         status=status, expected_status=expected_status,
                         identify_command='RH', termination='\r')
         self._password = password
         self._reading = reading
+        self._reference_reading = reference_reading
         self.start_time = start_time
         self.end_time = end_time
+        self._ctrl = None
+        self._connect()
 
-    @property
-    def reading(self):
-        return self._reading
-    
-    @reading.setter
-    def reading(self, new_reading: float):
-        if type(new_reading) == float:
-            self._reading = new_reading
+    def _connect(self):
+        result, ctrl = Controller.connect(self.port, password=self._password)
+        if result.success and ctrl:
+            self._ctrl = ctrl
         else:
-            raise AttributeError('Bath.reading must be a float')
+            raise ConnectionError(f"Failed to connect to bath at {self.port}: {result.error_message}")
+
+    def disconnect(self):
+        if self._ctrl:
+            self._ctrl.disconnect()
+            self._ctrl = None
 
     def query(self, queryString: str) -> str:
-        result, ctrl = Controller.connect(self.port, password=self._password)
-        if not result.success or ctrl is None:
-            print(f'Connection to {self.port} failed: {result.error_message}')
-            return ''
-        
-        # Map raw command strings to PropertyName and action
+        if not self._ctrl:
+            self._connect()
+
         COMMAND_MAP = {
             'RO': (PropertyName.OPERATING_STATUS, 'get'),
             'RH': (PropertyName.HIGH_ALARM_SETTING, 'get'),
@@ -133,7 +134,6 @@ class Bath(Generator):
             'RS': (PropertyName.SET_POINT_TEMPERATURE, 'get'),
         }
 
-        # Handle set commands (e.g. 'SO1', 'SO0', 'SS-25.0')
         for prefix, prop in [('SO', PropertyName.OPERATING_STATUS),
                               ('SS', PropertyName.SET_POINT_TEMPERATURE),
                               ('SH', PropertyName.HIGH_ALARM_SETTING),
@@ -141,40 +141,27 @@ class Bath(Generator):
             if queryString.startswith(prefix):
                 value = queryString[len(prefix):]
                 print(f'Sending query {queryString} to {self.asset_tag}')
-                res = ctrl.set(prop, value)
-                ctrl.disconnect()
+                res = self._ctrl.set(prop, value)
                 response = res.value if res.success else ''
                 print(f'Got response of {response}')
                 return response
 
-        # Handle get commands
         if queryString in COMMAND_MAP:
             prop, _ = COMMAND_MAP[queryString]
             print(f'Sending query {queryString} to {self.asset_tag}')
-            res = ctrl.get(prop)
-            ctrl.disconnect()
+            res = self._ctrl.get(prop)
             response = res.value if res.success else ''
             print(f'Got response of {response}')
             return response
 
-        ctrl.disconnect()
         print(f'Unknown command: {queryString}')
         return ''
-
-    def execute_command(self, command: dict) -> None:
-        match command['command_type']:
-            case 'set_status':
-                self.expected_status = int(command['value'])
-                self.set_correct_status()
-            case 'adjust_set_point':
-                self.query(f"SS{command['value']}")
 
 
 def _try_address(address: str, password: str = '') -> Bath | None:
     print(f'Trying address {address}')
     result, ctrl = Controller.connect(address, password=password)
     if not result.success or ctrl is None:
-        print(result)
         return None
 
     high_limit = ctrl.get(PropertyName.HIGH_ALARM_SETTING).value

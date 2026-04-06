@@ -1,24 +1,15 @@
-from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
-from generators import get_baths
+from generators import Bath, get_baths
 
 
-def execute_command(command: dict, dev_address: str, password: str = ''):
-    result, ctrl = Controller.connect(dev_address, password=password)
-
-    if not result.success or ctrl is None:
-        print(f'Connection to {dev_address} failed:')
-        print('  Error Type:', result.error_type)
-        print('  Message:', result.error_message)
-        return
-    
+def execute_command(command: dict, bath: Bath):    
     match command['command_type']:
         case 'adjust_set_point':
-            ctrl.set(PropertyName.SET_POINT_TEMPERATURE, command['value'])
+            bath.query(f"SS{command['value']}")
         case 'set_power':
-            ctrl.set(PropertyName.OPERATING_STATUS, command['value'])
+            bath.query(f"SO{command['value']}")
         case _:
-            print(f'Command has unknown type of {command['command_type']}')
+            print(f'Command has unknown type of {command["command_type"]}')
 
 if __name__ == '__main__':
     db = DatabaseController()
