@@ -119,8 +119,8 @@ class _UDPTransport(_BaseTransport):
         logger.debug("Opening UDP socket host=%s", self._host)
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         self._sock.bind(("", 1026))
-        self._sock.setblocking(False)
 
     def close(self):
         logger.debug("Closing UDP socket")
@@ -139,16 +139,19 @@ class _UDPTransport(_BaseTransport):
     def receive(self, timeout: float) -> bytes:
         if not self._sock:
             raise IOError("UDP socket not open")
-        with self._lock:
-            self._sock.settimeout(timeout)
-            try:
-                data, addr = self._sock.recvfrom(4096)
-            except socket.timeout:
-                logger.debug("UDP receive timeout")
-                raise TimeoutError("UDP receive timeout")
-        logger.debug("UDP recv from %s: %r", addr, data)
-        if not data:
+        import select
+        ready = select.select([self._sock], [], [], timeout)
+        if not ready[0]:
+            logger.debug("UDP receive timeout")
+            raise TimeoutError("UDP receive timeout")
+        try:
+            data, addr = self._sock.recvfrom(4096)
+        except Exception as e:
+            logger.debug("UDP recvfrom error: %s", e)
+            raise TimeoutError("UDP receive timeout")
+        if not isinstance(data, bytes) or len(data) == 0:
             raise TimeoutError("UDP receive timeout (empty)")
+        logger.debug("UDP recv from %s: %r", addr, data)
         return data
 
 
