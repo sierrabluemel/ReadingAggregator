@@ -115,7 +115,6 @@ class _SerialTransport(_BaseTransport):
 
 class _UDPTransport(_BaseTransport):
     CONTROLLER_COMMAND_PORT = 1024
-    LOCAL_RESPONSE_PORT = 1026
 
     def __init__(self, host: str):
         self._host = host
@@ -126,7 +125,6 @@ class _UDPTransport(_BaseTransport):
         logger.debug("Opening UDP socket host=%s, local_port=%d", self._host, self.LOCAL_RESPONSE_PORT)
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self._sock.bind(("", self.LOCAL_RESPONSE_PORT))
         self._sock.setblocking(False)
 
     def close(self):
@@ -146,8 +144,8 @@ class _UDPTransport(_BaseTransport):
     def receive(self, timeout: float) -> bytes:
         if not self._sock:
             raise IOError("UDP socket not open")
-        self._sock.settimeout(timeout)
         with self._lock:
+            self._sock.settimeout(timeout)
             try:
                 data, addr = self._sock.recvfrom(4096)
             except socket.timeout:
