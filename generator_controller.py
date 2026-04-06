@@ -16,7 +16,7 @@ def execute_command(command: dict, dev_address: str, password: str = ''):
         case 'adjust_set_point':
             ctrl.set(PropertyName.SET_POINT_TEMPERATURE, command['value'])
         case 'set_power':
-            ctrl.set(PropertyName.OPERATING_STATUS, command['value'].encode('utf-8'))
+            ctrl.set(PropertyName.OPERATING_STATUS, command['value'])
         case _:
             print(f'Command has unknown type of {command['command_type']}')
 

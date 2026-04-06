@@ -276,6 +276,7 @@ class Controller:
 
         try:
             cmd = self._build_command(set_code, value)
+            print('trying: ', cmd)
         except Exception as e:
             logger.exception("Build SET failed")
             return Result(False, ErrorType.INVOCATION, f"Build SET failed: {e}")
