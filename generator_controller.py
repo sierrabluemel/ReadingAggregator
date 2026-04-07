@@ -2,12 +2,14 @@ from database_controller import DatabaseController
 from generators import Bath, get_baths
 
 
-def execute_command(command: dict, bath: Bath):    
+def execute_command(command: dict, bath: Bath):   
+    db = DatabaseController() 
     match command['command_type']:
         case 'adjust_set_point':
             bath.query(f"SS{command['value']}")
         case 'set_power':
             bath.query(f"SO{command['value']}")
+            db.set_generator_power(command['asset_tag'], command['value'] == 1)
         case _:
             print(f'Command has unknown type of {command["command_type"]}')
 

@@ -129,3 +129,8 @@ class DatabaseController:
         cursor: psycopg2.extensions.cursor = self.connection.cursor()
         cursor.execute('DELETE FROM generator_commands WHERE id=%s', (str(command_id),))
         self.connection.commit()
+
+    def set_generator_power(self, asset_tag: str, is_on: bool):
+        cursor: psycopg2.extensions.cursor = self.connection.cursor()
+        cursor.execute('UPDATE generator_status SET power_on = %s WHERE asset_tag = %s', (is_on, asset_tag))
+        self.connection.commit()
