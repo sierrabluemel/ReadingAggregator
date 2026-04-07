@@ -167,6 +167,7 @@ def _try_address(address: str, password: str = '') -> Bath | None:
         return None
 
     res = bath._ctrl.get(PropertyName.HIGH_ALARM_SETTING)
+    print(f'Response from bath: {res}')
     high_limit = res.value if res.success else None
 
     if not high_limit:
