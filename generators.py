@@ -203,8 +203,6 @@ def get_baths() -> list[Bath]:
             baths.append(bath)
 
     for bath in baths:
-        status = bath.status
-        print('status: ', status)
-        db.set_generator_power(bath.asset_tag, status == '1')
+        db.set_generator_power(bath.asset_tag, bath.status == 1)
 
     return baths
