@@ -1,7 +1,6 @@
 from datetime import datetime
 from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
-from sensorcalibrations.ReadingAggregator import database_controller
 
 ETHERNET_ADDRESSES = [
     ("10.137.202.222", "100"), #S000102
