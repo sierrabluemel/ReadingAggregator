@@ -1,6 +1,7 @@
 from datetime import datetime
 from polysci_bath import Controller, PropertyName
-import serial
+from database_controller import DatabaseController
+from sensorcalibrations.ReadingAggregator import database_controller
 
 ETHERNET_ADDRESSES = [
     ("10.137.202.222", "100"), #S000102
@@ -193,12 +194,17 @@ def _try_address(address: str, password: str = '') -> Bath | None:
     return bath
 
 def get_baths() -> list[Bath]:
+    db = DatabaseController()
     baths = []
 
     # Scan known ethernet addresses
     for address, password in ETHERNET_ADDRESSES:
-        bath = _try_address(address, password)
+        bath: Bath = _try_address(address, password)
         if bath:
             baths.append(bath)
+
+    for bath in baths:
+        status = bath.get_status()
+        db.set_generator_power(bath.asset_tag, status == '1')
 
     return baths
