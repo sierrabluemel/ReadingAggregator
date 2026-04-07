@@ -204,6 +204,7 @@ def get_baths() -> list[Bath]:
 
     for bath in baths:
         status = bath.get_status()
+        print('status: ', status)
         db.set_generator_power(bath.asset_tag, status == '1')
 
     return baths
