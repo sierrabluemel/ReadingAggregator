@@ -173,7 +173,7 @@ class Controller:
         PropertyName.FIRMWARE_VERSION: ("RB", None),
     }
 
-    def __init__(self, transport: _BaseTransport, timeout: float=5.0, password: str='', rs485: bool=False):
+    def __init__(self, transport: _BaseTransport, timeout: float=2.0, password: str='', rs485: bool=False):
         self._transport = transport
         self._timeout = timeout
         self._password = password or None
