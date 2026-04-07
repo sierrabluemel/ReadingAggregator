@@ -131,6 +131,7 @@ class DatabaseController:
         self.connection.commit()
 
     def set_generator_power(self, asset_tag: str, is_on: bool):
+        print('setting generator power')
         cursor: psycopg2.extensions.cursor = self.connection.cursor()
         cursor.execute('UPDATE generator_status SET power_on = %s WHERE asset_tag = %s', (is_on, asset_tag))
         self.connection.commit()
