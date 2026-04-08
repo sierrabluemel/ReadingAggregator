@@ -11,7 +11,6 @@ class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
         self.status_command = status_command
         self._status = status
-        self._expected_status = self.get_status()
         self._asset_tag = asset_tag
         self._port = port
         self._identify_command = identify_command
@@ -104,6 +103,7 @@ class Bath(Generator):
         self.start_time = start_time
         self.end_time = end_time
         self._ctrl = None
+        self._expected_status = self.get_status()
         self._connect()
 
     def _connect(self):
