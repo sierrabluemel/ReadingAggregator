@@ -48,7 +48,7 @@ def main() -> None:
     while True:
         now = datetime.now()
         if now < next_reading_time:
-            if bath_bypass_counter >= 3:
+            if bath_bypass_counter >= 10:
                 for bath in baths:
                     bath.update_database_status()
                 bath_bypass_counter = 0
