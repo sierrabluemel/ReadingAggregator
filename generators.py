@@ -31,7 +31,7 @@ class Generator():
             self._status = new_status
 
     def get_status(self) -> int:
-        return self.query(self.status_command)
+        return int(self.query(self.status_command))
     
     @property
     def expected_status(self):
