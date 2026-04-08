@@ -103,7 +103,6 @@ class Bath(Generator):
         self.start_time = start_time
         self.end_time = end_time
         self._ctrl = None
-        self._expected_status = self.get_status()
         self._connect()
 
     def _connect(self):
@@ -198,6 +197,7 @@ def get_baths() -> list[Bath]:
         bath: Bath = _try_address(address, password)
         if bath:
             baths.append(bath)
+            bath.expected_status = bath.get_status()
 
     for bath in baths:
         db.set_generator_power(bath.asset_tag, bath.status == 1)
