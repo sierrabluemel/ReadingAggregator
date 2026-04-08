@@ -72,7 +72,7 @@ def main() -> None:
         debug_print(f'Current commands: {current_commands}')
 
         for bath in baths:
-            bath.update_database_status()
+            # bath.update_database_status()
 
             if current_commands:
                 for command in current_commands:
