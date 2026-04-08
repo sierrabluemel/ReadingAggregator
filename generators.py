@@ -90,8 +90,6 @@ class Generator():
     def set_correct_status(self) -> None:
         self.status = self.get_status()
         if self.status != self.expected_status:
-            print(self.status, self.expected_status)
-            print(type(self.status), type(self.expected_status))
             print(f'Changing status for bath {self.asset_tag} to {self.expected_status}')
             self.toggle()
 
@@ -122,6 +120,12 @@ class Bath(Generator):
             self._ctrl.disconnect()
             self._ctrl = None
 
+    def update_database_status(self):
+        db = DatabaseController()
+        set_point = self.query('RS')
+        current_reading = self.query('RT')
+        db.update_generator_status(self.asset_tag, self.status, set_point, current_reading)
+
     def query(self, queryString: str) -> str:
         if not self._ctrl:
             self._connect()
@@ -140,6 +144,7 @@ class Bath(Generator):
                               ('SH', PropertyName.HIGH_ALARM_SETTING),
                               ('SL', PropertyName.LOW_ALARM_SETTING)]:
             if queryString.startswith(prefix):
+                self.update_database_status()
                 value = queryString[len(prefix):]
                 print(f'Sending query {queryString} to {self.asset_tag}')
                 res = self._ctrl.set(prop, value)
@@ -204,6 +209,6 @@ def get_baths() -> list[Bath]:
             baths.append(bath)
 
     for bath in baths:
-        db.set_generator_power(bath.asset_tag, bath.status == 1)
+        bath.update_database_status()
 
     return baths
