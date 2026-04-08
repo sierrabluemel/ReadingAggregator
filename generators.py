@@ -8,10 +8,10 @@ ETHERNET_ADDRESSES = [
 ]
 
 class Generator():
-    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
+    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
         self.status_command = status_command
         self._status = status
-        self._expected_status = expected_status
+        self._expected_status = self.get_status()
         self._asset_tag = asset_tag
         self._port = port
         self._identify_command = identify_command
@@ -97,8 +97,7 @@ class Bath(Generator):
                  reading: float=0.0, reference_reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
-                        status=status, expected_status=self.get_status(),
-                        identify_command='RH', termination='\r')
+                        status=status, identify_command='RH', termination='\r')
         self._password = password
         self._reading = reading
         self._reference_reading = reference_reading
