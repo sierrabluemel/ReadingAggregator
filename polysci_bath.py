@@ -140,9 +140,9 @@ class _UDPTransport(_BaseTransport):
         if not self._sock:
             raise IOError("UDP socket not open")
         import select
-        ready = select.select([self._sock], [], [], timeout)
-        if not ready[0]:
-            print('Ready:', ready)
+        readable, writeable, exceptional = select.select([self._sock], [], [], timeout)
+        if not (readable or writeable or exceptional):
+            print('Timed out')
             logger.debug("UDP receive timeout")
             raise TimeoutError("UDP receive timeout")
         try:
