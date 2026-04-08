@@ -39,9 +39,7 @@ class Generator():
     
     @expected_status.setter
     def expected_status(self, new_expected_status):
-        if type(new_expected_status) != int:
-            self._expected_status = new_expected_status
-        elif new_expected_status < 0 or new_expected_status > 1:
+        if new_expected_status < 0 or new_expected_status > 1:
             raise Exception(f'Status can only be 1 or 0, not {new_expected_status}')
         else:
             self._expected_status = new_expected_status
@@ -95,11 +93,11 @@ class Generator():
 
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0, expected_status: int=1,
+    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0,
                  reading: float=0.0, reference_reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
-                        status=status, expected_status=expected_status,
+                        status=status, expected_status=self.get_status(),
                         identify_command='RH', termination='\r')
         self._password = password
         self._reading = reading
