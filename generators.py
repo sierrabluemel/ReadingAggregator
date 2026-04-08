@@ -91,6 +91,7 @@ class Generator():
         self.status = self.get_status()
         if self.status != self.expected_status:
             print(self.status, self.expected_status)
+            print(type(self.status), type(self.expected_status))
             print(f'Changing status for bath {self.asset_tag} to {self.expected_status}')
             self.toggle()
 
