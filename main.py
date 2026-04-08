@@ -64,8 +64,10 @@ def main() -> None:
         current_commands = db.get_pending_commands()
         debug_print(f'Current commands: {current_commands}')
 
-        if current_commands:
-            for bath in baths:
+        for bath in baths:
+            bath.update_database_status()
+
+            if current_commands:
                 for command in current_commands:
                     print(command['asset_tag'], bath.asset_tag)
                     if command['asset_tag'] == bath.asset_tag:
