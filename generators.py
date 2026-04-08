@@ -197,7 +197,6 @@ def get_baths() -> list[Bath]:
         bath: Bath = _try_address(address, password)
         if bath:
             baths.append(bath)
-            bath.expected_status = bath.get_status()
 
     for bath in baths:
         db.set_generator_power(bath.asset_tag, bath.status == 1)
