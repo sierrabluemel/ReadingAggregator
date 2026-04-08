@@ -40,7 +40,7 @@ def main() -> None:
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
 
-    baths_updated = False
+    bath_bypass_counter = 0
     baths = get_baths()
     debug_print(f'Got baths: {baths}')
 
@@ -48,10 +48,10 @@ def main() -> None:
     while True:
         now = datetime.now()
         if now < next_reading_time:
-            if not baths_updated:
+            if bath_bypass_counter >= 3:
                 for bath in baths:
                     bath.update_database_status()
-                baths_updated = True
+                bath_bypass_counter = 0
             continue
 
 
@@ -76,7 +76,8 @@ def main() -> None:
         current_commands = db.get_pending_commands()
         debug_print(f'Current commands: {current_commands}')
 
-        baths_updated = False
+        bath_bypass_counter += 1
+
         if current_commands:
             for bath in baths:
                     for command in current_commands:
