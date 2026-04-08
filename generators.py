@@ -124,7 +124,7 @@ class Bath(Generator):
         db = DatabaseController()
         set_point = self.query('RS')
         current_reading = self.query('RT')
-        db.update_generator_status(self.asset_tag, self.status, set_point, current_reading)
+        db.update_generator_status(self.asset_tag, self.status == 1, set_point, current_reading)
 
     def query(self, queryString: str) -> str:
         if not self._ctrl:
