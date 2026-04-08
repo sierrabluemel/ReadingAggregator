@@ -106,54 +106,89 @@ class _SerialTransport(_BaseTransport):
             raise TimeoutError("Serial receive timeout")
         return data
 
+class _UDPDispatcher:
+    """Singleton that owns port 1026 and routes responses to waiting transports."""
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls):
+        with cls._lock:
+            if cls._instance is None:
+                cls._instance = super().__new__(cls)
+                cls._instance._sock = None
+                cls._instance._waiter = None
+                cls._instance._waiter_lock = threading.Lock()
+                cls._instance._start()
+        return cls._instance
+
+    def _start(self):
+        self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.bind(("", 1026))
+        self._sock.settimeout(0.1)
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self):
+        while True:
+            try:
+                data, addr = self._sock.recvfrom(4096)
+                with self._waiter_lock:
+                    if self._waiter:
+                        self._waiter.put(data)
+            except socket.timeout:
+                continue
+            except Exception as e:
+                logger.debug("Dispatcher recv error: %s", e)
+
+    def send(self, data: bytes, host: str, timeout: float) -> bytes:
+        import queue
+        q = queue.Queue()
+        with self._waiter_lock:
+            self._waiter = q
+        try:
+            self._sock.sendto(data, (host, 1024))
+            try:
+                return q.get(timeout=timeout)
+            except queue.Empty:
+                raise TimeoutError("UDP receive timeout")
+        finally:
+            with self._waiter_lock:
+                self._waiter = None
 
 class _UDPTransport(_BaseTransport):
     CONTROLLER_COMMAND_PORT = 1024
 
     def __init__(self, host: str):
         self._host = host
-        self._sock = None
+        self._dispatcher = None
         self._lock = threading.Lock()
 
     def open(self):
-        logger.debug("Opening UDP socket host=%s", self._host)
-        self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
-        self._sock.bind(("", 1026))
+        logger.debug("Opening UDP transport host=%s", self._host)
+        self._dispatcher = _UDPDispatcher()
 
     def close(self):
-        logger.debug("Closing UDP socket")
-        if self._sock:
-            self._sock.close()
-        self._sock = None
+        logger.debug("Closing UDP transport")
+        self._dispatcher = None
 
     def send(self, data: bytes, timeout: float):
-        if not self._sock:
-            raise IOError("UDP socket not open")
-        logger.debug("UDP send to %s:%d: %r", self._host, self.CONTROLLER_COMMAND_PORT, data)
-        with self._lock:
-            self._sock.settimeout(timeout)
-            self._sock.sendto(data, (self._host, self.CONTROLLER_COMMAND_PORT))
+        # Store data for combined send/receive
+        if not self._dispatcher:
+            raise IOError("UDP transport not open")
+        self._pending = (data, timeout)
+        logger.debug("UDP queued send to %s: %r", self._host, data)
 
     def receive(self, timeout: float) -> bytes:
-        if not self._sock:
-            raise IOError("UDP socket not open")
-        import select
-        readable, writeable, exceptional = select.select([self._sock], [], [], timeout)
-        if not (readable or writeable or exceptional):
-            print('Timed out')
-            logger.debug("UDP receive timeout")
-            raise TimeoutError("UDP receive timeout")
-        try:
-            data, addr = self._sock.recvfrom(4096)
-        except Exception as e:
-            logger.debug("UDP recvfrom error: %s", e)
-            raise TimeoutError("UDP receive timeout")
-        if not isinstance(data, bytes) or len(data) == 0:
+        if not self._dispatcher:
+            raise IOError("UDP transport not open")
+        data, t = self._pending
+        logger.debug("UDP send+recv to %s:%d: %r", self._host, self.CONTROLLER_COMMAND_PORT, data)
+        result = self._dispatcher.send(data, self._host, t)
+        logger.debug("UDP recv from %s: %r", self._host, result)
+        if not isinstance(result, bytes) or len(result) == 0:
             raise TimeoutError("UDP receive timeout (empty)")
-        logger.debug("UDP recv from %s: %r", addr, data)
-        return data
+        return result
 
 
 class Controller:
