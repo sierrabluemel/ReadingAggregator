@@ -6,11 +6,12 @@ from database_controller import DatabaseController
 from generator_controller import execute_command
 import numpy as np
 
-import logging
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(asctime)s %(name)s %(levelname)s %(message)s"
-)
+# Uncomment for logging
+# import logging
+# logging.basicConfig(
+#     level=logging.DEBUG,
+#     format="%(asctime)s %(name)s %(levelname)s %(message)s"
+# )
 
 debug = True
 np.set_printoptions(legacy="1.25")

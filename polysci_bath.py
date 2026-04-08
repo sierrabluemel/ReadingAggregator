@@ -142,6 +142,7 @@ class _UDPTransport(_BaseTransport):
         import select
         ready = select.select([self._sock], [], [], timeout)
         if not ready[0]:
+            print('Ready:', ready)
             logger.debug("UDP receive timeout")
             raise TimeoutError("UDP receive timeout")
         try:
