@@ -132,5 +132,5 @@ class DatabaseController:
 
     def update_generator_status(self, asset_tag: str, is_on: bool, set_point: float, current_reading: float):
         cursor: psycopg2.extensions.cursor = self.connection.cursor()
-        cursor.execute('UPDATE generator_status SET power_on = %s, set_point=%s, current_reading=%s WHERE asset_tag = %s', (is_on, set_point, current_reading, asset_tag))
+        cursor.execute('UPDATE generator_status SET power_on = %s, set_point=%s, current_reading=%s WHERE asset_tag = %s', (is_on, set_point or None, current_reading or None, asset_tag))
         self.connection.commit()
