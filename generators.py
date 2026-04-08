@@ -148,7 +148,6 @@ class Bath(Generator):
                 value = queryString[len(prefix):]
                 print(f'Sending query {queryString} to {self.asset_tag}')
                 res = self._ctrl.set(prop, value)
-                print(f'res: {res}')
                 response = res.value if res.success else ''
                 print(f'Got response of {response}')
                 return response
@@ -157,6 +156,7 @@ class Bath(Generator):
             prop, _ = COMMAND_MAP[queryString]
             print(f'Sending query {queryString} to {self.asset_tag}')
             res = self._ctrl.get(prop)
+            print(f'res: {res}')
             response = res.value if res.success else ''
             print(f'Got response of {response}')
             return response
