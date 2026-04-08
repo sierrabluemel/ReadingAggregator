@@ -9,6 +9,7 @@ ETHERNET_ADDRESSES = [
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, expected_status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
+        self.status_command = status_command
         self._status = status
         self._expected_status = expected_status
         self._asset_tag = asset_tag
@@ -16,7 +17,6 @@ class Generator():
         self._identify_command = identify_command
         self.termination = termination
         self.timeout = timeout
-        self.status_command = status_command
 
     @property
     def status(self):
