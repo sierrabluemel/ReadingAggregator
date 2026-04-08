@@ -72,22 +72,24 @@ def main() -> None:
         current_commands = db.get_pending_commands()
         debug_print(f'Current commands: {current_commands}')
 
-        for bath in baths:
-            if bath_bypass_counter >= 3:
-                bath.update_database_status()
-                bath_bypass_counter = 0
-            else:
-                bath_bypass_counter += 1
 
-            if current_commands:
-                for command in current_commands:
-                    print(command['asset_tag'], bath.asset_tag)
-                    if command['asset_tag'] == bath.asset_tag:
-                        debug_print(f'Executing command {command}')
-                        execute_command(command, bath)
-                        debug_print('Command executed, removing from db')
-                        db.remove_command(command['id'])
-                        debug_print('Command removed from db')
+        if bath_bypass_counter >= 3:
+            for bath in baths:
+                bath.update_database_status()
+            bath_bypass_counter = 0
+        else:
+            bath_bypass_counter += 1
+
+        if current_commands:
+            for bath in baths:
+                    for command in current_commands:
+                        print(command['asset_tag'], bath.asset_tag)
+                        if command['asset_tag'] == bath.asset_tag:
+                            debug_print(f'Executing command {command}')
+                            execute_command(command, bath)
+                            debug_print('Command executed, removing from db')
+                            db.remove_command(command['id'])
+                            debug_print('Command removed from db')
 
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')
