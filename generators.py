@@ -34,6 +34,8 @@ class Generator():
     
     @property
     def expected_status(self):
+        if not self._expected_status:
+            self._expected_status = self.get_status()
         return self._expected_status
     
     @expected_status.setter
