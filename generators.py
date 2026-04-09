@@ -95,11 +95,12 @@ class Generator():
 
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0,
+    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0, expected_status: int=1,
                  reading: float=0.0, reference_reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
-                        status=status, identify_command='RH', termination='\r')
+                        status=status, expected_status=expected_status,
+                        identify_command='RH', termination='\r')
         self._password = password
         self._reading = reading
         self._reference_reading = reference_reading
@@ -120,12 +121,6 @@ class Bath(Generator):
             self._ctrl.disconnect()
             self._ctrl = None
 
-    def update_database_status(self):
-        db = DatabaseController()
-        set_point = self.query('RS')
-        current_reading = self.query('RT')
-        db.update_generator_status(self.asset_tag, self.status == 1, set_point, current_reading)
-
     def query(self, queryString: str) -> str:
         if not self._ctrl:
             self._connect()
@@ -144,7 +139,6 @@ class Bath(Generator):
                               ('SH', PropertyName.HIGH_ALARM_SETTING),
                               ('SL', PropertyName.LOW_ALARM_SETTING)]:
             if queryString.startswith(prefix):
-                self.update_database_status()
                 value = queryString[len(prefix):]
                 print(f'Sending query {queryString} to {self.asset_tag}')
                 res = self._ctrl.set(prop, value)

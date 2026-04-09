@@ -80,14 +80,14 @@ def main() -> None:
 
         if current_commands:
             for bath in baths:
-                    for command in current_commands:
-                        print(command['asset_tag'], bath.asset_tag)
-                        if command['asset_tag'] == bath.asset_tag:
-                            debug_print(f'Executing command {command}')
-                            execute_command(command, bath)
-                            debug_print('Command executed, removing from db')
-                            db.remove_command(command['id'])
-                            debug_print('Command removed from db')
+                print(f'Checking bath {bath.asset_tag}')
+                for command in current_commands:
+                    if command['asset_tag'] == bath.asset_tag:
+                        debug_print(f'Executing command {command}')
+                        execute_command(command, bath)
+                        debug_print('Command executed, removing from db')
+                        db.remove_command(command['id'])
+                        debug_print('Command removed from db')
 
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')

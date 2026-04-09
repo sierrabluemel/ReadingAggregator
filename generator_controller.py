@@ -2,8 +2,7 @@ from database_controller import DatabaseController
 from generators import Bath, get_baths
 
 
-def execute_command(command: dict, bath: Bath):   
-    db = DatabaseController() 
+def execute_command(command: dict, bath: Bath):
     match command['command_type']:
         case 'adjust_set_point':
             bath.query(f"SS{command['value']}")
