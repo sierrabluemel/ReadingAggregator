@@ -14,7 +14,7 @@ class Generator():
         self._asset_tag = asset_tag
         self._port = port
         self._identify_command = identify_command
-        self._expected_status = None
+        self._expected_status = expected_status
         self.termination = termination
         self.timeout = timeout
 
