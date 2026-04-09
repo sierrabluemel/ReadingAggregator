@@ -201,7 +201,7 @@ def get_baths() -> list[Bath]:
         if bath:
             baths.append(bath)
 
-    for bath in baths:
-        bath.update_database_status()
+    # for bath in baths:
+        # bath.update_database_status()
 
     return baths
