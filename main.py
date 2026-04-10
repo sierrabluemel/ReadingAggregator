@@ -60,6 +60,7 @@ def main() -> None:
                 debug_print('Shutting down')
                 manager.shut_down()
                 shut_down = True
+                start_up = True
 
             debug_print('Waiting for startup')
             sleep(600)
