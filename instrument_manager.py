@@ -44,7 +44,7 @@ class InstrumentManager:
                             data = inst.read_bytes(105)
                             split_data = str(data).replace(' ', '').split(';')
                             model = split_data[17]
-                            serial_number = split_data[0] # Check to find actual serial number
+                            serial_number = split_data[16]
                             if model == 'HC2A':
                                 rotronic = Device('rotronic', self.resource_manager, instrument)
                                 if serial_number == self.equipment['rotronic']['serial_number']:
