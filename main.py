@@ -90,7 +90,7 @@ def main() -> None:
         debug_print(f'Current readings length (should be 5): {len(reference_readings)}')
 
         for reading in reference_readings:
-            reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag'] and reading['asset_tag'] != equipment['rotronic_backup']['asset_tag']
+            reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag'] and reading['asset_tag'] != manager.equipment['rotronic_backup']['asset_tag']
             current_thresholds = list(filter(lambda t: t['type'] == reading['type'] and t['is_prt'] == reading_is_prt, thresholds))
             closest_threshold = list(filter(lambda t: t['set_point'] == reading['assumed_set_point'], current_thresholds))
 

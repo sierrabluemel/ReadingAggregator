@@ -50,7 +50,7 @@ class InstrumentManager:
                                 if int(serial_number) == int(self.equipment['rotronic']['serial_number']):
                                     self.devices['rotronic'] = rotronic
                                 else:
-                                    self.devices[f'rotronic_backup'] = rotronic
+                                    self.devices['rotronic_backup'] = rotronic
                         except pyvisa.errors.VisaIOError:
                             pass
 
