@@ -44,9 +44,13 @@ class InstrumentManager:
                             data = inst.read_bytes(105)
                             split_data = str(data).replace(' ', '').split(';')
                             model = split_data[17]
+                            serial_number = split_data[0] # Check to find actual serial number
                             if model == 'HC2A':
                                 rotronic = Device('rotronic', self.resource_manager, instrument)
-                                self.devices['rotronic'] = rotronic
+                                if serial_number == self.equipment['rotronic']['serial_number']:
+                                    self.devices['rotronic'] = rotronic
+                                else:
+                                    self.devices[f'rotronic_backup'] = rotronic
                         except pyvisa.errors.VisaIOError:
                             pass
 
@@ -73,12 +77,10 @@ class InstrumentManager:
     
 
     def get_reference_readings(self, stability_df: pd.DataFrame) -> list:
-        rotronic: Device = None
-        super_daq: Device = None
+        rotronic: Device = self.devices['rotronic']
+        rotronic_backup: Device = self.devices['rotronic_backup']
+        super_daq: Device = self.devices['super_daq']
         timestamp = datetime.now(timezone.utc)
-
-        super_daq = self.devices['super_daq']
-        rotronic = self.devices['rotronic']
 
         attempts = 1
         max_attempts = 3
@@ -105,6 +107,14 @@ class InstrumentManager:
             reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
             reading['timestamp'] = timestamp
             all_reference_readings.append(reading)
+
+        if rotronic_backup:
+            rotronic_backup_readings = rotronic_backup.get_reading()
+
+            for reading in rotronic_backup_readings:
+                reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
+                reading['timestamp'] = timestamp
+                all_reference_readings.append(reading)
 
         for reading in all_reference_readings:
             reading_stability_df: pd.DataFrame = stability_df.loc[(stability_df['asset_tag'] == reading['asset_tag']) & (stability_df['type'] == reading['type'])]

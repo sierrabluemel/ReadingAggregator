@@ -15,13 +15,13 @@ if __name__ == '__main__':
     db = DatabaseController()
 
     commands = db.get_pending_commands()
-    baths = get_baths()
+    baths: list[Bath] = get_baths()
 
     for bath in baths:
         if commands:
             for command in commands:
                 if bath.asset_tag == command['asset_tag']:
-                    execute_command(command, bath.port, bath._password)
+                    execute_command(command, bath)
                     db.remove_command(command['id'])
 
         if bath.asset_tag == 'S000102':

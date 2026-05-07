@@ -54,7 +54,7 @@ class DatabaseController:
             elif row['asset_tag'] == equipment['chamber']['reference_tag']:
                 equipment['rotronic'] = row
             elif row['reference_tag'] == row['asset_tag']:
-                equipment['superDaq'] = row
+                equipment['super_daq'] = row
         
         return equipment
 

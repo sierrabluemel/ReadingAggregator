@@ -9,6 +9,7 @@ import socket
 import threading
 import logging
 from dataclasses import dataclass
+import time
 from typing import Optional, Tuple
 
 try:
@@ -324,6 +325,7 @@ class Controller:
                 self._transport.send(cmd, self._timeout)
                 if is_power_off:
                     logger.debug("SET power-off: not waiting for response")
+                    time.sleep(5)
                     return Result(True, value=value)
                 raw = self._transport.receive(self._timeout)
         except TimeoutError as e:

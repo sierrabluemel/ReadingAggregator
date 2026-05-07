@@ -8,13 +8,13 @@ ETHERNET_ADDRESSES = [
 ]
 
 class Generator():
-    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, expected_status: int=1, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
+    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
         self.status_command = status_command
         self._status = status
         self._asset_tag = asset_tag
         self._port = port
         self._identify_command = identify_command
-        self._expected_status = expected_status
+        self._expected_status = None
         self.termination = termination
         self.timeout = timeout
 
@@ -35,7 +35,7 @@ class Generator():
     
     @property
     def expected_status(self):
-        if not self._expected_status:
+        if self._expected_status is None:
             self._expected_status = self.get_status()
         return self._expected_status
     
@@ -84,8 +84,10 @@ class Generator():
         print(f'Toggle called with status of {self.status}')
         if self.status == 1:
             self.query('SO0')
+            self._status = 0
         elif self.status == 0:
             self.query('SO1')
+            self._status = 1
 
     def set_correct_status(self) -> None:
         self.status = self.get_status()
@@ -95,12 +97,13 @@ class Generator():
 
 
 class Bath(Generator):
-    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0, expected_status: int=1,
+    def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0,
                  reading: float=0.0, reference_reading: float=0.0,
                  start_time: datetime=None, end_time: datetime=None):
+
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
-                        status=status, expected_status=expected_status,
-                        identify_command='RH', termination='\r')
+                        status=status, identify_command='RH', termination='\r')
+
         self._password = password
         self._reading = reading
         self._reference_reading = reference_reading
@@ -156,6 +159,12 @@ class Bath(Generator):
 
         print(f'Unknown command: {queryString}')
         return ''
+    
+    def update_database_status(self, db: DatabaseController) -> None:
+        status = self.get_status()
+        set_point = self.query('RS')
+        current_reading = self.query('RT')
+        db.update_generator_status(self.asset_tag, status == 1, set_point, current_reading)
 
 
 def _try_address(address: str, password: str = '') -> Bath | None:
@@ -191,17 +200,12 @@ def _try_address(address: str, password: str = '') -> Bath | None:
     bath.set_correct_status()
     return bath
 
-def get_baths() -> list[Bath]:
-    db = DatabaseController()
-    baths = []
-
-    # Scan known ethernet addresses
+def get_baths(db: DatabaseController) -> list[Bath]:
+    baths: list[Bath] = []
     for address, password in ETHERNET_ADDRESSES:
-        bath: Bath = _try_address(address, password)
+        bath = _try_address(address, password)
         if bath:
             baths.append(bath)
-
-    # for bath in baths:
-        # bath.update_database_status()
-
+    for bath in baths:
+        bath.update_database_status(db)
     return baths
