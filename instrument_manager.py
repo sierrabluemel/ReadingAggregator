@@ -47,7 +47,7 @@ class InstrumentManager:
                             serial_number = split_data[16]
                             if model == 'HC2A':
                                 rotronic = Device('rotronic', self.resource_manager, instrument)
-                                if serial_number == self.equipment['rotronic']['serial_number']:
+                                if str(serial_number) == str(self.equipment['rotronic']['serial_number']):
                                     self.devices['rotronic'] = rotronic
                                 else:
                                     self.devices[f'rotronic_backup'] = rotronic
