@@ -112,7 +112,7 @@ class InstrumentManager:
             rotronic_backup_readings = rotronic_backup.get_reading()
 
             for reading in rotronic_backup_readings:
-                reading['asset_tag'] = self.equipment['rotronic']['asset_tag']
+                reading['asset_tag'] = self.equipment['rotronic_backup']['asset_tag']
                 reading['timestamp'] = timestamp
                 all_reference_readings.append(reading)
 
