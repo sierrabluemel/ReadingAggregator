@@ -53,6 +53,8 @@ class DatabaseController:
                 equipment['reference3'] = row
             elif row['asset_tag'] == equipment['chamber']['reference_tag']:
                 equipment['rotronic'] = row
+            elif row['description'] == 'Rotronic HygroClip2 Humidity Reference':
+                equipment['rotronic_backup'] = row
             elif row['reference_tag'] == row['asset_tag']:
                 equipment['super_daq'] = row
         
