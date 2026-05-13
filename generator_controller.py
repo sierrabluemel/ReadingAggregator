@@ -1,3 +1,5 @@
+from time import sleep
+
 from database_controller import DatabaseController
 from generators import Bath, get_baths
 
@@ -8,6 +10,7 @@ def execute_command(command: dict, bath: Bath):
             bath.query(f"SS{command['value']}")
         case 'set_power':
             bath.query(f"SO{command['value']}")
+            sleep(3)
         case _:
             print(f'Command has unknown type of {command["command_type"]}')
 
