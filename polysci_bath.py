@@ -323,10 +323,10 @@ class Controller:
         try:
             with self._lock:
                 self._transport.send(cmd, self._timeout)
-                if is_power_off:
-                    logger.debug("SET power-off: not waiting for response")
-                    time.sleep(5)
-                    return Result(True, value=value)
+                # if is_power_off:
+                #     logger.debug("SET power-off: not waiting for response")
+                #     time.sleep(5)
+                #     return Result(True, value=value)
                 raw = self._transport.receive(self._timeout)
         except TimeoutError as e:
             logger.warning("SET timeout: %s", e)
