@@ -88,9 +88,6 @@ def main() -> None:
         debug_print(f'Started getting readings at: {now}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
 
-        current_commands = db.get_pending_commands()
-        debug_print(f'Current commands: {current_commands}')
-
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
 
@@ -111,6 +108,9 @@ def main() -> None:
         debug_print('Adding data to db')
         db.add_data(reference_readings)
         debug_print('Data added')
+
+        current_commands = db.get_pending_commands()
+        debug_print(f'Current commands: {current_commands}')
 
 if __name__ == '__main__':
     main()
