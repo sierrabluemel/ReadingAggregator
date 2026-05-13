@@ -38,10 +38,6 @@ def main() -> None:
         bath.update_database_status(db)
         debug_print(f'Bath {bath.asset_tag} DB status updated')
 
-
-    current_commands = db.get_pending_commands()
-    debug_print(f'Current commands: {current_commands}')
-
     thresholds = db.get_stability_thresholds()
     while True:
         now = datetime.now()
@@ -84,18 +80,18 @@ def main() -> None:
         if last_reading_time:
             debug_print(f'Last reading cycle time: {now - last_reading_time}')
 
-        current_commands = db.get_pending_commands()
-        debug_print(f'Current commands: {current_commands}')
-
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
+
+        current_commands = db.get_pending_commands()
+        debug_print(f'Current commands: {current_commands}')
 
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
 
         reference_readings = manager.get_reference_readings(stability_reading_range)
-        debug_print(f'Current readings length (should be 5): {len(reference_readings)}')
+        debug_print(f'Current readings length (should be 7): {len(reference_readings)}')
 
         for reading in reference_readings:
             reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag'] and reading['asset_tag'] != equipment['rotronic_backup']['asset_tag']
