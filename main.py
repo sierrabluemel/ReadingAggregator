@@ -33,11 +33,27 @@ def main() -> None:
 
     baths: list[Bath] = get_baths(db)
     debug_print(f'Got baths: {baths}')
+    for bath in baths:
+        bath.update_database_status(db)
+        debug_print(f'Bath {bath.asset_tag} DB status updated')
 
     thresholds = db.get_stability_thresholds()
     while True:
         now = datetime.now()
         if now < next_reading_time:
+            if current_commands:
+                for bath in baths:
+                    for command in current_commands:
+                        if command['asset_tag'] == bath.asset_tag:
+                            debug_print(f'Executing command {command}')
+                            execute_command(command, bath)
+                            debug_print('Command executed, removing from db')
+                            db.remove_command(command['id'])
+                            debug_print('Command removed from db')
+
+                    bath.update_database_status(db)
+                    debug_print(f'Bath {bath.asset_tag} DB status updated')
+
             continue
 
         if not in_operation_time():
@@ -65,19 +81,6 @@ def main() -> None:
 
         current_commands = db.get_pending_commands()
         debug_print(f'Current commands: {current_commands}')
-
-        if current_commands:
-            for bath in baths:
-                for command in current_commands:
-                    if command['asset_tag'] == bath.asset_tag:
-                        debug_print(f'Executing command {command}')
-                        execute_command(command, bath)
-                        debug_print('Command executed, removing from db')
-                        db.remove_command(command['id'])
-                        debug_print('Command removed from db')
-        else:
-            for bath in baths:
-                bath.update_database_status(db)
 
         last_reading_time = now
         debug_print(f'Started getting readings at: {now}')
