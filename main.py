@@ -33,9 +33,14 @@ def main() -> None:
 
     baths: list[Bath] = get_baths(db)
     debug_print(f'Got baths: {baths}')
+
     for bath in baths:
         bath.update_database_status(db)
         debug_print(f'Bath {bath.asset_tag} DB status updated')
+
+
+    current_commands = db.get_pending_commands()
+    debug_print(f'Current commands: {current_commands}')
 
     thresholds = db.get_stability_thresholds()
     while True:
