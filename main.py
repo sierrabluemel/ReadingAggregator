@@ -38,6 +38,10 @@ def main() -> None:
         bath.update_database_status(db)
         debug_print(f'Bath {bath.asset_tag} DB status updated')
 
+        
+    current_commands = db.get_pending_commands()
+    debug_print(f'Current commands: {current_commands}')
+
     thresholds = db.get_stability_thresholds()
     while True:
         now = datetime.now()
