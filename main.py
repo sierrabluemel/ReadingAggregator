@@ -61,9 +61,10 @@ def main() -> None:
                     debug_print(f'Bath {bath.asset_tag} DB status updated')
 
             if cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
-                bath.update_database_status(db)
-                debug_print(f'Bath {bath.asset_tag} DB status updated')
-                last_update_cycle = cycles_run
+                for bath in baths:
+                    bath.update_database_status(db)
+                    debug_print(f'Bath {bath.asset_tag} DB status updated')
+                    last_update_cycle = cycles_run
 
             continue
 
@@ -91,7 +92,7 @@ def main() -> None:
             debug_print(f'Last reading cycle time: {now - last_reading_time}')
 
         last_reading_time = now
-        debug_print(f'Started getting readings at: {now}')
+        debug_print(f'Started getting readings on cycle {cycles_run}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
 
         stability_reading_range = db.get_reference_reading_range()
