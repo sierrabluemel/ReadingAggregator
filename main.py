@@ -22,6 +22,8 @@ def main() -> None:
     db = DatabaseController()
     shut_down = False
     start_up = True
+    cycles_run = 0
+    last_update_cycle = 0
 
     equipment = db.get_equipment()
     debug_print('Starting InstrumentManager')
@@ -38,7 +40,6 @@ def main() -> None:
         bath.update_database_status(db)
         debug_print(f'Bath {bath.asset_tag} DB status updated')
 
-        
     current_commands = db.get_pending_commands()
     debug_print(f'Current commands: {current_commands}')
 
@@ -58,6 +59,11 @@ def main() -> None:
 
                     bath.update_database_status(db)
                     debug_print(f'Bath {bath.asset_tag} DB status updated')
+            
+            if cycles_run > last_update_cycle and cycles_run - last_update_cycle % 5 == 0:
+                bath.update_database_status(db)
+                debug_print(f'Bath {bath.asset_tag} DB status updated')
+                last_update_cycle = cycles_run
 
             continue
 
@@ -111,6 +117,7 @@ def main() -> None:
 
         current_commands = db.get_pending_commands()
         debug_print(f'Current commands: {current_commands}')
+        cycles_run += 1
 
 if __name__ == '__main__':
     main()
