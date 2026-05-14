@@ -59,8 +59,8 @@ def main() -> None:
 
                     bath.update_database_status(db)
                     debug_print(f'Bath {bath.asset_tag} DB status updated')
-            
-            if cycles_run > last_update_cycle and cycles_run - last_update_cycle % 5 == 0:
+
+            if cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
                 bath.update_database_status(db)
                 debug_print(f'Bath {bath.asset_tag} DB status updated')
                 last_update_cycle = cycles_run
