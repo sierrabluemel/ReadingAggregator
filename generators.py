@@ -1,11 +1,14 @@
 from datetime import datetime
 from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
+import socket
 
 ETHERNET_ADDRESSES = [
     ("10.137.202.222", "100"), #S000102
     ("10.137.202.223", "100"), #S000103
 ]
+
+CHAMBER_ETHERNET_ADDRESS = "10.137.202.225"
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
@@ -98,8 +101,7 @@ class Generator():
 
 class Bath(Generator):
     def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0,
-                 reading: float=0.0, reference_reading: float=0.0,
-                 start_time: datetime=None, end_time: datetime=None):
+                 reading: float=0.0, reference_reading: float=0.0):
 
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
                         status=status, identify_command='RH', termination='\r')
@@ -107,8 +109,6 @@ class Bath(Generator):
         self._password = password
         self._reading = reading
         self._reference_reading = reference_reading
-        self.start_time = start_time
-        self.end_time = end_time
         self._ctrl = None
         self._connect()
 
@@ -166,6 +166,75 @@ class Bath(Generator):
         current_reading = self.query('RT')
         db.update_generator_status(self.asset_tag, status == 1, set_point, current_reading)
 
+
+class Chamber(Generator):
+    def __init__(self, asset_tag):
+
+        super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
+                        identify_command='HC2-SSerial?', termination='\n', timeout=5000)
+
+        self.socket = socket.socket()
+        self._connect()
+
+    def _connect(self) -> None:
+        self.socket.bind((CHAMBER_ETHERNET_ADDRESS, self.port))
+        self.socket.send(self.status_command.encode())
+
+        received_bytes: bytes = self.socket.recv()
+        received_message = received_bytes.decode()
+
+        self.socket.close()
+
+    def query(self, queryString: str) -> str:
+        self.socket.bind((CHAMBER_ETHERNET_ADDRESS, self.port))
+        self.socket.send(queryString.encode())
+
+        received_bytes: bytes = self.socket.recv()
+        received_message = received_bytes.decode()
+
+        print(f'Received response of {received_message}')
+        return received_message
+    
+    def get_readings(self) -> tuple[float]:
+        humidity = float(self.query('RH?'))
+        temperature = float(self.query('Temp?'))
+
+        return (humidity, temperature)
+    
+    def get_set_points(self) -> tuple[float]:
+        humidity = float(self.query('RHSP?'))
+        temperature = float(self.query('TempSP?'))
+
+        return (humidity, temperature)
+    
+    def get_power_status(self) -> tuple[float]:
+        humidity_status = float(self.query('RHControl?'))
+        temperature_status = float(self.query('TempControl?'))
+
+        return (humidity_status, temperature_status)
+    
+    def get_water_level(self) -> int:
+        water_level = int(self.query('WaterLevel?'))
+
+        return water_level
+    
+    def get_desiccant_levels(self) -> tuple[int]:
+        desiccant1 = int(self.query('Desiccant1DP?'))
+        desiccant2 = int(self.query('Desiccant2DP?'))
+
+        return (desiccant1, desiccant2)
+    
+    def set_set_points(self, humidity=None, temperature=None) -> None:
+        if humidity != None:
+            self.query(f'RHSP={humidity}')
+        if temperature != None:
+            self.query(f'TempSP={temperature}')
+
+    def set_power_status(self, humidty_value=None, temperature_value=None) -> None:
+        if humidty_value != None:
+            self.query(f'RHControl={humidty_value}')
+        if temperature_value != None:
+            self.query(f'TempControl={temperature_value}')
 
 def _try_address(address: str, password: str = '') -> Bath | None:
     print(f'Trying address {address}')

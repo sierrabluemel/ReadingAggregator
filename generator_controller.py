@@ -1,5 +1,5 @@
 from database_controller import DatabaseController
-from generators import Bath, get_baths
+from generators import Bath, Chamber, get_baths
 
 
 def execute_command(command: dict, bath: Bath):
@@ -12,19 +12,28 @@ def execute_command(command: dict, bath: Bath):
             print(f'Command has unknown type of {command["command_type"]}')
 
 if __name__ == '__main__':
-    db = DatabaseController()
+    chamber = Chamber('S000999')
 
-    commands = db.get_pending_commands()
-    baths: list[Bath] = get_baths()
+    chamber.set_power_status(1, 1)
 
-    for bath in baths:
-        if commands:
-            for command in commands:
-                if bath.asset_tag == command['asset_tag']:
-                    execute_command(command, bath)
-                    db.remove_command(command['id'])
+    humidity, temperature = chamber.get_readings()
+    humidity_sp, temperature_sp = chamber.get_set_points()
+    print(f'Humidity: {humidity} ({humidity_sp}) | Temperature: {temperature} ({temperature_sp})')
 
-        if bath.asset_tag == 'S000102':
-            bath.expected_status = 1
-        elif bath.asset_tag == 'S000103':
-            bath.expected_status = 0
+    chamber.set_set_points(80, 10)
+
+    humidity, temperature = chamber.get_readings()
+    humidity_sp, temperature_sp = chamber.get_set_points()
+    print(f'Humidity: {humidity} ({humidity_sp}) | Temperature: {temperature} ({temperature_sp})')
+
+    input('Press enter to continue')
+
+    chamber.set_set_points(20, 40)
+
+    humidity, temperature = chamber.get_readings()
+    humidity_sp, temperature_sp = chamber.get_set_points()
+    print(f'Humidity: {humidity} ({humidity_sp}) | Temperature: {temperature} ({temperature_sp})')
+
+    input('Press enter to continue')
+
+    chamber.set_power_status(0, 0)
