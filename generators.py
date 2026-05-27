@@ -12,7 +12,7 @@ ETHERNET_ADDRESSES = [
 
 CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
 cmd = f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'
-CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((cmd),shell=True,stderr=subprocess.STDOUT).decode()
+CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((cmd),shell=True,stderr=subprocess.STDOUT).decode().replace('\n', '')
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', timeout: int=5000) -> None:
