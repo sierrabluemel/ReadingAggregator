@@ -173,24 +173,23 @@ class Chamber(Generator):
         super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
                         identify_command='HC2-SSerial?', termination='\n', timeout=5000)
 
-        self.socket = socket.socket()
         self._connect()
 
     def _connect(self) -> None:
-        self.socket.bind((CHAMBER_ETHERNET_ADDRESS, self.port))
-        self.socket.send(self.status_command.encode())
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+            s.sendall(self.status_command.encode())
 
-        received_bytes: bytes = self.socket.recv()
-        received_message = received_bytes.decode()
-
-        self.socket.close()
+            received_bytes: bytes = s.recv()
+            received_message = received_bytes.decode()
 
     def query(self, queryString: str) -> str:
-        self.socket.bind((CHAMBER_ETHERNET_ADDRESS, self.port))
-        self.socket.send(queryString.encode())
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+            s.sendall(queryString.encode())
 
-        received_bytes: bytes = self.socket.recv()
-        received_message = received_bytes.decode()
+            received_bytes: bytes = s.recv()
+            received_message = received_bytes.decode()
 
         print(f'Received response of {received_message}')
         return received_message
