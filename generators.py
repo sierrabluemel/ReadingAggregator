@@ -1,6 +1,7 @@
 from datetime import datetime
 from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
+import select
 import socket
 
 ETHERNET_ADDRESSES = [
@@ -12,14 +13,13 @@ ETHERNET_ADDRESSES = [
 CHAMBER_ETHERNET_ADDRESS = "172.16.2.104"
 
 class Generator():
-    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
+    def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', timeout: int=5000) -> None:
         self.status_command = status_command
         self._status = status
         self._asset_tag = asset_tag
         self._port = port
         self._identify_command = identify_command
         self._expected_status = None
-        self.termination = termination
         self.timeout = timeout
 
     @property
@@ -105,7 +105,7 @@ class Bath(Generator):
                  reading: float=0.0, reference_reading: float=0.0):
 
         super().__init__(asset_tag=asset_tag, port=port, status_command='RO',
-                        status=status, identify_command='RH', termination='\r')
+                        status=status, identify_command='RH')
 
         self._password = password
         self._reading = reading
@@ -167,40 +167,52 @@ class Bath(Generator):
         current_reading = self.query('RT')
         db.update_generator_status(self.asset_tag, status == 1, set_point, current_reading)
 
-
 class Chamber(Generator):
     def __init__(self, asset_tag):
-
-        super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
-                        identify_command='HC2-SSerial?', termination='\n', timeout=5000)
-
+        super().__init__(asset_tag, port=6341, status_command='Temp?', status=0,
+                        identify_command='HC2-SSerial?', timeout=5000)
+        self._socket = None
         self._connect()
 
     def _connect(self) -> None:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.settimeout(5.0)
-            s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))                
-            s.send(self.status_command.encode())
+        self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._socket.settimeout(5.0)
+        self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+        print(f'Connected to chamber at {CHAMBER_ETHERNET_ADDRESS}:{self.port}')
 
-            received_bytes = s.recv(1024)
-            while received_bytes:
-                received_message = received_bytes.decode()
-                received_bytes = s.recv(1024)
+    def disconnect(self) -> None:
+        if self._socket:
+            self._socket.close()
+            self._socket = None
 
     def query(self, queryString: str) -> str:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.settimeout(5.0)
-            s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
-            s.send(queryString.encode())
+        if not self._socket:
+            self._connect()
 
-            received_bytes = s.recv(1024)
-            while received_bytes:
-                received_message = received_bytes.decode()
-                received_bytes = s.recv(1024)
+        received_message = ''
+        self._socket.send((queryString + '\r\n').encode())
 
-        print(f'Received response of {received_message}')
+        ready, _, _ = select.select([self._socket], [], [], 5.0)
+        if not ready:
+            print(f'No response received for query: {queryString}')
+            return ''
+
+        while True:
+            chunk = self._socket.recv(1024)
+            if not chunk:
+                self.disconnect()
+                break
+            received_message += chunk.decode()
+
+            ready, _, _ = select.select([self._socket], [], [], 0.2)
+            if not ready:
+                break
+
         return received_message
-    
+
+    def __del__(self):
+        self.disconnect()
+
     def get_readings(self) -> tuple[float]:
         humidity = float(self.query('RH?'))
         temperature = float(self.query('Temp?'))

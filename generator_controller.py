@@ -1,5 +1,6 @@
 from database_controller import DatabaseController
 from generators import Bath, Chamber, get_baths
+import time
 
 
 def execute_command(command: dict, bath: Bath):
