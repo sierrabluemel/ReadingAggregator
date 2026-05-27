@@ -177,6 +177,7 @@ class Chamber(Generator):
 
     def _connect(self) -> None:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(5.0)
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
             s.sendall(self.status_command.encode())
 
@@ -185,6 +186,7 @@ class Chamber(Generator):
 
     def query(self, queryString: str) -> str:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(5.0)
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
             s.sendall(queryString.encode())
 
