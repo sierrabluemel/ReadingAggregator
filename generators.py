@@ -3,14 +3,16 @@ from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
 import select
 import socket
+import subprocess
 
 ETHERNET_ADDRESSES = [
     ("10.137.202.222", "100"), #S000102
     ("10.137.202.223", "100"), #S000103
 ]
 
-# CHAMBER_ETHERNET_ADDRESS = "10.137.202.225"
-CHAMBER_ETHERNET_ADDRESS = "172.16.2.104"
+CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
+cmd = f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'
+CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((cmd),shell=True,stderr=subprocess.STDOUT).decode()
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', timeout: int=5000) -> None:
