@@ -180,7 +180,7 @@ class Chamber(Generator):
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
             s.sendall(self.status_command.encode())
 
-            received_bytes: bytes = s.recv()
+            received_bytes: bytes = s.recv(1024)
             received_message = received_bytes.decode()
 
     def query(self, queryString: str) -> str:
@@ -188,7 +188,7 @@ class Chamber(Generator):
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
             s.sendall(queryString.encode())
 
-            received_bytes: bytes = s.recv()
+            received_bytes: bytes = s.recv(1024)
             received_message = received_bytes.decode()
 
         print(f'Received response of {received_message}')
