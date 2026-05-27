@@ -8,7 +8,8 @@ ETHERNET_ADDRESSES = [
     ("10.137.202.223", "100"), #S000103
 ]
 
-CHAMBER_ETHERNET_ADDRESS = "10.137.202.225"
+# CHAMBER_ETHERNET_ADDRESS = "10.137.202.225"
+CHAMBER_ETHERNET_ADDRESS = "172.16.2.104"
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', termination: str='\n', timeout: int=5000) -> None:
@@ -176,7 +177,7 @@ class Chamber(Generator):
         self._connect()
 
     def _connect(self) -> None:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW) as s:
             s.settimeout(5.0)
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
             s.sendall(self.status_command.encode())
@@ -185,7 +186,7 @@ class Chamber(Generator):
             received_message = received_bytes.decode()
 
     def query(self, queryString: str) -> str:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW) as s:
             s.settimeout(5.0)
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
             s.sendall(queryString.encode())
