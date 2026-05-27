@@ -177,22 +177,26 @@ class Chamber(Generator):
         self._connect()
 
     def _connect(self) -> None:
-        with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW) as s:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.settimeout(5.0)
-            s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
-            s.sendall(self.status_command.encode())
+            s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))                
+            s.send(self.status_command.encode())
 
-            received_bytes: bytes = s.recv(1024)
-            received_message = received_bytes.decode()
+            received_bytes = s.recv(1024)
+            while received_bytes:
+                received_message = received_bytes.decode()
+                received_bytes = s.recv(1024)
 
     def query(self, queryString: str) -> str:
-        with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW) as s:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.settimeout(5.0)
             s.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
-            s.sendall(queryString.encode())
+            s.send(queryString.encode())
 
-            received_bytes: bytes = s.recv(1024)
-            received_message = received_bytes.decode()
+            received_bytes = s.recv(1024)
+            while received_bytes:
+                received_message = received_bytes.decode()
+                received_bytes = s.recv(1024)
 
         print(f'Received response of {received_message}')
         return received_message
