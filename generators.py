@@ -12,7 +12,7 @@ ETHERNET_ADDRESSES = [
 
 CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
 cmd = f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'
-CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((cmd),shell=True,stderr=subprocess.STDOUT).decode().replace('\n', '')
+CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((cmd),shell=True,stderr=subprocess.STDOUT).decode().strip('\n')
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', timeout: int=5000) -> None:
@@ -163,6 +163,9 @@ class Bath(Generator):
         print(f'Unknown command: {queryString}')
         return ''
     
+    def set_temperature(self, newTemperature: float):
+        self.query(f'SS{newTemperature}')
+    
     def update_database_status(self, db: DatabaseController) -> None:
         status = self.get_status()
         set_point = self.query('RS')
@@ -171,7 +174,7 @@ class Bath(Generator):
 
 class Chamber(Generator):
     def __init__(self, asset_tag):
-        super().__init__(asset_tag, port=6341, status_command='Temp?', status=0,
+        super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
                         identify_command='HC2-SSerial?', timeout=5000)
         self._socket = None
         self._connect()
@@ -243,12 +246,12 @@ class Chamber(Generator):
         desiccant2 = int(self.query('Desiccant2DP?'))
 
         return (desiccant1, desiccant2)
+
+    def set_temperature(self, newTemperature: float):
+        self.query(f'TempSP={newTemperature}')
     
-    def set_set_points(self, humidity=None, temperature=None) -> None:
-        if humidity != None:
-            self.query(f'RHSP={humidity}')
-        if temperature != None:
-            self.query(f'TempSP={temperature}')
+    def set_humidity(self, newHumidity: float):
+        self.query(f'RHSP={newHumidity}')
 
     def set_power_status(self, humidty_value=None, temperature_value=None) -> None:
         if humidty_value != None:
