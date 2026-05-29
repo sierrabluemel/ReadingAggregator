@@ -11,8 +11,8 @@ ETHERNET_ADDRESSES = [
 ]
 
 CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
-cmd = f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'
-CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((cmd),shell=True,stderr=subprocess.STDOUT).decode().strip('\n')
+subprocess.check_output('nmap -Pn 172.16.2.0/24 -p 6341', shell=True, stderr=subprocess.STDOUT)
+CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', timeout: int=5000) -> None:
