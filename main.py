@@ -1,9 +1,8 @@
 from datetime import datetime, timedelta, time
-from generators import get_baths, Bath
+from generators import Bath, Chamber, get_baths, get_chamber
 from time import sleep
 from instrument_manager import InstrumentManager
 from database_controller import DatabaseController
-from generator_controller import execute_command
 import numpy as np
 
 debug = True
@@ -36,34 +35,50 @@ def main() -> None:
     baths: list[Bath] = get_baths(db)
     debug_print(f'Got baths: {baths}')
 
-    for bath in baths:
-        bath.update_database_status(db)
-        debug_print(f'Bath {bath.asset_tag} DB status updated')
+    chamber: Chamber = get_chamber(equipment)
+    debug_print(f'Got chamber: {chamber}')
 
-    current_commands = db.get_pending_commands()
-    debug_print(f'Current commands: {current_commands}')
+    generators: list[Bath | Chamber] = baths
+    generators.append(chamber)
+
+    for generator in generators:
+        generator.update_database_status(db)
+        debug_print(f'Generator {generator.asset_tag} DB status updated')
+
+    current_commands = db.get_generator_commands()
+    debug_print(f'Generator commands: {current_commands}')
 
     thresholds = db.get_stability_thresholds()
     while True:
         now = datetime.now()
         if now < next_reading_time:
             if current_commands:
-                for bath in baths:
-                    for command in current_commands:
-                        if command['asset_tag'] == bath.asset_tag:
+                for command in current_commands:
+                    for generator in generators:
+                        if command['asset_tag'] == generator.asset_tag:
+
                             debug_print(f'Executing command {command}')
-                            execute_command(command, bath)
+                            match command['command_type']:
+                                case 'adjust_temperature':
+                                    generator.set_temperature(command['value'])
+                                case 'adjust_humidity':
+                                    generator.set_humidity(command['value'])
+                                case 'set_temperature_power':
+                                    generator.set_power_status(temperature_value=command['value'])
+                                case 'set_humidity_power':
+                                    generator.set_power_status(humidity_value=command['value'])
+
                             debug_print('Command executed, removing from db')
                             db.remove_command(command['id'])
                             debug_print('Command removed from db')
 
-                    bath.update_database_status(db)
-                    debug_print(f'Bath {bath.asset_tag} DB status updated')
+                        generator.update_database_status(db)
+                        debug_print(f'Generator {generator.asset_tag} DB status updated')
 
             elif cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
-                for bath in baths:
-                    bath.update_database_status(db)
-                    debug_print(f'Bath {bath.asset_tag} DB status updated')
+                for generator in generators:
+                    generator.update_database_status(db)
+                    debug_print(f'Generator {generator.asset_tag} DB status updated')
                     last_update_cycle = cycles_run
 
             continue
@@ -116,7 +131,7 @@ def main() -> None:
         db.add_data(reference_readings)
         debug_print('Data added')
 
-        current_commands = db.get_pending_commands()
+        current_commands = db.get_generator_commands()
         debug_print(f'Current commands: {current_commands}')
         cycles_run += 1
 

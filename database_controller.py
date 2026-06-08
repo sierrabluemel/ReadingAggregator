@@ -1,5 +1,4 @@
 from datetime import datetime, timezone, timedelta
-import numpy as np
 import pandas as pd
 import psycopg2.extras
 from config import config
@@ -41,7 +40,7 @@ class DatabaseController:
                 equipment['bath2'] = row
             elif row['asset_tag'] == 'S000103':
                 equipment['bath3'] = row
-            elif row['asset_tag'] == 'S000105':
+            elif row['asset_tag'] == 'S000138':
                 equipment['chamber'] = row
 
         for row in equipment_list:
@@ -119,7 +118,7 @@ class DatabaseController:
 
         return df
     
-    def get_pending_commands(self) -> list[str]:
+    def get_generator_commands(self) -> list[str]:
         dict_cursor = self.connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         
         dict_cursor.execute("SELECT * FROM generator_commands")
@@ -132,7 +131,21 @@ class DatabaseController:
         cursor.execute('DELETE FROM generator_commands WHERE id=%s', (str(command_id),))
         self.connection.commit()
 
-    def update_generator_status(self, asset_tag: str, is_on: bool, set_point: float, current_reading: float):
+    def update_generator_status(self, asset_tag: str, temperature_on: bool, temperature_set_point: float, temperature_reading: float, humidity_on: bool, humidity_set_point: float, humidity_reading: float):
         cursor: psycopg2.extensions.cursor = self.connection.cursor()
-        cursor.execute('UPDATE generator_status SET power_on = %s, set_point=%s, current_reading=%s WHERE asset_tag = %s', (is_on, set_point or None, current_reading or None, asset_tag))
+        cursor.execute("""UPDATE generator_status 
+                        SET temperature_on = %s, 
+                            temperature_set_point=%s, 
+                            temperature_reading=%s, 
+                            humidity_on=%s,
+                            humidity_set_point=%s, 
+                            humidity_reading=%s 
+                       WHERE asset_tag = %s""", 
+                       (temperature_on, 
+                        temperature_set_point or None, 
+                        temperature_reading or None, 
+                        humidity_on,
+                        humidity_set_point or None,
+                        humidity_reading or None,
+                        asset_tag))
         self.connection.commit()

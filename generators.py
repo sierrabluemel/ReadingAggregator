@@ -1,4 +1,3 @@
-from datetime import datetime
 from polysci_bath import Controller, PropertyName
 from database_controller import DatabaseController
 import select
@@ -13,6 +12,7 @@ ETHERNET_ADDRESSES = [
 CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
 CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
 if CHAMBER_ETHERNET_ADDRESS == '':
+    print('Could not find chamber, attempting full scan of 172.16.2.0/24')
     subprocess.check_output('nmap -Pn 172.16.2.0/24 -p 6341', shell=True, stderr=subprocess.STDOUT)
     CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
 
@@ -104,7 +104,6 @@ class Generator():
             print(f'Changing status for bath {self.asset_tag} to {self.expected_status}')
             self.toggle()
 
-
 class Bath(Generator):
     def __init__(self, asset_tag: str, port: str, password: str = '', status: int=0,
                  reading: float=0.0, reference_reading: float=0.0):
@@ -169,11 +168,16 @@ class Bath(Generator):
     def set_temperature(self, newTemperature: float):
         self.query(f'SS{newTemperature}')
     
+    def set_power_status(self, temperature_value=None, humidity_value=None) -> None:
+        if humidity_value:
+            raise KeyError(f'Attempted to set humidity value for {self}')
+        self.query(f'SO{temperature_value}')
+    
     def update_database_status(self, db: DatabaseController) -> None:
         status = self.get_status()
-        set_point = self.query('RS')
-        current_reading = self.query('RT')
-        db.update_generator_status(self.asset_tag, status == 1, set_point, current_reading)
+        temperature_set_point = self.query('RS')
+        temperature_reading = self.query('RT')
+        db.update_generator_status(self.asset_tag, status == 1, temperature_set_point, temperature_reading)
 
 class Chamber(Generator):
     def __init__(self, asset_tag):
@@ -256,11 +260,17 @@ class Chamber(Generator):
     def set_humidity(self, newHumidity: float):
         self.query(f'RHSP={newHumidity}')
 
-    def set_power_status(self, humidty_value=None, temperature_value=None) -> None:
-        if humidty_value != None:
-            self.query(f'RHControl={humidty_value}')
+    def set_power_status(self, temperature_value=None, humidity_value=None) -> None:
+        if humidity_value != None:
+            self.query(f'RHControl={humidity_value}')
         if temperature_value != None:
             self.query(f'TempControl={temperature_value}')
+    
+    def update_database_status(self, db: DatabaseController) -> None:
+        humidity_on, temperature_on = self.get_power_status()
+        humidity_set_point, temperature_set_point = self.get_set_points()
+        humidity_reading, temperature_reading = self.get_readings()
+        db.update_generator_status(self.asset_tag, temperature_on, temperature_set_point, temperature_reading, humidity_on, humidity_set_point, humidity_reading)
 
 def _try_address(address: str, password: str = '') -> Bath | None:
     print(f'Trying address {address}')
@@ -304,3 +314,12 @@ def get_baths(db: DatabaseController) -> list[Bath]:
     for bath in baths:
         bath.update_database_status(db)
     return baths
+
+def get_chamber(equipment: dict) -> Chamber | None:
+    chamber = Chamber('unknown')
+    serial = chamber.query(chamber.identify_command)
+
+    if serial == equipment['chamber']['serial_number']:
+        return Chamber(equipment['chamber']['asset_tag'])
+    else:
+        return None

@@ -1,28 +1,7 @@
-from database_controller import DatabaseController
-from generators import Bath, Chamber, get_baths
-import time
-
-
-def execute_command(command: dict, generator: Bath | Chamber, isBath: bool = True):
-    match command['command_type']:
-        case 'adjust_set_point':
-            if command['is_temperature']:
-                generator.set_temperature(command['value'])
-            else:
-                generator.set_humidity(command['value'])
-        case 'set_power':
-            if isBath:
-                generator.query(f"SO{command['value']}")
-            else:
-                if command['is_temperature']:
-                    generator.set_power_status(temperature_value=command['value'])
-                else:
-                    generator.set_power_status(command['value'])
-        case _:
-            print(f'Command has unknown type of {command["command_type"]}')
+from generators import Chamber
 
 if __name__ == '__main__':
-    chamber = Chamber('S000999')
+    chamber = Chamber('S000138')
 
     chamber.set_power_status(1, 1)
 
