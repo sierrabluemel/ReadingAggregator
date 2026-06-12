@@ -113,11 +113,34 @@ def main() -> None:
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
 
+        chamber_humidity, chamber_temperature = chamber.get_readings()
         reference_readings = manager.get_reference_readings(stability_reading_range)
-        debug_print(f'Current readings length (should be 7): {len(reference_readings)}')
+        reference_readings.append({
+            'asset_tag': 'S000140',
+            'timestamp': reference_readings[0]['timestamp'],
+            'type': 'humidity',
+            'value': chamber_humidity,
+            'stable': False,
+            'slope': None,
+            'average': None,
+            'standard_deviation': None,
+            'assumed_set_point': None
+        })
+        reference_readings.append({
+            'asset_tag': 'S000140',
+            'timestamp': reference_readings[0]['timestamp'],
+            'type': 'temperature',
+            'value': chamber_temperature,
+            'stable': False,
+            'slope': None,
+            'average': None,
+            'standard_deviation': None,
+            'assumed_set_point': None
+        })
+        debug_print(f'Current readings length (should be 9): {len(reference_readings)}')
 
         for reading in reference_readings:
-            reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag'] and reading['asset_tag'] != equipment['rotronic_backup']['asset_tag']
+            reading_is_prt = reading['asset_tag'] != equipment['rotronic']['asset_tag'] and reading['asset_tag'] != equipment['rotronic_backup']['asset_tag'] and reading['asset_tag'] != 'S000140'
             current_thresholds = list(filter(lambda t: t['type'] == reading['type'] and t['is_prt'] == reading_is_prt, thresholds))
             closest_threshold = list(filter(lambda t: t['set_point'] == reading['assumed_set_point'], current_thresholds))
 

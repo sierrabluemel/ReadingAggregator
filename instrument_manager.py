@@ -1,9 +1,7 @@
-import string
 from numpy import average
 from device import Device
 from scipy.stats import linregress
 from datetime import datetime, timezone
-import requests
 import pyvisa
 import statistics
 import pandas as pd
