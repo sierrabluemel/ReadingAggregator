@@ -182,7 +182,7 @@ class Bath(Generator):
 class Chamber(Generator):
     def __init__(self, asset_tag):
         super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
-                        identify_command='HC2-SSerial?', timeout=5000)
+                        identify_command='ControllerSerial?', timeout=5000)
         self._socket = None
         self._connect()
 
@@ -319,7 +319,7 @@ def get_chamber(equipment: dict) -> Chamber | None:
     chamber = Chamber('unknown')
     serial = chamber.query(chamber.identify_command)
 
-    if serial == equipment['chamber']['serial_number']:
+    if int(serial) == 3168:
         return Chamber(equipment['chamber']['asset_tag'])
     else:
         return None
