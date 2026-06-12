@@ -131,7 +131,7 @@ class DatabaseController:
         cursor.execute('DELETE FROM generator_commands WHERE id=%s', (str(command_id),))
         self.connection.commit()
 
-    def update_generator_status(self, asset_tag: str, temperature_on: bool, temperature_set_point: float, temperature_reading: float, humidity_on: bool, humidity_set_point: float, humidity_reading: float):
+    def update_generator_status(self, asset_tag: str, temperature_on: bool, temperature_set_point: float, temperature_reading: float, humidity_on: bool = False, humidity_set_point: float = None, humidity_reading: float = None):
         cursor: psycopg2.extensions.cursor = self.connection.cursor()
         cursor.execute("""UPDATE generator_status 
                         SET temperature_on = %s, 
