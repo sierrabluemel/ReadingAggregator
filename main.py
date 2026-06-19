@@ -39,7 +39,8 @@ def main() -> None:
     debug_print(f'Got chamber: {chamber}')
 
     generators: list[Bath | Chamber] = baths
-    generators.append(chamber)
+    if chamber:
+        generators.append(chamber)
 
     for generator in generators:
         generator.update_database_status(db)
@@ -113,30 +114,31 @@ def main() -> None:
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
 
-        chamber_humidity, chamber_temperature = chamber.get_readings()
-        reference_readings = manager.get_reference_readings(stability_reading_range)
-        reference_readings.append({
-            'asset_tag': 'S000140',
-            'timestamp': reference_readings[0]['timestamp'],
-            'type': 'humidity',
-            'value': chamber_humidity,
-            'stable': False,
-            'slope': None,
-            'average': None,
-            'standard_deviation': None,
-            'assumed_set_point': None
-        })
-        reference_readings.append({
-            'asset_tag': 'S000140',
-            'timestamp': reference_readings[0]['timestamp'],
-            'type': 'temperature',
-            'value': chamber_temperature,
-            'stable': False,
-            'slope': None,
-            'average': None,
-            'standard_deviation': None,
-            'assumed_set_point': None
-        })
+        if chamber:
+            chamber_humidity, chamber_temperature = chamber.get_readings()
+            reference_readings = manager.get_reference_readings(stability_reading_range)
+            reference_readings.append({
+                'asset_tag': 'S000140',
+                'timestamp': reference_readings[0]['timestamp'],
+                'type': 'humidity',
+                'value': chamber_humidity,
+                'stable': False,
+                'slope': None,
+                'average': None,
+                'standard_deviation': None,
+                'assumed_set_point': None
+            })
+            reference_readings.append({
+                'asset_tag': 'S000140',
+                'timestamp': reference_readings[0]['timestamp'],
+                'type': 'temperature',
+                'value': chamber_temperature,
+                'stable': False,
+                'slope': None,
+                'average': None,
+                'standard_deviation': None,
+                'assumed_set_point': None
+            })
         debug_print(f'Current readings length (should be 9): {len(reference_readings)}')
 
         for reading in reference_readings:
