@@ -114,9 +114,10 @@ def main() -> None:
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
 
+        reference_readings = manager.get_reference_readings(stability_reading_range)
+
         if chamber:
             chamber_humidity, chamber_temperature = chamber.get_readings()
-            reference_readings = manager.get_reference_readings(stability_reading_range)
             reference_readings.append({
                 'asset_tag': 'S000140',
                 'timestamp': reference_readings[0]['timestamp'],
