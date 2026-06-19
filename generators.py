@@ -320,10 +320,10 @@ def get_baths(db: DatabaseController) -> list[Bath]:
     return baths
 
 def get_chamber(equipment: dict) -> Chamber | None:
-    chamber = Chamber('unknown')
     try:
+        chamber = Chamber('unknown')
         serial = chamber.query(chamber.identify_command)
-    except BrokenPipeError:
+    except BrokenPipeError | socket.gaierror:
         return None
 
     if int(serial) == 3168:
