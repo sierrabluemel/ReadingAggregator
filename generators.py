@@ -186,6 +186,7 @@ class Chamber(Generator):
         self._socket = None
         try:
             self._connect()
+            self.status = 1
         except ConnectionRefusedError:
             print('Chamber not found')
 
