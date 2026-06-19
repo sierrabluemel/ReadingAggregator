@@ -184,7 +184,10 @@ class Chamber(Generator):
         super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
                         identify_command='ControllerSerial?', timeout=5000)
         self._socket = None
-        self._connect()
+        try:
+            self._connect()
+        except ConnectionRefusedError:
+            print('Chamber not found')
 
     def _connect(self) -> None:
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
