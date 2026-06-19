@@ -39,7 +39,7 @@ def main() -> None:
     debug_print(f'Got chamber: {chamber}')
 
     generators: list[Bath | Chamber] = baths
-    if chamber.status == 1:
+    if chamber:
         generators.append(chamber)
 
     for generator in generators:
@@ -114,7 +114,7 @@ def main() -> None:
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
 
-        if chamber.status == 1:
+        if chamber:
             chamber_humidity, chamber_temperature = chamber.get_readings()
             reference_readings = manager.get_reference_readings(stability_reading_range)
             reference_readings.append({

@@ -321,7 +321,10 @@ def get_baths(db: DatabaseController) -> list[Bath]:
 
 def get_chamber(equipment: dict) -> Chamber | None:
     chamber = Chamber('unknown')
-    serial = chamber.query(chamber.identify_command)
+    try:
+        serial = chamber.query(chamber.identify_command)
+    except BrokenPipeError:
+        return None
 
     if int(serial) == 3168:
         return Chamber(equipment['chamber']['asset_tag'])
