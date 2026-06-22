@@ -182,7 +182,7 @@ class Bath(Generator):
 class Chamber(Generator):
     def __init__(self, asset_tag):
         super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
-                        identify_command='ControllerSerial?', timeout=5000)
+                        identify_command='ControllerSerial?', timeout=2000)
         self._socket = None
         try:
             self._connect()
