@@ -121,29 +121,33 @@ def main() -> None:
         reference_readings = manager.get_reference_readings(stability_reading_range)
 
         if chamber:
-            chamber_humidity, chamber_temperature = chamber.get_readings()
-            reference_readings.append({
-                'asset_tag': 'S000140',
-                'timestamp': reference_readings[0]['timestamp'],
-                'type': 'humidity',
-                'value': chamber_humidity,
-                'stable': False,
-                'slope': None,
-                'average': None,
-                'standard_deviation': None,
-                'assumed_set_point': None
-            })
-            reference_readings.append({
-                'asset_tag': 'S000140',
-                'timestamp': reference_readings[0]['timestamp'],
-                'type': 'temperature',
-                'value': chamber_temperature,
-                'stable': False,
-                'slope': None,
-                'average': None,
-                'standard_deviation': None,
-                'assumed_set_point': None
-            })
+            try:
+                chamber_humidity, chamber_temperature = chamber.get_readings()
+                reference_readings.append({
+                    'asset_tag': 'S000140',
+                    'timestamp': reference_readings[0]['timestamp'],
+                    'type': 'humidity',
+                    'value': chamber_humidity,
+                    'stable': False,
+                    'slope': None,
+                    'average': None,
+                    'standard_deviation': None,
+                    'assumed_set_point': None
+                })
+                reference_readings.append({
+                    'asset_tag': 'S000140',
+                    'timestamp': reference_readings[0]['timestamp'],
+                    'type': 'temperature',
+                    'value': chamber_temperature,
+                    'stable': False,
+                    'slope': None,
+                    'average': None,
+                    'standard_deviation': None,
+                    'assumed_set_point': None
+                })
+            except ConnectionRefusedError: # Chamber has been turned off
+                chamber = None
+                pass
         debug_print(f'Current readings length (should be 9): {len(reference_readings)}')
 
         for reading in reference_readings:
