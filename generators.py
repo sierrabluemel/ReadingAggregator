@@ -332,12 +332,12 @@ def get_baths(db: DatabaseController) -> list[Bath]:
     return baths
 
 def get_chamber(equipment: dict) -> Chamber | None:
-    try:
-        chamber = Chamber('unknown')
-        serial = chamber.query(chamber.identify_command)
-    except Exception as error:
-        print(f'Error getting chamber: {error}')
-        return None
+    # try:
+    chamber = Chamber('unknown')
+    serial = chamber.query(chamber.identify_command)
+    # except Exception as error:
+    #     print(f'Error getting chamber: {error}')
+    #     return None
 
     if int(serial) == 3168:
         return Chamber(equipment['chamber']['asset_tag'])
