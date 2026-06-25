@@ -203,7 +203,8 @@ class Chamber(Generator):
         try:
             self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
         except socket.gaierror:
-            self._socket.connect((get_chamber_address(), self.port))
+            CHAMBER_ETHERNET_ADDRESS = get_chamber_address()
+            self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
 
         print(f'Connected to chamber at {CHAMBER_ETHERNET_ADDRESS}:{self.port}')
 
