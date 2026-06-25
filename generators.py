@@ -11,9 +11,9 @@ ETHERNET_ADDRESSES = [
 
 CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
 
-def get_chamber_address() -> str:
+def get_chamber_address(force_refresh = False) -> str:
     address = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
-    if address != '':
+    if address != '' and not force_refresh:
         return address
     print('Could not find chamber, attempting full scan of 172.16.2.0/24')
     subprocess.check_output('nmap -Pn 172.16.2.0/24 -p 6341', shell=True, stderr=subprocess.STDOUT)
@@ -199,7 +199,11 @@ class Chamber(Generator):
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._socket.settimeout(5.0)
         chamber_address = get_chamber_address()
-        self._socket.connect((chamber_address, self.port))
+        try:
+            self._socket.connect((chamber_address, self.port))
+        except socket.gaierror:
+            chamber_address = get_chamber_address(True)
+            self._socket.connect((chamber_address, self.port))
 
         print(f'Connected to chamber at {chamber_address}:{self.port}')
 
