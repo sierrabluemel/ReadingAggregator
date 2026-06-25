@@ -40,7 +40,10 @@ class Generator():
             self._status = new_status
 
     def get_status(self) -> int:
-        return int(self.query(self.status_command))
+        res = self.query(self.status_command)
+        if res == '':
+            res = 0
+        return int(res)
     
     @property
     def expected_status(self):
