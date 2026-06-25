@@ -245,7 +245,7 @@ class Chamber(Generator):
         temperature = self.query('Temp?')
         for reading in [humidity, temperature]:
             if reading == '':
-                reading = None
+                reading = 999.99
             else:
                 reading = float(reading)
 
