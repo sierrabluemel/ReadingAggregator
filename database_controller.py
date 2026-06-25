@@ -62,6 +62,8 @@ class DatabaseController:
     def add_data(self, reference_readings: list) -> None:
         parsed_readings = []
         for reading in reference_readings:
+            if not reading['value']:
+                continue
             values = [
                 reading['timestamp'], 
                 reading['asset_tag'], 
