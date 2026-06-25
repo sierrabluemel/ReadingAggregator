@@ -200,11 +200,13 @@ class Chamber(Generator):
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._socket.settimeout(5.0)
 
+        if not CHAMBER_ETHERNET_ADDRESS:
+            CHAMBER_ETHERNET_ADDRESS = get_chamber_address()
+
         try:
             self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
         except socket.gaierror:
-            CHAMBER_ETHERNET_ADDRESS = get_chamber_address()
-            self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+            self._socket.connect((get_chamber_address(), self.port))
 
         print(f'Connected to chamber at {CHAMBER_ETHERNET_ADDRESS}:{self.port}')
 
@@ -340,7 +342,8 @@ def get_chamber(equipment: dict) -> Chamber | None:
     try:
         chamber = Chamber('unknown')
         serial = chamber.query(chamber.identify_command)
-    except Exception:
+    except Exception as error:
+        print(f'Error getting chamber: {error}')
         return None
 
     if int(serial) == 3168:
