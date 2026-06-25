@@ -233,8 +233,13 @@ class Chamber(Generator):
         self.disconnect()
 
     def get_readings(self) -> tuple[float]:
-        humidity = float(self.query('RH?'))
-        temperature = float(self.query('Temp?'))
+        humidity = self.query('RH?')
+        temperature = self.query('Temp?')
+        for reading in [humidity, temperature]:
+            if reading == '':
+                reading = None
+            else:
+                reading = float(reading)
 
         return (humidity, temperature)
     
