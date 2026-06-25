@@ -10,12 +10,15 @@ ETHERNET_ADDRESSES = [
 ]
 
 CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
+
 CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
-if CHAMBER_ETHERNET_ADDRESS == '':
+def get_chamber_address() -> str:
     print('Could not find chamber, attempting full scan of 172.16.2.0/24')
     subprocess.check_output('nmap -Pn 172.16.2.0/24 -p 6341', shell=True, stderr=subprocess.STDOUT)
-    CHAMBER_ETHERNET_ADDRESS = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
+    return subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
 
+if CHAMBER_ETHERNET_ADDRESS == '':
+    CHAMBER_ETHERNET_ADDRESS = get_chamber_address()
 
 class Generator():
     def __init__(self, asset_tag: str, port: str, status_command: str, status: int=0, identify_command: str='', timeout: int=5000) -> None:
@@ -196,7 +199,13 @@ class Chamber(Generator):
     def _connect(self) -> None:
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._socket.settimeout(5.0)
-        self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+
+        try:
+            self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+        except socket.gaierror:
+            CHAMBER_ETHERNET_ADDRESS = get_chamber_address()
+            self._socket.connect((CHAMBER_ETHERNET_ADDRESS, self.port))
+
         print(f'Connected to chamber at {CHAMBER_ETHERNET_ADDRESS}:{self.port}')
 
     def disconnect(self) -> None:

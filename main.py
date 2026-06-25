@@ -35,6 +35,7 @@ def main() -> None:
     baths: list[Bath] = get_baths(db)
     debug_print(f'Got baths: {baths}')
 
+    debug_print('Attempting to get chamber')
     chamber: Chamber = get_chamber(equipment)
     debug_print(f'Got chamber: {chamber}')
 
