@@ -54,8 +54,8 @@ def main() -> None:
         now = datetime.now()
         if now < next_reading_time:
             if current_commands:
-                for command in current_commands:
-                    for generator in generators:
+                for generator in generators:
+                    for command in current_commands:
                         if command['asset_tag'] == generator.asset_tag:
 
                             debug_print(f'Executing command {command}')
@@ -73,8 +73,8 @@ def main() -> None:
                             db.remove_command(command['id'])
                             debug_print('Command removed from db')
 
-                        generator.update_database_status(db)
-                        debug_print(f'Generator {generator.asset_tag} DB status updated')
+                    generator.update_database_status(db)
+                    debug_print(f'Generator {generator.asset_tag} DB status updated')
 
             elif cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
                 for generator in generators:
@@ -114,6 +114,10 @@ def main() -> None:
         last_reading_time = now
         debug_print(f'Started getting readings on cycle {cycles_run}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
+
+        debug_print(f'Chamber: {chamber}')
+        debug_print(f'Baths: {baths}')
+        debug_print(f'References: {manager.devices}')
 
         stability_reading_range = db.get_reference_reading_range()
         debug_print(f'Stability range: \n{stability_reading_range}')
