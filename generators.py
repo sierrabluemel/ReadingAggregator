@@ -198,9 +198,10 @@ class Chamber(Generator):
     def _connect(self) -> None:
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._socket.settimeout(5.0)
-        self._socket.connect((get_chamber_address(), self.port))
+        chamber_address = get_chamber_address()
+        self._socket.connect((chamber_address, self.port))
 
-        print(f'Connected to chamber at {CHAMBER_ETHERNET_ADDRESS}:{self.port}')
+        print(f'Connected to chamber at {chamber_address}:{self.port}')
 
     def disconnect(self) -> None:
         if self._socket:
