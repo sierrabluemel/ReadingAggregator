@@ -13,7 +13,7 @@ CHAMBER_MAC_ADDRESS = '4C:72:B9:31:FE:CD'
 
 def get_chamber_address(force_refresh = False) -> str:
     address = subprocess.check_output((f'ip neighbor | grep -i "{CHAMBER_MAC_ADDRESS}" | cut -d" " -f1'), shell=True, stderr=subprocess.STDOUT).decode().strip('\n')
-    if address != '' and not force_refresh:
+    if not force_refresh:
         return address
     print('Could not find chamber, attempting full scan of 172.16.2.0/24')
     subprocess.check_output('nmap -Pn 172.16.2.0/24 -p 6341', shell=True, stderr=subprocess.STDOUT)
