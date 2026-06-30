@@ -207,6 +207,8 @@ class Chamber(Generator):
                 self._socket.connect((chamber_address, self.port))
             except socket.gaierror:
                 print(f'Unable to connect to chamber at {chamber_address}:{self.port}')
+                print(f'Chamber address: ({chamber_address}:{self.port})')
+                return
 
         print(f'Connected to chamber at {chamber_address}:{self.port}')
 
