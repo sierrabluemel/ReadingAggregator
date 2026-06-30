@@ -200,10 +200,10 @@ class Chamber(Generator):
         self._socket.settimeout(5.0)
         chamber_address = get_chamber_address()
         try:
-            self._socket.connect((chamber_address, self.port))
+            self._socket.connect(chamber_address)
         except socket.gaierror:
             chamber_address = get_chamber_address(True)
-            self._socket.connect((chamber_address, self.port))
+            self._socket.connect(chamber_address)
 
         print(f'Connected to chamber at {chamber_address}:{self.port}')
 

@@ -76,7 +76,10 @@ class InstrumentManager:
 
     def get_reference_readings(self, stability_df: pd.DataFrame) -> list:
         rotronic: Device = self.devices['rotronic']
-        rotronic_backup: Device = self.devices['rotronic_backup']
+        try:
+            rotronic_backup: Device = self.devices['rotronic_backup']
+        except KeyError:
+            rotronic_backup = None
         super_daq: Device = self.devices['super_daq']
         timestamp = datetime.now(timezone.utc)
 
