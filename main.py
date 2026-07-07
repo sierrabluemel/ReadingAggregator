@@ -85,7 +85,7 @@ def main() -> None:
                     debug_print(f'Generator {generator.asset_tag} DB status updated')
                 last_update_cycle = cycles_run
                 
-            elif (cycles_run - last_update_cycle) % 4 == 0 and not chamber:
+            elif cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 4 == 0 and not chamber:
                 chamber: Chamber = get_chamber(equipment)
                 debug_print(f'Got chamber: {chamber}')
 
