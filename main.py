@@ -129,7 +129,7 @@ def main() -> None:
             try:
                 chamber_humidity, chamber_temperature = chamber.get_readings()
                 reference_readings.append({
-                    'asset_tag': 'S000140',
+                    'asset_tag': 'S000138',
                     'timestamp': reference_readings[0]['timestamp'],
                     'type': 'humidity',
                     'value': chamber_humidity,
@@ -140,7 +140,7 @@ def main() -> None:
                     'assumed_set_point': None
                 })
                 reference_readings.append({
-                    'asset_tag': 'S000140',
+                    'asset_tag': 'S000138',
                     'timestamp': reference_readings[0]['timestamp'],
                     'type': 'temperature',
                     'value': chamber_temperature,
