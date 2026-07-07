@@ -17,6 +17,21 @@ def in_operation_time(start_time = time(7, 50), end_time = time(17, 15)):
     current_time = now.time()
     return now.weekday() < 5 and current_time > start_time and current_time < end_time
 
+def get_generators(db: DatabaseController, equipment: dict) -> list[Bath | Chamber]:
+    debug_print('Attempting to get baths')
+    baths: list[Bath] = get_baths(db)
+    debug_print(f'Got baths: {baths}')
+
+    debug_print('Attempting to get chamber')
+    chamber: Chamber = get_chamber(equipment)
+    debug_print(f'Got chamber: {chamber}')
+
+    generators: list[Bath | Chamber] = baths
+    if chamber:
+        generators.append(chamber)
+    
+    return generators
+
 def main() -> None:
     db = DatabaseController()
     shut_down = False
@@ -33,16 +48,7 @@ def main() -> None:
     next_reading_time = datetime.now() + timedelta(seconds=3)
     last_reading_time = None
 
-    baths: list[Bath] = get_baths(db)
-    debug_print(f'Got baths: {baths}')
-
-    debug_print('Attempting to get chamber')
-    chamber: Chamber = get_chamber(equipment)
-    debug_print(f'Got chamber: {chamber}')
-
-    generators: list[Bath | Chamber] = baths
-    if chamber:
-        generators.append(chamber)
+    generators = get_generators(db, equipment)
 
     for generator in generators:
         generator.update_database_status(db)
@@ -90,6 +96,7 @@ def main() -> None:
             elif next_chamber_connect_attempt >=5 and not chamber:
                 next_chamber_connect_attempt = 0
                 chamber: Chamber = get_chamber(equipment)
+                generators = get_generators(db, equipment)
                 debug_print(f'Got chamber: {chamber}')
 
             continue
@@ -117,16 +124,12 @@ def main() -> None:
         if last_reading_time:
             debug_print(f'Last reading cycle time: {now - last_reading_time}')
 
-        generators: list[Bath | Chamber] = baths
-        if chamber:
-            generators.append(chamber)
-
         last_reading_time = now
         debug_print(f'Started getting readings on cycle {cycles_run}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
 
         debug_print(f'Chamber: {chamber}')
-        debug_print(f'Baths: {baths}')
+        debug_print(f'Baths: {generators[0:1]}')
         debug_print(f'References: {manager.devices}')
 
         stability_reading_range = db.get_reference_reading_range()
