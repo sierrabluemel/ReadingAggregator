@@ -117,6 +117,10 @@ def main() -> None:
         if last_reading_time:
             debug_print(f'Last reading cycle time: {now - last_reading_time}')
 
+        generators: list[Bath | Chamber] = baths
+        if chamber:
+            generators.append(chamber)
+
         last_reading_time = now
         debug_print(f'Started getting readings on cycle {cycles_run}')
         next_reading_time = datetime.now() + timedelta(seconds=3)
