@@ -155,7 +155,7 @@ def main() -> None:
                     'standard_deviation': None,
                     'assumed_set_point': None
                 })
-            except ConnectionRefusedError: # Chamber has been turned off
+            except (ConnectionRefusedError, BrokenPipeError): # Chamber has been turned off
                 chamber = None
                 pass
         debug_print(f'Current readings length (should be 9): {len(reference_readings)}')
