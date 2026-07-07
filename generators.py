@@ -260,8 +260,15 @@ class Chamber(Generator):
         return (humidity, temperature)
     
     def get_power_status(self) -> tuple[float]:
-        humidity_status = float(self.query('RHControl?')) == 1
-        temperature_status = float(self.query('TempControl?')) == 1
+        humidity_response = self.query('RHControl?')
+        if humidity_response == '':
+            humidity_response = 0
+        humidity_status = float(humidity_response) == 1
+
+        temperature_response = self.query('TempControl?')
+        if temperature_response == '':
+            temperature_response = 0
+        temperature_status = float(temperature_response) == 1
 
         return (humidity_status, temperature_status)
     
