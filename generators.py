@@ -189,11 +189,8 @@ class Chamber(Generator):
         super().__init__(asset_tag, port=6341, status_command='TempControl?', status=0,
                         identify_command='ControllerSerial?', timeout=2000)
         self._socket = None
-        try:
-            self._connect()
-            self.status = 1
-        except ConnectionRefusedError:
-            print('Chamber not found')
+        self._connect()
+        self.status = 1
 
     def _connect(self) -> None:
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -201,13 +198,16 @@ class Chamber(Generator):
         chamber_address = get_chamber_address()
         try:
             self._socket.connect((chamber_address, self.port))
+        except ConnectionRefusedError:
+            pass
         except socket.gaierror:
-            chamber_address = get_chamber_address(True)
-            try:
-                self._socket.connect((chamber_address, self.port))
-            except socket.gaierror:
-                print(f'Unable to connect to chamber at {chamber_address}:{self.port}')
-                return
+            pass
+        chamber_address = get_chamber_address(True)
+        try:
+            self._socket.connect((chamber_address, self.port))
+        except socket.gaierror:
+            print(f'Unable to connect to chamber at {chamber_address}:{self.port}')
+            return
 
         print(f'Connected to chamber at {chamber_address}:{self.port} with asset tag {self.asset_tag}')
 
