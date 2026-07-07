@@ -198,9 +198,7 @@ class Chamber(Generator):
         chamber_address = get_chamber_address()
         try:
             self._socket.connect((chamber_address, self.port))
-        except ConnectionRefusedError:
-            pass
-        except socket.gaierror:
+        except (socket.gaierror, ConnectionRefusedError):
             pass
         chamber_address = get_chamber_address(True)
         try:
@@ -343,7 +341,7 @@ def get_chamber(equipment: dict) -> Chamber | None:
     try:
         chamber = Chamber('unknown')
         serial = chamber.query(chamber.identify_command)
-    except TimeoutError:
+    except (TimeoutError, ConnectionAbortedError):
         return None
 
     if int(serial) == 3168:
