@@ -55,10 +55,11 @@ def main() -> None:
         now = datetime.now()
         if now < next_reading_time:
             if current_commands:
+                update_needed = False
                 for generator in generators:
                     for command in current_commands:
                         if command['asset_tag'] == generator.asset_tag:
-
+                            update_needed = True
                             debug_print(f'Executing command {command}')
                             match command['command_type']:
                                 case 'adjust_temperature':
@@ -74,14 +75,15 @@ def main() -> None:
                             db.remove_command(command['id'])
                             debug_print('Command removed from db')
 
-                    generator.update_database_status(db)
-                    debug_print(f'Generator {generator.asset_tag} DB status updated')
+                    if update_needed:
+                        generator.update_database_status(db)
+                        debug_print(f'Generator {generator.asset_tag} DB status updated')
 
-            elif cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
+            if cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
                 for generator in generators:
                     generator.update_database_status(db)
                     debug_print(f'Generator {generator.asset_tag} DB status updated')
-                    last_update_cycle = cycles_run
+                last_update_cycle = cycles_run
                 
             elif (cycles_run - last_update_cycle) % 4 == 0 and not chamber:
                 chamber: Chamber = get_chamber(equipment)
