@@ -83,8 +83,9 @@ def main() -> None:
             if cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
                 next_chamber_connect_attempt += 1
                 for generator in generators:
-                    generator.update_database_status(db)
-                    debug_print(f'Generator {generator.asset_tag} DB status updated')
+                    if generator:
+                        generator.update_database_status(db)
+                        debug_print(f'Generator {generator.asset_tag} DB status updated')
                 last_update_cycle = cycles_run
 
             elif next_chamber_connect_attempt >=5 and not chamber:
