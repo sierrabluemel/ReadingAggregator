@@ -343,7 +343,7 @@ def get_chamber(equipment: dict) -> Chamber | None:
     try:
         chamber = Chamber('unknown')
         serial = chamber.query(chamber.identify_command)
-    except BrokenPipeError:
+    except TimeoutError:
         return None
 
     if int(serial) == 3168:
