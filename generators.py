@@ -243,8 +243,11 @@ class Chamber(Generator):
         self.disconnect()
 
     def get_readings(self) -> tuple[float]:
-        humidity = self.query('RH?')
-        temperature = self.query('Temp?')
+        try:
+            humidity = self.query('RH?')
+            temperature = self.query('Temp?')
+        except OSError:
+            return (0, 0)
         for reading in [humidity, temperature]:
             if reading == '':
                 reading = 999.99
