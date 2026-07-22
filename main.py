@@ -129,16 +129,16 @@ def main() -> None:
         debug_print(f'References: {manager.devices}')
 
         stability_reading_range = db.get_reference_reading_range()
-        if stability_reading_range.empty:
-            chamber = None
-        else:
-            debug_print(f'Stability range: \n{stability_reading_range}')
+        debug_print(f'Stability range: \n{stability_reading_range}')
 
         reference_readings = manager.get_reference_readings(stability_reading_range)
 
         if chamber:
             try:
                 chamber_humidity, chamber_temperature = chamber.get_readings()
+                if chamber_humidity == 0 and chamber_temperature == 0:
+                    chamber = None
+                    
                 reference_readings.append({
                     'asset_tag': 'S000138',
                     'timestamp': reference_readings[0]['timestamp'],
