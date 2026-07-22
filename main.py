@@ -91,9 +91,12 @@ def main() -> None:
             elif next_chamber_connect_attempt >=5 and not chamber:
                 next_chamber_connect_attempt = 0
                 chamber: Chamber = get_chamber(equipment)
-                generators = baths
-                generators.append(chamber)
-                debug_print(f'Got chamber: {chamber}')
+                if chamber:
+                    generators = baths
+                    generators.append(chamber)
+                    debug_print(f'Got chamber: {chamber}')
+                else:
+                    debug_print(f'Unable to get chamber, waiting for next cycle')
 
             continue
 
