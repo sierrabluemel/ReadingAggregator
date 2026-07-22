@@ -136,7 +136,7 @@ def main() -> None:
         if chamber:
             try:
                 chamber_humidity, chamber_temperature = chamber.get_readings()
-                if chamber_humidity == 0 and chamber_temperature == 0:
+                if chamber_humidity == '' or chamber_temperature == '':
                     chamber = None
                     
                 reference_readings.append({

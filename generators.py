@@ -199,8 +199,8 @@ class Chamber(Generator):
         try:
             self._socket.connect((chamber_address, self.port))
         except (socket.gaierror, ConnectionRefusedError):
+            chamber_address = get_chamber_address(True)
             pass
-        chamber_address = get_chamber_address(True)
         try:
             self._socket.connect((chamber_address, self.port))
         except socket.gaierror:
