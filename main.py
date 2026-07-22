@@ -129,7 +129,10 @@ def main() -> None:
         debug_print(f'References: {manager.devices}')
 
         stability_reading_range = db.get_reference_reading_range()
-        debug_print(f'Stability range: \n{stability_reading_range}')
+        if not stability_reading_range:
+            chamber = None
+        else:
+            debug_print(f'Stability range: \n{stability_reading_range}')
 
         reference_readings = manager.get_reference_readings(stability_reading_range)
 
