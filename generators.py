@@ -299,9 +299,13 @@ class Chamber(Generator):
             self.query(f'TempControl={temperature_value}')
     
     def update_database_status(self, db: DatabaseController) -> None:
-        humidity_on, temperature_on = self.get_power_status()
-        humidity_set_point, temperature_set_point = self.get_set_points()
-        humidity_reading, temperature_reading = self.get_readings()
+        try:
+            humidity_on, temperature_on = self.get_power_status()
+            humidity_set_point, temperature_set_point = self.get_set_points()
+            humidity_reading, temperature_reading = self.get_readings()
+        except ValueError:
+            print('Did not update database, chamber is not responding')
+            return
         db.update_generator_status(self.asset_tag, temperature_on, temperature_set_point, temperature_reading, humidity_on, humidity_set_point, humidity_reading)
 
 def _try_address(address: str, password: str = '') -> Bath | None:
