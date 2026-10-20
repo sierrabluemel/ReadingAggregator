@@ -13,7 +13,6 @@ def debug_print(print_string: str) -> None:
         print(f'{datetime.now()} | {print_string}')
 
 def in_operation_time(start_time = time(7, 50), end_time = time(17, 15)):
-    return True #REMOVE THIS AFTER WEEKEND
     now = datetime.now()
     current_time = now.time()
     return now.weekday() < 5 and current_time > start_time and current_time < end_time
