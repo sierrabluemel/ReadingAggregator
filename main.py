@@ -138,7 +138,7 @@ def main() -> None:
 
         if chamber:
             try:
-                chamber_humidity, chamber_temperature = chamber.get_readings()
+                chamber_humidity, chamber_temperature, chamber_prt_temperature = chamber.get_readings()
                 if chamber_humidity == '' or chamber_temperature == '':
                     chamber = None
                     
@@ -158,6 +158,17 @@ def main() -> None:
                     'timestamp': reference_readings[0]['timestamp'],
                     'type': 'temperature',
                     'value': chamber_temperature,
+                    'stable': False,
+                    'slope': None,
+                    'average': None,
+                    'standard_deviation': None,
+                    'assumed_set_point': None
+                })
+                reference_readings.append({
+                    'asset_tag': 'S000139',
+                    'timestamp': reference_readings[0]['timestamp'],
+                    'type': 'temperature',
+                    'value': chamber_prt_temperature,
                     'stable': False,
                     'slope': None,
                     'average': None,

@@ -242,19 +242,21 @@ class Chamber(Generator):
     def __del__(self):
         self.disconnect()
 
-    def get_readings(self) -> tuple[float]:
+    def get_readings(self) -> list[float]:
         try:
             humidity = self.query('RH?')
-            temperature = self.query('Temp?')
+            temperature = self.query('TempRef?')
+            prt_temperature = self.query('Temp?')
         except OSError:
             return (0, 0)
-        for reading in [humidity, temperature]:
+        readings = [humidity, temperature, prt_temperature]
+        for reading in readings:
             if reading == '':
                 reading = 999.99
             else:
                 reading = float(reading)
 
-        return (humidity, temperature)
+        return readings
     
     def get_set_points(self) -> tuple[float]:
         humidity = float(self.query('RHSP?'))
