@@ -82,6 +82,7 @@ def main() -> None:
 
             if cycles_run > last_update_cycle and (cycles_run - last_update_cycle) % 5 == 0:
                 next_chamber_connect_attempt += 1
+                debug_print(f'-------------------------------------------------generators: {generators}')
                 for generator in generators:
                     if generator:
                         generator.update_database_status(db)
