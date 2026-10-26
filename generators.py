@@ -304,7 +304,7 @@ class Chamber(Generator):
         try:
             humidity_on, temperature_on = self.get_power_status()
             humidity_set_point, temperature_set_point = self.get_set_points()
-            humidity_reading, temperature_reading = self.get_readings()
+            humidity_reading, temperature_reading, _ = self.get_readings()
         except ValueError:
             print('Did not update database, chamber is not responding')
             return
