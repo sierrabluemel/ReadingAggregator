@@ -46,7 +46,6 @@ class InstrumentManager:
                             if model == 'HC2A':
                                 rotronic = Device('rotronic', self.resource_manager, instrument)
                                 # if int(serial_number) == 24058834:
-                                # if int(serial_number) == int(self.equipment['rotronic']['serial_number']):
                                 if int(serial_number) == int(self.equipment['rotronic']['serial_number']):
                                     self.devices['rotronic'] = rotronic
                                 else:

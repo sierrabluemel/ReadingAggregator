@@ -100,25 +100,25 @@ def main() -> None:
 
             continue
 
-        if not in_operation_time():
-            if not shut_down:
-                debug_print('Shutting down')
-                manager.shut_down()
-                shut_down = True
-                start_up = True
+        # if not in_operation_time():
+        #     if not shut_down:
+        #         debug_print('Shutting down')
+        #         manager.shut_down()
+        #         shut_down = True
+        #         start_up = True
 
-            debug_print('Waiting for startup')
-            start_time = now.replace(hour=7, minute=50)
-            if now > start_time:
-                start_time += timedelta(days=1)
-            seconds_until_start = (start_time - now).total_seconds()
-            sleep(min(600, seconds_until_start))
-            continue
+        #     debug_print('Waiting for startup')
+        #     start_time = now.replace(hour=7, minute=50)
+        #     if now > start_time:
+        #         start_time += timedelta(days=1)
+        #     seconds_until_start = (start_time - now).total_seconds()
+        #     sleep(min(600, seconds_until_start))
+        #     continue
 
-        elif start_up:
-            manager.devices['super_daq'].setup_device()
-            shut_down = False
-            start_up = False
+        # elif start_up:
+        #     manager.devices['super_daq'].setup_device()
+        #     shut_down = False
+        #     start_up = False
 
         if last_reading_time:
             debug_print(f'Last reading cycle time: {now - last_reading_time}')
