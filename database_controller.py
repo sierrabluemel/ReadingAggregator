@@ -97,7 +97,7 @@ class DatabaseController:
             raise
 
 
-    def cleanup_data(self, hour_range: int=168) -> None:
+    def cleanup_data(self, hour_range: int=8) -> None:
         cursor: psycopg2.extensions.cursor = self.connection.cursor()
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hour_range)
         cursor.execute("DELETE FROM reference_readings WHERE timestamp < %s;", (cutoff_time,))
