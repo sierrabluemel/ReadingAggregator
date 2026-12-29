@@ -28,8 +28,8 @@ class InstrumentManager:
 
                     if instrument.count('ACM') > 0:
                         try:
+                            inst.write('ABOR')
                             id = inst.query('*IDN?')
-                            print(id)
                             if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
                                 super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
                                 self.devices['super_daq'] = super_daq
