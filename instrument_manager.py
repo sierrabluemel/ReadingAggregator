@@ -21,7 +21,7 @@ class InstrumentManager:
         for instrument in self.instrument_list:
             try:
                 with self.resource_manager.open_resource(instrument) as inst:
-                    inst.timeout = 2000
+                    inst.timeout = 500
                     inst.baud_rate = 19200
                     inst.read_termination = '\r'
                     inst.write_termination = '\r'
@@ -29,6 +29,7 @@ class InstrumentManager:
                     if instrument.count('ACM') > 0:
                         try:
                             id = inst.query('*IDN?')
+                            print(id)
                             if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
                                 super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
                                 self.devices['super_daq'] = super_daq
