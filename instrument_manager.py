@@ -34,6 +34,7 @@ class InstrumentManager:
                                 self.devices['super_daq'] = super_daq
                                 continue
                         except pyvisa.errors.VisaIOError as error:
+                            print('------------------------PYVISA ERROR: ', error)
                             pass
 
                     if instrument.count('USB') > 0:

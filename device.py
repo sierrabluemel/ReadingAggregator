@@ -22,9 +22,6 @@ class Device():
             if self.type == 'super_daq':
                 super_daq_setup_commands = [
                     'ABOR',
-                    '*SAV 2',
-                    '*RST',
-                    '*RCL 2',
                     'ROUT:SCAN (@103:105)',
                     'TRIG:COUN 0',
                     'RATE MED',
