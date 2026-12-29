@@ -29,6 +29,8 @@ class InstrumentManager:
                     if instrument.count('ACM') > 0:
                         try:
                             inst.write('ABOR')
+                            operation_status = inst.query_ascii_values('STAT:OPER?')[0]
+                            print(f'Operation status:', operation_status)
                             id = inst.query('*IDN?')
                             if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
                                 super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
