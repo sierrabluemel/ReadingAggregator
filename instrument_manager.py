@@ -21,7 +21,7 @@ class InstrumentManager:
         for instrument in self.instrument_list:
             try:
                 with self.resource_manager.open_resource(instrument) as inst:
-                    inst.timeout = 500
+                    inst.timeout = 2000
                     inst.baud_rate = 19200
                     inst.read_termination = '\r'
                     inst.write_termination = '\r'
