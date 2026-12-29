@@ -28,7 +28,6 @@ class InstrumentManager:
 
                     if instrument.count('ACM') > 0:
                         try:
-                            print(inst.query('*OPC?'))
                             id = inst.query('*IDN?')
                             if id.startswith('FLUKE,1586A'): # This instrument is a FLUKE SuperDAQ
                                 super_daq = Device('super_daq', self.resource_manager, instrument, timeout=5000)
@@ -94,6 +93,8 @@ class InstrumentManager:
                 break
             except pyvisa.errors.VisaIOError:
                 attempts += 1
+                if attempts <= max_attempts:
+                    self._recover_super_daq(super_daq)
 
         if attempts > max_attempts:
             raise Exception(f'Exceeded max attempts to get SuperDAQ readings at {datetime.now()}')
@@ -158,3 +159,17 @@ class InstrumentManager:
     
     def shut_down(self) -> None:
         self.devices['super_daq'].shut_down()
+
+
+    def _recover_super_daq(self, super_daq) -> None:
+        try:
+            with self.resource_manager.open_resource(
+                super_daq.pyvisa_instrument
+            ) as inst:
+                super_daq.setup_instrument(inst)
+                super_daq._flush_serial(inst)
+                inst.write('ABOR')
+                time.sleep(0.3)
+                super_daq._flush_serial(inst)
+        except pyvisa.errors.VisaIOError:
+            pass

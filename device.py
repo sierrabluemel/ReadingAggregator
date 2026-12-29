@@ -27,7 +27,9 @@ class Device():
                     'RATE MED',
                     'INIT',
                 ]
+
                 operation_status = inst.query_ascii_values('STAT:OPER?')[0]
+                self._flush_serial(inst)
                 active_channels = inst.query_ascii_values('ROUT:SCAN?')
                 
                 if operation_status == 16 and active_channels == [103, 104, 105]:
@@ -75,7 +77,8 @@ class Device():
                         }
                     ]
             
-            elif self.type == 'super_daq':            
+            elif self.type == 'super_daq':
+                self._flush_serial(inst)
                 readings = inst.query_ascii_values('FETC?')
                 parsed_readings = []
                 for reading in readings:
@@ -102,3 +105,15 @@ class Device():
                 inst.write('ABOR')
         else:
             print('This device does not have a shutdown sequence')
+
+
+    def _flush_serial(self, inst) -> None:
+        saved_timeout = inst.timeout
+        inst.timeout = 200
+        try:
+            while True:
+                inst.read()
+        except pyvisa.errors.VisaIOError:
+            pass  # timeout = buffer empty
+        finally:
+            inst.timeout = saved_timeout
