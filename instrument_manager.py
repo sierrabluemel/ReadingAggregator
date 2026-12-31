@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import pyvisa
 import statistics
 import pandas as pd
+import time
 
 class InstrumentManager:
     devices = dict()
